@@ -191,7 +191,7 @@ try {
             if ($scan) $eligibilite=$collectes->etatEligibiliteDonneur((int)$scan['id']);
             break;
         case 'sos': $items=$sos->liste(); $tableau->compterVue(); break;
-        case 'sos-nouveau': $tableau->compterVue(); break;
+        case 'sos-nouveau': $sosEtablissements=$sos->listerEtablissements(); $tableau->compterVue(); break;
         case 'tableau-bord': $stats=$tableau->chiffres(); break;
         case 'gestion-sos': exigerRole(['ADMIN']); $items=$sos->liste(true); break;
         case 'parametres': $settings=$parametres->tous(); break;

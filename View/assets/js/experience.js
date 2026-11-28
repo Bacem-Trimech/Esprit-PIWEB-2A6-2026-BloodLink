@@ -402,6 +402,49 @@ window.bloodlinkInitExperience=()=>{
       }catch(error){if(stream)stream.getTracks().forEach(t=>t.stop());message.textContent='Caméra indisponible. Saisissez le code ci-dessous.';}
     });
   }
+
+  // Sélecteur établissement Annuaire vs saisie manuelle sur SOS Sang
+  document.querySelectorAll('form[data-validate="sos"]').forEach(form=>{
+    if(form.dataset.sosEtabBound) return;
+    form.dataset.sosEtabBound='1';
+    const select=form.querySelector('[data-sos-etab-select]');
+    const customBtn=form.querySelector('[data-sos-custom-btn]');
+    const wraps=form.querySelectorAll('[data-sos-custom-wrap]');
+    const lieuInput=form.elements.namedItem('lieu');
+    const villeInput=form.elements.namedItem('ville');
+    if(!select) return;
+    const syncSosLocation=()=>{
+      const val=select.value;
+      const isCustom=val==='autre';
+      wraps.forEach(w=>{w.hidden=!isCustom;});
+      if(!isCustom && val!==''){
+        const opt=select.options[select.selectedIndex];
+        if(lieuInput && opt?.dataset.nom) lieuInput.value=opt.dataset.nom;
+        if(villeInput && opt?.dataset.ville) villeInput.value=opt.dataset.ville;
+      }
+      if(customBtn) customBtn.textContent=isCustom ? 'Choisir dans l’Annuaire' : 'Autre établissement (saisir manuellement)';
+    };
+    select.addEventListener('change',()=>{
+      if(select.value==='autre'){
+        if(lieuInput) lieuInput.value='';
+        if(villeInput) villeInput.value='';
+      }
+      syncSosLocation();
+      if(select.value==='autre') lieuInput?.focus();
+    });
+    customBtn?.addEventListener('click',()=>{
+      if(select.value==='autre'){
+        select.value='';
+      }else{
+        select.value='autre';
+        if(lieuInput) lieuInput.value='';
+        if(villeInput) villeInput.value='';
+      }
+      syncSosLocation();
+      if(select.value==='autre') lieuInput?.focus();
+    });
+    syncSosLocation();
+  });
 };
 document.addEventListener('DOMContentLoaded',window.bloodlinkInitExperience);
 document.addEventListener('keydown',e=>{

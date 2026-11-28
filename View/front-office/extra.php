@@ -132,6 +132,9 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', ['ADMIN','RESPON
       <div class="sos-location">
         <span class="sos-city-tag">📍 <?= e($a['ville']) ?></span>
         <h2><?= e($a['lieu']) ?></h2>
+        <?php if (!empty($a['etablissement_id'])): ?>
+          <small class="sos-annuaire-ref">Établissement référencé dans l’Annuaire médical<?= !empty($a['etablissement_adresse']) ? ' · ' . e($a['etablissement_adresse']) : '' ?></small>
+        <?php endif; ?>
       </div>
 
       <div class="sos-compat-box">
@@ -182,11 +185,24 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', ['ADMIN','RESPON
   <form method="post" action="index.php?page=sos-creer" data-validate="sos">
     <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
     <div class="form-grid">
-      <div class="field">
-        <label for="lieu">Établissement / Hôpital / Service précis</label>
-        <input id="lieu" name="lieu" placeholder="Ex. Hôpital Charles-Nicolle — Urgences" value="<?= e($_POST['lieu']??'') ?>">
+      <div class="field full">
+        <label for="sos-etab">Établissement de santé (Annuaire médical)</label>
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;">
+          <select id="sos-etab" name="etablissement_id" data-sos-etab-select style="flex:1;min-width:220px;">
+            <option value="">— Sélectionner un hôpital / clinique dans l’Annuaire —</option>
+            <?php foreach (($sosEtablissements ?? []) as $etOpt): ?>
+              <option value="<?= (int)$etOpt['id'] ?>" data-nom="<?= e($etOpt['nom']) ?>" data-ville="<?= e($etOpt['ville']) ?>" <?= ((string)($_POST['etablissement_id'] ?? '')) === (string)$etOpt['id'] ? 'selected' : '' ?>><?= e($etOpt['nom'] . ' — ' . $etOpt['ville']) ?></option>
+            <?php endforeach; ?>
+            <option value="autre" <?= (($_POST['etablissement_id'] ?? '') === 'autre' || (!empty($_POST['lieu']) && empty($_POST['etablissement_id']))) ? 'selected' : '' ?>>Autre établissement (saisir manuellement)</option>
+          </select>
+          <button type="button" class="button button-outline button-small" data-sos-custom-btn>Autre établissement (saisir manuellement)</button>
+        </div>
       </div>
-      <div class="field">
+      <div class="field" data-sos-custom-wrap hidden>
+        <label for="lieu">Nom de l’établissement / service (saisie manuelle)</label>
+        <input id="lieu" name="lieu" placeholder="Ex. Clinique Les Jasmins — Urgences" value="<?= e($_POST['lieu']??'') ?>">
+      </div>
+      <div class="field" data-sos-custom-wrap hidden>
         <label for="ville">Ville</label>
         <input id="ville" name="ville" placeholder="Ex. Tunis" value="<?= e($_POST['ville']??'') ?>">
       </div>

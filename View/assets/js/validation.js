@@ -33,7 +33,7 @@ window.bloodlinkInitValidation=()=>{
       }
       if(['activation','profil','invitation','sos'].includes(kind)){
         if(field('telephone')&&!/^[+0-9 ()-]{8,30}$/.test(value('telephone'))) add('telephone','Téléphone invalide.');
-        if(field('ville')&&(value('ville').length<2||value('ville').length>100)) add('ville','Saisissez une ville valide.');
+        if(kind!=='sos'&&field('ville')&&(value('ville').length<2||value('ville').length>100)) add('ville','Saisissez une ville valide.');
         if(field('date_naissance')){
           const dob=value('date_naissance');
           const now=new Date();
@@ -54,7 +54,13 @@ window.bloodlinkInitValidation=()=>{
         if(value('nouveau')!==value('confirmation')) add('confirmation','Les mots de passe ne correspondent pas.');
       }
       if(kind==='sos'){
-        if(value('lieu').length<5||value('lieu').length>200) add('lieu','Précisez le lieu (5 à 200 caractères).');
+        const etabSel=value('etablissement_id');
+        if(!etabSel){
+          add('etablissement_id','Sélectionnez un établissement ou choisissez la saisie manuelle.');
+        }else if(etabSel==='autre'){
+          if(value('lieu').length<5||value('lieu').length>200) add('lieu','Précisez le lieu (5 à 200 caractères).');
+          if(value('ville').length<2||value('ville').length>100) add('ville','Précisez la ville (2 à 100 caractères).');
+        }
         if(!value('groupe_receveur')) add('groupe_receveur','Sélectionnez le groupe du receveur.');
         if(value('message').length>500) add('message','Message trop long (500 caractères maximum).');
         if(!field('consentement')?.checked) add('consentement','Le consentement est nécessaire.');

@@ -400,7 +400,8 @@ body.sidebar-collapsed .admin-main{margin-left:0!important}
 .role-responsable .sidebar{background:linear-gradient(180deg,#fff 0%,#fff8f9 100%)}
 .role-admin .sidebar{background:linear-gradient(180deg,#fff 0%,#f7faff 100%)}
 .schedule-table tbody tr:hover,.participation-table tbody tr:hover{background:#fff6f7}
-.avatar{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#d92735;color:#fff;font-weight:700;margin-right:.4rem}
+[hidden]{display:none!important}
+.avatar{display:inline-grid;place-items:center;width:2rem;height:2rem;flex-shrink:0;border-radius:50%;background:#d92735;color:#fff;font-weight:700;margin-right:.4rem}
 .account-link{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 #donor-qr svg,.invitation-qr svg{max-width:200px;width:100%;height:auto;background:#fff;border:1px solid #eee1e3;border-radius:10px}
 .invitation-qr{margin:.4rem 0}.sos-countdown{color:#bd2030;font-weight:700}
