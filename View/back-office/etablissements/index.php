@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Back Office - Établissements</title><link rel="stylesheet" href="public/assets/css/style.css"></head>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Back Office - Établissements</title><link rel="stylesheet" href="View/assets/css/style.css"></head>
 <body><header class="topbar"><a class="brand" href="index.php?action=admin-index">BloodLink <small>Back Office · Administration</small></a><nav class="nav-actions"><a class="btn secondary" href="index.php">Voir le Front Office</a><a class="btn danger" href="index.php?action=admin-logout">Déconnexion</a></nav></header>
 <main class="container"><p class="eyebrow">ADMINISTRATION</p><div class="heading-row"><div><h1>Gestion des établissements</h1><p class="lead">Ajouter, modifier et supprimer les établissements de santé.</p></div><a class="btn" href="index.php?action=admin-create">+ Ajouter un établissement</a></div>
 <?php if ($message): ?><p class="notice"><?= htmlspecialchars($message) ?></p><?php endif; ?>
