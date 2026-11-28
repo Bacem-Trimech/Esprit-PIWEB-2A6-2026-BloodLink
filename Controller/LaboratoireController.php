@@ -266,6 +266,19 @@ final class LaboratoireController
         });
     }
 
+    public function supprimerRapport(array $post): void
+    {
+        exigerRole(self::ROLES);
+        verifierCsrf();
+        $id = identifiant($post, 'id');
+        $this->transaction(function () use ($id): void {
+            if (!$this->requete('SELECT id FROM compte_rendu_analyse WHERE id = ? FOR UPDATE', [$id])->fetchColumn()) {
+                throw new DomainException('Ce compte rendu n’existe plus.');
+            }
+            $this->requete('DELETE FROM compte_rendu_analyse WHERE id = ?', [$id]);
+        });
+    }
+
     private function demandes(?int $patient = null): array
     {
         $where = $patient === null ? '' : ' WHERE d.utilisateur_id = ?';

@@ -29,7 +29,13 @@ final class AuthController
         }
 
         session_regenerate_id(true);
-        $_SESSION = ['user_id' => (int)$row['id'], 'last_activity' => time()];
+        $_SESSION = [
+            'user_id' => (int)$row['id'],
+            'username' => (string)$row['nom'],
+            'role' => (string)$row['role'],
+            'last_activity' => time(),
+            'csrf' => bin2hex(random_bytes(32)),
+        ];
         rediriger(match ($row['role']) {
             'ADMIN' => 'tableau-bord',
             'RESPONSABLE_LABO' => 'admin-laboratoires',
@@ -41,8 +47,14 @@ final class AuthController
     {
         exigerConnexion();
         verifierCsrf();
-        session_regenerate_id(true);
-        $_SESSION = ['flash' => 'Vous avez été déconnecté en toute sécurité.', 'last_activity' => time()];
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+        }
+        session_destroy();
+        demarrerSession();
+        $_SESSION['flash'] = 'Vous avez été déconnecté en toute sécurité.';
         rediriger('connexion');
     }
 }

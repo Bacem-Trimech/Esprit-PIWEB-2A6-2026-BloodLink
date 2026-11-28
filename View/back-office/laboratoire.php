@@ -24,22 +24,22 @@ $rapports = $viewData['rapports'];
       <tbody>
         <?php if (!$demandes): ?><tr><td colspan="5">Aucune demande.</td></tr><?php endif; ?>
         <?php foreach ($demandes as $demande):
-            [$libelle, $color] = DemandeAnalyse::STATUTS[$demande->statut];
+            [$libelle, $color] = DemandeAnalyse::STATUTS[$demande->getStatut()];
         ?>
           <tr data-search-row>
-            <td><strong><?= e($demande->nomPatient) ?></strong></td>
-            <td><strong><?= e($demande->analyse) ?></strong>
-              <?= e($demande->aDomicile ? 'À domicile · ' . $demande->adresseDomicile : ($demande->laboratoire ?? 'Laboratoire à confirmer')) ?>
+            <td><strong><?= e($demande->getNomPatient()) ?></strong></td>
+            <td><strong><?= e($demande->getAnalyse()) ?></strong>
+              <?= e($demande->isADomicile() ? 'À domicile · ' . $demande->getAdresseDomicile() : ($demande->getLaboratoire() ?? 'Laboratoire à confirmer')) ?>
             </td>
-            <td><?= e(date('d/m/Y', strtotime($demande->dateSouhaitee)) . ' à ' . $demande->heureSouhaitee) ?></td>
+            <td><?= e(date('d/m/Y', strtotime($demande->getDateSouhaitee())) . ' à ' . $demande->getHeureSouhaitee()) ?></td>
             <td>
               <span class="badge-inline badge-<?= e($color) ?>"><?= e($libelle) ?></span>
               <form method="post" class="inline-role-form lab-status-form" action="index.php?page=statut-demande" data-validate="statut-demande" novalidate>
                 <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
-                <input type="hidden" name="id" value="<?= e((string)$demande->id) ?>">
+                <input type="hidden" name="id" value="<?= e((string)$demande->getId()) ?>">
                 <select name="statut" aria-label="Nouveau statut">
                   <?php foreach (DemandeAnalyse::STATUTS as $statut => [$label]): ?>
-                    <option value="<?= e($statut) ?>" <?= $statut === $demande->statut ? 'selected' : '' ?>><?= e($label) ?></option>
+                    <option value="<?= e($statut) ?>" <?= $statut === $demande->getStatut() ? 'selected' : '' ?>><?= e($label) ?></option>
                   <?php endforeach; ?>
                 </select>
                 <button class="button button-quiet button-small" type="submit">Mettre à jour</button>
@@ -48,7 +48,7 @@ $rapports = $viewData['rapports'];
             <td>
               <form method="post" action="index.php?page=supprimer-demande" data-confirm="Supprimer définitivement cette demande ? Les comptes rendus associés seront conservés.">
                 <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
-                <input type="hidden" name="id" value="<?= e((string)$demande->id) ?>">
+                <input type="hidden" name="id" value="<?= e((string)$demande->getId()) ?>">
                 <button class="button button-outline button-small" type="submit">Supprimer</button>
               </form>
             </td>
@@ -70,22 +70,22 @@ $rapports = $viewData['rapports'];
       <article class="clinical-row-card">
         <div class="clinical-row-info">
           <div class="clinical-row-title">
-            <strong><?= e($analyse->nom) ?></strong>
-            <span class="badge-inline badge-neutral"><?= e($analyse->typeEchantillon) ?></span>
-            <?php if ($analyse->aJeun): ?><span class="badge-inline badge-warn">À jeun</span><?php endif; ?>
+            <strong><?= e($analyse->getNom()) ?></strong>
+            <span class="badge-inline badge-neutral"><?= e($analyse->getTypeEchantillon()) ?></span>
+            <?php if ($analyse->isAJeun()): ?><span class="badge-inline badge-warn">À jeun</span><?php endif; ?>
           </div>
-          <p><?= e($analyse->description) ?></p>
+          <p><?= e($analyse->getDescription()) ?></p>
           <p class="muted">
-            <?= e($analyse->laboratoire ?? 'Sans laboratoire associé') ?> ·
-            <?= e(number_format((float)$analyse->prix, 2, ',', ' ') . ' DT') ?> ·
-            <?= e($analyse->delaiHeures . ' h') ?>
+            <?= e($analyse->getLaboratoire() ?? 'Sans laboratoire associé') ?> ·
+            <?= e(number_format((float)$analyse->getPrix(), 2, ',', ' ') . ' DT') ?> ·
+            <?= e($analyse->getDelaiHeures() . ' h') ?>
           </p>
         </div>
         <div class="table-actions">
-          <button class="button button-quiet button-small" type="button" data-open-modal="analyse-<?= e((string)$analyse->id) ?>">Modifier</button>
+          <button class="button button-quiet button-small" type="button" data-open-modal="analyse-<?= e((string)$analyse->getId()) ?>">Modifier</button>
           <form method="post" action="index.php?page=supprimer-analyse" data-confirm="Supprimer cette analyse et ses éventuelles demandes annulées ?">
             <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
-            <input type="hidden" name="id" value="<?= e((string)$analyse->id) ?>">
+            <input type="hidden" name="id" value="<?= e((string)$analyse->getId()) ?>">
             <button class="button button-outline button-small" type="submit">Supprimer</button>
           </form>
         </div>
@@ -110,15 +110,22 @@ $rapports = $viewData['rapports'];
       <article class="clinical-row-card">
         <div class="clinical-row-info">
           <div class="clinical-row-title">
-            <strong><?= e($rapport->nomPatient . ' · ' . $rapport->analyse) ?></strong>
-            <span class="badge-inline badge-<?= e($rapport->interpretation === 'Normal' ? 'ok' : 'warn') ?>"><?= e($rapport->interpretation) ?></span>
+            <strong><?= e($rapport->getNomPatient() . ' · ' . $rapport->getAnalyse()) ?></strong>
+            <span class="badge-inline badge-<?= e($rapport->getInterpretation() === 'Normal' ? 'ok' : 'warn') ?>"><?= e($rapport->getInterpretation()) ?></span>
           </div>
           <p class="muted">
-            Prélèvement du <?= e(date('d/m/Y', strtotime($rapport->datePrelevement))) ?> ·
-            <?= e($rapport->demandeId !== null ? 'Demande n° ' . $rapport->demandeId : 'Sans demande associée') ?>
+            Prélèvement du <?= e(date('d/m/Y', strtotime($rapport->getDatePrelevement()))) ?> ·
+            <?= e($rapport->getDemandeId() !== null ? 'Demande n° ' . $rapport->getDemandeId() : 'Sans demande associée') ?>
           </p>
         </div>
-        <button class="button button-quiet button-small" type="button" data-open-modal="rapport-<?= e((string)$rapport->id) ?>">Modifier</button>
+        <div class="table-actions">
+          <button class="button button-quiet button-small" type="button" data-open-modal="rapport-<?= e((string)$rapport->getId()) ?>">Modifier</button>
+          <form method="post" action="index.php?page=supprimer-rapport" data-confirm="Supprimer définitivement ce compte rendu d’analyse ?">
+            <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+            <input type="hidden" name="id" value="<?= e((string)$rapport->getId()) ?>">
+            <button class="button button-outline button-small" type="submit">Supprimer</button>
+          </form>
+        </div>
       </article>
     <?php endforeach; ?>
   </div>

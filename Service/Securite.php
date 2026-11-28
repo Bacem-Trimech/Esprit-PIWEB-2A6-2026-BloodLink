@@ -58,9 +58,12 @@ function utilisateur(): ?array
     if (empty($_SESSION['user_id'])) {
         return null;
     }
-    $user = AuthController::utilisateurActif((int)$_SESSION['user_id']);
+    $q = connexion()->prepare('SELECT id, nom, email, role, actif, profil_complet, avatar_couleur FROM utilisateurs WHERE id = ? AND actif = 1');
+    $q->execute([(int)$_SESSION['user_id']]);
+    $user = $q->fetch();
     if (!$user) {
         unset($_SESSION['user_id']);
+        return null;
     }
     return $user;
 }

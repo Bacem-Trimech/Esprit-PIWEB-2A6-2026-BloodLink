@@ -46,19 +46,19 @@
         <article class="clinical-row-card">
           <div class="clinical-row-info">
             <div class="clinical-row-title">
-              <strong><?= e($analyse->nom) ?></strong>
-              <span class="badge-inline badge-neutral"><?= e($analyse->typeEchantillon) ?></span>
-              <?php if ($analyse->aJeun): ?><span class="badge-inline badge-warn">À jeun</span><?php endif; ?>
+              <strong><?= e($analyse->getNom()) ?></strong>
+              <span class="badge-inline badge-neutral"><?= e($analyse->getTypeEchantillon()) ?></span>
+              <?php if ($analyse->isAJeun()): ?><span class="badge-inline badge-warn">À jeun</span><?php endif; ?>
             </div>
-            <p><?= e($analyse->description) ?></p>
+            <p><?= e($analyse->getDescription()) ?></p>
             <p class="muted">
-              <?= e($analyse->laboratoire ? $analyse->laboratoire . ' · ' . $analyse->ville : 'Laboratoire à confirmer') ?>
-              · <?= e(number_format((float)$analyse->prix, 2, ',', ' ') . ' DT') ?>
-              · <?= e($analyse->delaiHeures . ' h') ?>
+              <?= e($analyse->getLaboratoire() ? $analyse->getLaboratoire() . ' · ' . $analyse->getVille() : 'Laboratoire à confirmer') ?>
+              · <?= e(number_format((float)$analyse->getPrix(), 2, ',', ' ') . ' DT') ?>
+              · <?= e($analyse->getDelaiHeures() . ' h') ?>
             </p>
           </div>
           <?php if (!$current || $current['role'] === 'DONNEUR'): ?>
-            <a class="button button-primary button-small" href="index.php?page=reserver-analyse&amp;id=<?= e((string)$analyse->id) ?>">Demander un prélèvement</a>
+            <a class="button button-primary button-small" href="index.php?page=reserver-analyse&amp;id=<?= e((string)$analyse->getId()) ?>">Demander un prélèvement</a>
           <?php endif; ?>
         </article>
       <?php endforeach; ?>
@@ -80,7 +80,7 @@
           <select id="reservation-analyse" name="id_analyse">
             <option value="">Choisir une analyse</option>
             <?php foreach ($viewData['analyses'] as $analyse): ?>
-              <option value="<?= e((string)$analyse->id) ?>" <?= (string)$analyse->id === $choix ? 'selected' : '' ?>><?= e($analyse->nom . ($analyse->laboratoire ? ' · ' . $analyse->laboratoire : '')) ?></option>
+              <option value="<?= e((string)$analyse->getId()) ?>" <?= (string)$analyse->getId() === $choix ? 'selected' : '' ?>><?= e($analyse->getNom() . ($analyse->getLaboratoire() ? ' · ' . $analyse->getLaboratoire() : '')) ?></option>
             <?php endforeach; ?>
           </select>
         </div>
@@ -115,23 +115,23 @@
     <?php if (!$viewData['demandes']): ?><p class="muted">Vous n’avez pas encore de demande.</p><?php endif; ?>
     <div class="clinical-list">
       <?php foreach ($viewData['demandes'] as $demande):
-          [$libelle, $color] = DemandeAnalyse::STATUTS[$demande->statut];
+          [$libelle, $color] = DemandeAnalyse::STATUTS[$demande->getStatut()];
       ?>
         <article class="clinical-row-card">
           <div class="clinical-row-info">
             <div class="clinical-row-title">
-              <strong><?= e($demande->analyse) ?></strong>
+              <strong><?= e($demande->getAnalyse()) ?></strong>
               <span class="badge-inline badge-<?= e($color) ?>"><?= e($libelle) ?></span>
             </div>
             <p class="muted">
-              <?= e(date('d/m/Y', strtotime($demande->dateSouhaitee)) . ' à ' . $demande->heureSouhaitee) ?>
-              · <?= e($demande->aDomicile ? 'À domicile · ' . $demande->adresseDomicile : ($demande->laboratoire ?? 'Laboratoire à confirmer')) ?>
+              <?= e(date('d/m/Y', strtotime($demande->getDateSouhaitee())) . ' à ' . $demande->getHeureSouhaitee()) ?>
+              · <?= e($demande->isADomicile() ? 'À domicile · ' . $demande->getAdresseDomicile() : ($demande->getLaboratoire() ?? 'Laboratoire à confirmer')) ?>
             </p>
           </div>
-          <?php if ($demande->statut === 'EN_ATTENTE'): ?>
+          <?php if ($demande->getStatut() === 'EN_ATTENTE'): ?>
             <form method="post" action="index.php?page=annuler-demande" data-confirm="Annuler cette demande de prélèvement ?">
               <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
-              <input type="hidden" name="id" value="<?= e((string)$demande->id) ?>">
+              <input type="hidden" name="id" value="<?= e((string)$demande->getId()) ?>">
               <button class="button button-quiet button-small" type="submit">Annuler ma demande</button>
             </form>
           <?php endif; ?>
@@ -147,12 +147,12 @@
         <article class="clinical-row-card">
           <div class="clinical-row-info">
             <div class="clinical-row-title">
-              <strong><?= e($rapport->analyse) ?></strong>
-              <span class="badge-inline badge-<?= e($rapport->interpretation === 'Normal' ? 'ok' : 'warn') ?>"><?= e($rapport->interpretation) ?></span>
+              <strong><?= e($rapport->getAnalyse()) ?></strong>
+              <span class="badge-inline badge-<?= e($rapport->getInterpretation() === 'Normal' ? 'ok' : 'warn') ?>"><?= e($rapport->getInterpretation()) ?></span>
             </div>
-            <p class="muted">Prélèvement du <?= e(date('d/m/Y', strtotime($rapport->datePrelevement))) ?></p>
-            <p style="white-space:pre-wrap"><?= e($rapport->resultat) ?></p>
-            <?php if ($rapport->commentaire): ?><p><?= e($rapport->commentaire) ?></p><?php endif; ?>
+            <p class="muted">Prélèvement du <?= e(date('d/m/Y', strtotime($rapport->getDatePrelevement()))) ?></p>
+            <p style="white-space:pre-wrap"><?= e($rapport->getResultat()) ?></p>
+            <?php if ($rapport->getCommentaire()): ?><p><?= e($rapport->getCommentaire()) ?></p><?php endif; ?>
           </div>
         </article>
       <?php endforeach; ?>

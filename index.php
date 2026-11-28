@@ -51,6 +51,7 @@ $actions = [
     'statut-demande' => [$labo->changerStatut(...), 'admin-laboratoires', 'admin-laboratoires', 'Le statut a été mis à jour.'],
     'supprimer-demande' => [$labo->supprimerDemande(...), 'admin-laboratoires', 'admin-laboratoires', 'La demande a été supprimée.'],
     'enregistrer-rapport' => [$labo->enregistrerRapport(...), 'admin-laboratoires', 'admin-laboratoires', 'Le compte rendu a été enregistré.'],
+    'supprimer-rapport' => [$labo->supprimerRapport(...), 'admin-laboratoires', 'admin-laboratoires', 'Le compte rendu a été supprimé.'],
     'inviter-responsable' => [$invitation->creer(...), 'inviter-responsable', 'inviter-responsable', 'L’invitation a été créée.'],
     'revoquer-invitation' => [$invitation->revoquer(...), 'inviter-responsable', 'inviter-responsable', 'L’invitation a été révoquée.'],
     'invitation' => [$invitation->activer(...), 'invitation', 'connexion', 'Votre compte est actif. Vous pouvez vous connecter.'],
