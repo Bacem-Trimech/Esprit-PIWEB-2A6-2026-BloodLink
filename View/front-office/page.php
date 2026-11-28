@@ -5,7 +5,7 @@
   <div class="collectes-showcase-grid">
     <?php foreach (array_slice($items,0,3) as $c):
       $aDonneIci = !empty($eligibilite['collectes_donnees'][(int)$c['id']]);
-      $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'public/assets/img/collecte-centre.svg';
+      $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'View/assets/img/collecte-centre.svg';
       $nbCreneaux = (int)($c['nb_creneaux'] ?? 0);
       $placesLibres = (int)($c['places_libres'] ?? 0);
       $dStart = date('Y-m-d', strtotime($c['debut']));
@@ -123,7 +123,7 @@
   <div class="collectes-showcase-grid" id="public-collectes-grid">
     <?php foreach ($items as $c):
       $aDonneIci = !empty($eligibilite['collectes_donnees'][(int)$c['id']]);
-      $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'public/assets/img/collecte-centre.svg';
+      $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'View/assets/img/collecte-centre.svg';
       $nbCreneaux = (int)($c['nb_creneaux'] ?? 0);
       $placesLibres = (int)($c['places_libres'] ?? 0);
       $dStart = date('Y-m-d', strtotime($c['debut']));
@@ -191,10 +191,10 @@
 <?php elseif ($page==='collecte' && $detail):
   $aDonneDansCetteCollecte = !empty($eligibilite['collectes_donnees'][(int)$detail['id']]);
   $bloqueParDelai12s = !empty($eligibilite['prochain_don_le']) && strtotime($detail['debut']) < strtotime((string)$eligibilite['prochain_don_le']);
-  $heroImg = !empty($detail['image_url']) ? (string)$detail['image_url'] : 'public/assets/img/collecte-centre.svg';
+  $heroImg = !empty($detail['image_url']) ? (string)$detail['image_url'] : 'View/assets/img/collecte-centre.svg';
   $galeriePhotos = !empty($detail['galerie']) && is_array($detail['galerie'])
       ? array_slice($detail['galerie'], 0, CollecteSang::MAX_GALERIE_IMAGES)
-      : [$heroImg, 'public/assets/img/collecte-mobile.svg', 'public/assets/img/collecte-campus.svg'];
+      : [$heroImg, 'View/assets/img/collecte-mobile.svg', 'View/assets/img/collecte-campus.svg'];
   $totalPlacesLibres = 0;
   foreach ($slots as $sl) {
       if ($sl['statut'] === 'OUVERT') {

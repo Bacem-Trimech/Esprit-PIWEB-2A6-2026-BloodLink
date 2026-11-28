@@ -135,7 +135,7 @@ echo match($page) {
       <tr data-search-row data-filter-item data-start-date="<?= e($dStart) ?>" data-end-date="<?= e($dEnd) ?>" data-start-time="<?= e($tStart) ?>" data-end-time="<?= e($tEnd) ?>">
         <td>
           <div class="collecte-table-cell">
-            <img class="collecte-thumb" src="<?= e($c['image_url'] ?? 'public/assets/img/collecte-centre.svg') ?>" alt="<?= e($c['titre']) ?>">
+            <img class="collecte-thumb" src="<?= e($c['image_url'] ?? 'View/assets/img/collecte-centre.svg') ?>" alt="<?= e($c['titre']) ?>">
             <div>
               <strong><?= e($c['titre']) ?></strong>
               <small><?= e($c['ville']) ?> · <?= e($c['adresse']) ?></small>
@@ -187,11 +187,11 @@ echo match($page) {
 <?php elseif ($page==='collecte-formulaire'): $c=$detail ?: [];
   $defaultDebut = date('Y-m-d\T09:00', strtotime('+1 day'));
   $defaultFin = date('Y-m-d\T14:00', strtotime('+1 day'));
-  $currentImg = (string)($c['image_url'] ?? 'public/assets/img/collecte-centre.svg');
+  $currentImg = (string)($c['image_url'] ?? 'View/assets/img/collecte-centre.svg');
   $isCustomImg = !array_key_exists($currentImg, CollecteSang::IMAGES_PREDEFINIES);
   $currentGalerie = !empty($c['galerie']) && is_array($c['galerie'])
       ? array_slice($c['galerie'], 0, CollecteSang::MAX_GALERIE_IMAGES)
-      : [$currentImg, 'public/assets/img/collecte-mobile.svg', 'public/assets/img/collecte-campus.svg'];
+      : [$currentImg, 'View/assets/img/collecte-mobile.svg', 'View/assets/img/collecte-campus.svg'];
 ?>
 <div class="form-panel collecte-form-panel">
   <span class="eyebrow">ORGANISATION DE COLLECTE (HORLOGE 24H)</span>
