@@ -1,18 +1,20 @@
 <?php
-/* Back-office layout (sidebar + top bar). head, spinner, footer and scripts are shared with the front office. */
-$shared = __DIR__ . '/../front-office/includes';
-require $shared . '/includes/head.php';
-require $shared . '/spinner.php';
+ob_start();
+require __DIR__ . '/page.php';
+$content = ob_get_clean();
 ?>
-<div class="shell">
-<?php require __DIR__ . '/partials/sidebar.php'; ?>
-  <div class="main">
-    <?php require __DIR__ . '/partials/header.php'; ?>
-    <div class="body">
-<?php if ($f = pull_flash()): ?><div class="alert alert-<?= e($f[0]) ?>"><?= e($f[1]) ?></div><?php endif; ?>
-<?= $content ?>
-<?php require $shared . '/includes/footer.php'; ?>
-    </div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <?php require_once __DIR__ . '/partials/head.php'; ?>
+  <?php require_once __DIR__ . '/partials/scripts.php'; ?>
+</head>
+<body class="admin-shell role-<?= e(mb_strtolower((string)($current['role'] ?? 'responsable_pharmacie'))) ?>">
+  <?php require_once __DIR__ . '/partials/sidebar.php'; ?>
+  <div class="admin-main">
+    <?php require_once __DIR__ . '/partials/header.php'; ?>
+    <main class="page-content"><?= $content ?></main>
+    <?php require_once __DIR__ . '/partials/footer.php'; ?>
   </div>
-</div>
-<?php require $shared . '/includes/scripts.php'; ?>
+</body>
+</html>

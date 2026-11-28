@@ -1,21 +1,41 @@
-<?php /* Back-office sidebar: only the entries the role may use. Needs $user and $can. */
-$current = $_GET['action'] ?? 'admin';
-$alias = ['user_edit' => 'users', 'med_create' => 'med_list', 'med_edit' => 'med_list', 'garde_create' => 'garde_list', 'garde_edit' => 'garde_list'];
-$current = $alias[$current] ?? $current;
-$items = [
-    ['Dashboard', 'admin', 'backoffice', 'Overview'],
-    ['Users', 'users', 'users.view', 'Accounts'], ['Add user', 'user_create', 'users.create', 'Accounts'], ['Roles', 'roles', 'users.view', 'Accounts'],
-    ['Medicines', 'med_list', 'pharmacy.view', 'Pharmacies'], ['Duty shifts', 'garde_list', 'pharmacy.view', 'Pharmacies'], ['Stock', 'stock_list', 'pharmacy.view', 'Pharmacies'],
-]; $last = ''; ?>
-<aside class="side">
-  <div class="logo">
-    <button class="heart" type="button" aria-label="Switch between day and night mode" title="Switch between day and night mode"><?= heartIcon() ?></button>
-    <a href="<?= url('home') ?>"><span>BloodLink<small><?= e($user->getRoleLabel()) ?></small></span></a>
+<aside class="sidebar" id="backoffice-sidebar">
+  <div class="sidebar-brand-row">
+    <a class="brand" href="index.php?page=<?= ($current['role'] ?? '') === 'ADMIN' ? 'tableau-bord' : 'admin-pharmacies' ?>">
+      <span class="brand-mark">♥</span>
+      <span><strong>BloodLink</strong><small><?= ($current['role'] ?? '') === 'ADMIN' ? 'Portail Administrateur' : 'Gestion Pharmacies' ?></small></span>
+    </a>
+    <button type="button" class="sidebar-collapse-mini" data-toggle-sidebar aria-label="Replier le menu latéral" title="Replier le menu">«</button>
   </div>
-  <nav class="nav" aria-label="Menu">
-    <?php foreach ($items as [$label, $act, $perm, $section]): if (!$can($perm)) continue;
-        if ($section !== $last): $last = $section; ?><div class="nav-title"><?= e($section) ?></div><?php endif; ?>
-      <a class="<?= $current === $act ? 'active' : '' ?>" href="<?= url($act) ?>"><?= e($label) ?></a>
-    <?php endforeach; ?>
-  </nav>
+
+  <?php if (($current['role'] ?? '') === 'ADMIN'): ?>
+    <div class="sidebar-label">SUPERVISION & PHARMACIES</div>
+    <nav class="side-nav">
+      <a href="index.php?page=tableau-bord" <?= $page === 'tableau-bord' ? 'aria-current="page"' : '' ?>>
+        <span class="nav-icon">◈</span><span>Tableau de bord & Bilans</span>
+      </a>
+      <a href="index.php?page=admin-pharmacies" <?= $page === 'admin-pharmacies' ? 'aria-current="page"' : '' ?>>
+        <span class="nav-icon">▦</span><span>Pharmacies, Gardes & Stocks</span>
+      </a>
+      <a href="index.php?page=mon-profil" <?= $page === 'mon-profil' ? 'aria-current="page"' : '' ?>>
+        <span class="nav-icon">⚙</span><span>Mon profil</span>
+      </a>
+      <a class="public-preview" href="index.php?page=pharmacies">↗ Voir le site public</a>
+    </nav>
+  <?php else: ?>
+    <div class="sidebar-label">GESTION PHARMACIES</div>
+    <nav class="side-nav">
+      <a href="index.php?page=admin-pharmacies" <?= $page === 'admin-pharmacies' ? 'aria-current="page"' : '' ?>>
+        <span class="nav-icon">▦</span><span>Pharmacies, Gardes & Stocks</span>
+      </a>
+      <a href="index.php?page=mon-profil" <?= $page === 'mon-profil' ? 'aria-current="page"' : '' ?>>
+        <span class="nav-icon">⚙</span><span>Mon profil</span>
+      </a>
+      <a class="public-preview" href="index.php?page=pharmacies">↗ Voir le site public</a>
+    </nav>
+  <?php endif; ?>
+
+  <div class="sidebar-note">
+    <div><span class="status-dot"></span><strong><?= e($current['nom'] ?? '') ?></strong></div>
+    <small><?= e($current['email'] ?? '') ?></small>
+  </div>
 </aside>

@@ -1,129 +1,130 @@
-# Esprit-PIWEB-2A6-2026-BloodLink
+# Esprit-PIWEB-2A6-2026-BloodLink — Module Pharmacies de garde & Mon Profil
 
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-PDO-4479A1?style=flat-square&logo=mysql&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-MVC-D92735?style=flat-square)
 ![Esprit](https://img.shields.io/badge/Esprit%20School%20of%20Engineering-2A6%20PIWEB-B91C1C?style=flat-square)
 
-Plateforme web médicale **PHP / MySQL (MVC)** regroupant la gestion des collectes de sang (**BloodLink**), l’annuaire des établissements de santé, la prise de rendez-vous médicaux, les pharmacies et les laboratoires d’analyses.
-
----
-
 ## Overview
 
-| Module (Branche Git) | Description |
-| :--- | :--- |
-| **`BloodLink`** | Planification des collectes de sang, réservation de créneaux 24h, suivi médical pré-don, qualification laboratoire et alertes SOS 2h. |
-| **`AnnuaireMedicale`** | Répertoire des établissements de santé (hôpitaux, cliniques) et de leurs services médicaux internes. |
-| **`RendezVous`** | Consultation des praticiens par spécialité et prise de rendez-vous en ligne. |
-| **`Pharmacies`** | Localisation des pharmacies, horaires de garde et disponibilité des médicaments. |
-| **`Laboratoires`** | Catalogue des laboratoires d’analyses médicales, examens biologiques et tarifs. |
-
----
+Module **Pharmacies de garde, Médicaments & Disponibilités** + **Mon Profil, Mot de passe & Auto-désactivation** développé à **Esprit School of Engineering – Tunisia** dans le cadre du module **PIWEB – 2A6 (2026–2027)** pour la plateforme **BloodLink**.
 
 ## Features
 
-- **Gestion des Utilisateurs & Rôles** — Authentification, sessions sécurisées et contrôle d’accès par rôle (`donneur`, `support`, `moderateur`, `admin_gestion`, `admin_supervision`, `super_admin`).
-- **Front-Office & Back-Office** — Interface publique responsive (mode jour / nuit) et portail d’administration/gestion modulaire.
-- **Validation & Sécurité** — Contrôle de saisie client (JavaScript) et serveur (PHP), requêtes préparées PDO et protection CSRF/XSS.
-
-### Module Pharmacies (cette branche)
-
-- **Entités propres** : `Medicament` et `GardePharmacie` (CRUD complet en back-office).
-- **Entités liées** : `EtablissementSante` (version minimale, appartient au module AnnuaireMedicale) et `Disponibilite` (stock déclaré par une pharmacie pour un médicament).
-- **Exemple de JOIN** : trouver une pharmacie **de garde aujourd’hui** qui **déclare un médicament en stock** (`etablissements_sante` + `gardes_pharmacie` + `disponibilites` + `medicaments`), voir `PharmacieService::searchStock()`.
-- **Front-office** : page « Pharmacies » (recherche par médicament, ville, pharmacies de garde) et catalogue des médicaments.
-- **Back-office** : gestion des médicaments, des périodes de garde (sans chevauchement) et du stock.
-
-### Rôles et permissions
-
-| Rôle | Espace | Utilisateurs | Pharmacies |
-| :--- | :--- | :--- | :--- |
-| `donneur` | Front-office | Modifier son profil | Consulter |
-| `support` | Back-office | Voir, modifier les donneurs, suspendre | Lecture |
-| `moderateur` | Back-office | — | Gérer médicaments, gardes, stock |
-| `admin_gestion` | Back-office | CRUD donneurs, supports, modérateurs | Gérer |
-| `admin_supervision` | Back-office | Lecture seule | Lecture |
-| `super_admin` | Back-office | Tout, y compris les rôles | Gérer |
-
-Les permissions sont dans `config/config.php` ; le rôle est stocké en base et relu à chaque requête.
-
----
+- **Pharmacies de garde (`GardePharmacie`)** — Affichage temps réel des pharmacies de garde du jour (table partagée `etablissements_sante`), filtres par ville/recherche, planification CRUD Back-Office avec contrôle anti-chevauchement des périodes de garde.
+- **Catalogue des médicaments (`Medicament`)** — Recherche par nom commercial, DCI, dosage ou ordonnance, CRUD complet avec détection de doublon (`uq_medicament`) et blocage de suppression si du stock existe.
+- **Stocks / Disponibilités (`Disponibilite`)** — Mise à jour par pharmacie × médicament (upsert `uq_dispo`), badges en stock / rupture et recherche en temps réel.
+- **Mon Profil & Sécurité du Compte (Membre 4 — User)** — Édition du profil personnel (profil donneur complet 18+ ans vs profil staff épuré), changement de mot de passe (`password_verify` + `password_hash` + `session_regenerate_id(true)`) et auto-désactivation sécurisée du compte avec garde du dernier administrateur actif.
+- **Sécurité & Sessions (Workshop Sécurité)** — Session `BLOODLINKSESSID` (`HttpOnly`, `SameSite=Lax`, timeout 30 min), CSRF (`hash_equals`), XSS (`e()`), CSP, PDO préparé et masquage des erreurs SQL.
 
 ## Tech Stack
 
 ### Frontend
-- **HTML5 / CSS3** — `public/assets/css/`
-- **JavaScript ES6** — `public/assets/js/`
+- **HTML5 / CSS3** — `View/assets/css/bloodlink.css`, `View/assets/css/app.css`
+- **JavaScript ES6** — `validation.js`, `experience.js`, `forms.js`
 
 ### Backend
-- **PHP 8.2+** — Architecture MVC, PDO
-- **MySQL / MariaDB** — Base de données relationnelle
-- **Apache** — Environnement XAMPP
-
----
+- **PHP 8.2+** — MVC strict (zéro SQL hors `Controller/`), Singleton PDO
+- **MySQL / MariaDB** — Base unifiée `bloodlink_piweb_2a6` (`database/database.sql`)
 
 ## Architecture
 
 ```text
-Esprit-PIWEB-2A6-2026-BloodLink/
-├── config/config.php          # Paramètres, connexion à la base de données avec PDO (Singleton), fonctions d'affichage
-├── Model/                     # Classes et entités métier (attributs, constructeur, getters/setters)
-├── Controller/                # Contrôleurs de l'application
-├── Service/                   # Services (SQL, sessions, rôles, CSRF, validation)
+Esprit-PIWEB-2A6-2026-BloodLink/ (branche Pharmacies)
+├── config/config.php
+├── database/database.sql
+├── Model/
+│   ├── EtablissementSante.php
+│   ├── Medicament.php
+│   ├── GardePharmacie.php
+│   ├── Disponibilite.php
+│   └── Utilisateur.php
+├── Controller/
+│   ├── PharmacieController.php  # CRUD Médicaments, Gardes & Disponibilités
+│   ├── CompteController.php     # Mon Profil, Mot de passe & Auto-désactivation
+│   └── AuthController.php       # Connexion, Déconnexion, Inscription
+├── Service/Securite.php         # Sessions, CSRF, XSS, en-têtes HTTP, RBAC
 ├── View/
-│   ├── front-office/          # Gabarits et pages destinées aux utilisateurs (includes/)
-│   └── back-office/           # Gabarits et pages destinées à l'administration (partials/)
-├── database/                  # Scripts SQL de la base de données
-├── public/assets/             # Fichiers CSS, JavaScript et médias
-└── index.php                  # Routeur principal (index.php?action=...)
+│   ├── assets/                  # CSS, JS, images
+│   ├── uploads/
+│   ├── front-office/            # layout.php, page.php, includes/
+│   └── back-office/             # layout.php, page.php, partials/
+└── index.php                    # Routeur frontal sécurisé
 ```
 
-Note : `head`, `spinner`, `footer` et `scripts` sont partagés par les deux espaces et se trouvent dans `View/front-office/includes/`.
+## Contributors
 
----
-
-## Getting Started
-
-1. **Cloner le dépôt** dans `C:\xampp\htdocs` :
-   ```bash
-   git clone https://github.com/Bacem-Trimech/Esprit-PIWEB-2A6-2026-BloodLink.git
-   ```
-2. **Démarrer Apache et MySQL** depuis XAMPP.
-3. **Importer la base de données** : dans `http://localhost/phpmyadmin`, onglet **Importer**, choisir `database/bloodlink.sql`.
-4. Si besoin, adapter `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` dans `config/config.php`.
-5. **Ouvrir l’application** : `http://localhost/Esprit-PIWEB-2A6-2026-BloodLink/`
-
-### Mode démo
-
-`DEMO_MODE` (dans `config/config.php`) affiche sous le formulaire de connexion des boutons par rôle qui remplissent
-l’email et le mot de passe. Les comptes de démonstration (`donor@demo.tn`, `support@demo.tn`, `moderateur@demo.tn`,
-`gestion@demo.tn`, `supervision@demo.tn`, `super@demo.tn`) ont le mot de passe `User@1234` ; il est haché au premier chargement.
-**Mettre `DEMO_MODE` à `false` pour un vrai déploiement.**
-
----
-
-## Tests à faire
-
-1. **Connexion par rôle** : cliquer sur chaque bouton de rôle puis « Log in » ; chaque rôle arrive dans son espace.
-2. **Accès refusé (403)** : connecté en donneur, ouvrir `index.php?action=admin` ; connecté en support, ouvrir `index.php?action=med_create`.
-3. **Recherche pharmacies** : page Pharmacies, taper `Doliprane`, laisser « On duty today » coché ; décocher pour voir toutes les pharmacies.
-4. **CRUD médicaments** (admin gestion) : ajouter, modifier, supprimer ; tester un doublon et un champ vide (messages d’erreur).
-5. **Gardes** : créer une garde qui chevauche une existante → refusée ; date de fin avant la date de début → refusée.
-6. **Stock** : mettre la quantité d’un médicament à 0 puis refaire la recherche : la pharmacie disparaît.
-7. **Sécurité** : email `' OR '1'='1` (échec), nom d’utilisateur `<script>` (refusé), supprimer le jeton CSRF d’un formulaire (refusé).
-8. **Mode nuit** : cliquer sur le cœur du logo.
-
----
-
-## Security
-
-Requêtes préparées PDO, `password_hash()` / `password_verify()`, `htmlspecialchars()` sur toute sortie, jeton CSRF sur
-tous les formulaires POST (déconnexion et suppressions comprises), `session_regenerate_id(true)` à la connexion, cookie
-HttpOnly + SameSite, expiration après 30 minutes, en-têtes `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Content-Security-Policy`.
-
----
+- **Aala Werchfani** — Module `Pharmacies` (`Medicament`, `GardePharmacie`, `Disponibilite`) & Gestion du Profil Utilisateur (`CompteController`)
 
 ## Academic Context
 
-Projet développé à **Esprit School of Engineering** dans le cadre du module **Projet Intégré Technologies Web (PIWEB)** — Classe **2A6** (Année universitaire **2026–2027**).
+Developed at **Esprit School of Engineering – Tunisia** — **PIWEB · 2A6 · 2026–2027**.
+
+## Getting Started
+
+1. Cloner le dépôt dans `C:\xampp\htdocs` et basculer sur la branche :
+   ```bash
+   git clone https://github.com/Bacem-Trimech/Esprit-PIWEB-2A6-2026-BloodLink.git
+   cd Esprit-PIWEB-2A6-2026-BloodLink
+   git checkout Pharmacies
+   ```
+2. Démarrer **Apache** et **MySQL** dans XAMPP.
+3. Importer `database/database.sql` dans `http://localhost/phpmyadmin`.
+4. Ouvrir `http://localhost/Esprit-PIWEB-2A6-2026-BloodLink/index.php`.
+
+## Acknowledgments
+
+- Équipe pédagogique et tuteurs du module **PIWEB** à **Esprit School of Engineering**.
+
+---
+
+## Entités & Diagramme de Classes
+
+| Entité | Table SQL | Rôle principal |
+| :--- | :--- | :--- |
+| **`Medicament`** | `medicaments` | Référence du catalogue (nom, DCI, forme, dosage, ordonnance). |
+| **`GardePharmacie`** | `gardes_pharmacie` | Période de garde planifiée pour une pharmacie de l’annuaire. |
+| **`Disponibilite`** | `disponibilites` | Quantité en stock d’un médicament dans une pharmacie donnée. |
+| **`Utilisateur`** | `utilisateurs` | Compte unifié gérant son profil, son mot de passe et son activation. |
+
+```mermaid
+classDiagram
+    class EtablissementSante {
+        +int id
+        +string nom
+        +string type
+        +string ville
+    }
+    class Medicament {
+        +int id
+        +string name
+        +string dci
+        +string form
+        +string dosage
+        +bool requires_prescription
+    }
+    class GardePharmacie {
+        +int id
+        +int etablissement_id
+        +date start_date
+        +date end_date
+        +string notes
+    }
+    class Disponibilite {
+        +int id
+        +int etablissement_id
+        +int medicament_id
+        +int quantity
+    }
+    class Utilisateur {
+        +int id
+        +string nom
+        +string email
+        +string role
+        +bool actif
+    }
+    EtablissementSante "1" --> "*" GardePharmacie : assure
+    EtablissementSante "1" --> "*" Disponibilite : détient
+    Medicament "1" --> "*" Disponibilite : stocké_en
+    Utilisateur ..> EtablissementSante : consulte / gère
+```

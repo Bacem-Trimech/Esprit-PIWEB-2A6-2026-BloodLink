@@ -1,4 +1,3 @@
-<script src="<?= asset('js/main.js') ?>"></script>
-<script src="<?= asset('js/validation.js') ?>"></script>
-</body>
-</html>
+<script defer src="View/assets/js/validation.js"></script>
+<script defer src="View/assets/js/experience.js"></script>
+<script defer src="View/assets/js/forms.js"></script>
