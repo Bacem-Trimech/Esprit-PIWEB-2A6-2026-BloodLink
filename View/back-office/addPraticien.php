@@ -38,8 +38,8 @@ if (isset($_POST['nom'], $_POST['prenom'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ajouter praticien</title>
-    <link rel="stylesheet" href="../../public/assets/css/style.css">
-    <script src="../../public/assets/js/main.js" defer></script>
+    <link rel="stylesheet" href="../../View/assets/css/style.css">
+    <script src="../../View/assets/js/main.js" defer></script>
 </head>
 <body>
 <main class="container">

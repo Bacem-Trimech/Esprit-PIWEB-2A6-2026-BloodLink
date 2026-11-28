@@ -10,8 +10,8 @@ $liste = $controller->listerRendezVous();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Liste des rendez-vous</title>
-    <link rel="stylesheet" href="../../public/assets/css/style.css">
-    <script src="../../public/assets/js/main.js" defer></script>
+    <link rel="stylesheet" href="../../View/assets/css/style.css">
+    <script src="../../View/assets/js/main.js" defer></script>
 </head>
 <body>
 <main class="container">
