@@ -15,7 +15,7 @@ $stats = $analyseC->statistiquesParAnalyse();
 
 $pageTitle = 'Dashboard';
 $active = 'dashboard';
-include '../partials/header.php';
+include 'partials/header.php';
 ?>
 <h1 class="page-title">Overview</h1>
 <p class="subtitle">Bienvenue dans le module Laboratoires : analyses médicales et comptes rendus.</p>
@@ -90,4 +90,4 @@ include '../partials/header.php';
     <?php } ?>
 </div>
 <?php } ?>
-<?php include '../partials/footer.php'; ?>
+<?php include 'partials/footer.php'; ?>

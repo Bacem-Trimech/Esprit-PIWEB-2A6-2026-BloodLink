@@ -24,7 +24,7 @@ if (isset($_POST['nom'])) {
 
 $pageTitle = 'Ajouter une analyse';
 $active = 'analyses';
-include '../partials/header.php';
+include 'partials/header.php';
 ?>
 <h1 class="page-title">Ajouter une analyse</h1>
 <p class="subtitle">Renseignez les informations de l'analyse médicale.</p>
@@ -87,4 +87,4 @@ include '../partials/header.php';
     </form>
 </div>
 <script src="controleAnalyse.js"></script>
-<?php include '../partials/footer.php'; ?>
+<?php include 'partials/footer.php'; ?>

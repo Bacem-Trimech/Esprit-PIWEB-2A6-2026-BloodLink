@@ -5,7 +5,7 @@ $liste = $analyseC->listerAnalyses();
 
 $pageTitle = 'Analyses médicales';
 $active = 'analyses';
-include '../partials/header.php';
+include 'partials/header.php';
 ?>
 <div class="toolbar">
     <div>
@@ -58,4 +58,4 @@ include '../partials/header.php';
         <?php } ?>
     </table>
 </div>
-<?php include '../partials/footer.php'; ?>
+<?php include 'partials/footer.php'; ?>

@@ -6,7 +6,7 @@ $c = isset($_GET['id']) ? $crC->afficherCompteRendu($_GET['id']) : false;
 
 $pageTitle = 'Compte rendu d\'analyse';
 $active = 'consulter';
-include '../partials/header.php';
+include 'includes/header.php';
 ?>
 <a class="btn light" href="consulterCompteRendu.php" style="margin-bottom:18px"><?php echo icon('search'); ?> Retour à la recherche</a>
 
@@ -42,4 +42,4 @@ include '../partials/header.php';
     <?php } ?>
 </div>
 <?php } ?>
-<?php include '../partials/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>

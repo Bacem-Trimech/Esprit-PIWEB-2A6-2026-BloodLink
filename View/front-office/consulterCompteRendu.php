@@ -16,7 +16,7 @@ if (isset($_GET['patient'])) {
 
 $pageTitle = 'Consulter un compte rendu';
 $active = 'consulter';
-include '../partials/header.php';
+include 'includes/header.php';
 ?>
 <h1 class="page-title">Consulter un compte rendu</h1>
 <p class="subtitle">Recherchez un patient pour afficher ses comptes rendus avec le nom de l'analyse.</p>
@@ -82,4 +82,4 @@ function verifierRecherche() {
     return true;
 }
 </script>
-<?php include '../partials/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>

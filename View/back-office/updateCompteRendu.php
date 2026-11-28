@@ -30,7 +30,7 @@ if (isset($_POST['nomPatient'])) {
 
 $pageTitle = 'Modifier un compte rendu';
 $active = 'comptesrendus';
-include '../partials/header.php';
+include 'partials/header.php';
 ?>
 <h1 class="page-title">Modifier un compte rendu</h1>
 <p class="subtitle">Mettez à jour le résultat ou l'interprétation.</p>
@@ -90,4 +90,4 @@ include '../partials/header.php';
     </form>
 </div>
 <script src="controleCompteRendu.js"></script>
-<?php include '../partials/footer.php'; ?>
+<?php include 'partials/footer.php'; ?>
