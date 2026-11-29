@@ -60,7 +60,6 @@ final class AuthController
         }
         session_destroy();
         demarrerSession();
-        $_SESSION['flash'] = 'Vous avez été déconnecté en toute sécurité.';
         rediriger('connexion');
     }
 
