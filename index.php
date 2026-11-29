@@ -58,6 +58,10 @@ try {
                 case 'inviter-responsable':
                     $invitations->inviterResponsable($_POST);
                     rediriger('inviter-responsable');
+                case 'invitation-revoquer':
+                    $page='inviter-responsable';
+                    $invitations->revoquer((int)($_POST['id']??0));
+                    rediriger('inviter-responsable');
                 case 'inviter-donneur':
                     $id=(int)($_POST['collecte_id']??0);
                     $page='collecte-gestion';
@@ -187,6 +191,12 @@ try {
                     $page='admin-rendez-vous';
                     $rdvCtrl->supprimerPraticien((int)($_POST['id']??0));
                     rediriger('admin-rendez-vous');
+                case 'admin-rdv-sauver':
+                    $page='admin-rendez-vous';
+                    $errors=$rdvCtrl->sauverRendezVousBackOffice($_POST,(int)($_POST['id']??0));
+                    if (!$errors) rediriger('admin-rendez-vous');
+                    http_response_code(422);
+                    break;
                 case 'admin-rdv-statut':
                     $page='admin-rendez-vous';
                     $rdvCtrl->changerStatut((int)($_POST['id']??0),(string)($_POST['statut']??''));
@@ -225,6 +235,24 @@ try {
                     $page='admin-pharmacies';
                     $pharmacieCtrl->supprimerStock((int)($_POST['id']??0));
                     rediriger('admin-pharmacies');
+                case 'labo-reserver':
+                    $page='laboratoires';
+                    $errors=$laboCtrl->reserverDemande($_POST);
+                    if (!$errors) rediriger('laboratoires');
+                    http_response_code(422);
+                    break;
+                case 'labo-annuler':
+                    $page='laboratoires';
+                    $laboCtrl->annulerDemande((int)($_POST['id']??0));
+                    rediriger('laboratoires');
+                case 'admin-demande-statut':
+                    $page='admin-laboratoires';
+                    $laboCtrl->changerStatutDemande((int)($_POST['id']??0),(string)($_POST['statut']??''));
+                    rediriger('admin-laboratoires');
+                case 'admin-demande-supprimer':
+                    $page='admin-laboratoires';
+                    $laboCtrl->supprimerDemande((int)($_POST['id']??0));
+                    rediriger('admin-laboratoires');
                 case 'admin-analyse-sauver':
                     $page='admin-laboratoires';
                     $errors=$laboCtrl->sauverAnalyse($_POST,filter_var($_POST['id']??null,FILTER_VALIDATE_INT)?:null);
@@ -291,7 +319,8 @@ try {
             break;
         case 'sos': $items=$sos->liste(); $tableau->compterVue(); break;
         case 'sos-nouveau':
-            $moduleData=['etablissements'=>$annuaire->listerEtablissements()];
+            $sosEtablissements=$sos->listerEtablissements();
+            $moduleData=['etablissements'=>$sosEtablissements];
             $tableau->compterVue(); break;
         case 'annuaire':
             $moduleData=[
@@ -316,6 +345,7 @@ try {
         case 'laboratoires':
             $moduleData=[
                 'analyses'=>$laboCtrl->listerAnalyses((string)($_GET['type']??'')),
+                'mesDemandes'=>$current ? $laboCtrl->listerDemandes((int)$current['id']) : [],
                 'mesComptesRendus'=>$current ? $laboCtrl->listerComptesRendus((int)$current['id']) : [],
             ];
             $tableau->compterVue(); break;
@@ -341,6 +371,7 @@ try {
         case 'admin-laboratoires':
             exigerRole(['ADMIN','RESPONSABLE_LABO']);
             $moduleData=[
+                'demandes'=>$laboCtrl->listerDemandes(),
                 'analyses'=>$laboCtrl->listerAnalyses(),
                 'laboratoires'=>$laboCtrl->laboratoires(),
                 'comptesRendus'=>$laboCtrl->listerComptesRendus(),
@@ -350,7 +381,10 @@ try {
         case 'tableau-bord': $stats=$tableau->chiffres(); break;
         case 'gestion-sos': exigerRole(['ADMIN']); $items=$sos->liste(true); break;
         case 'parametres': $settings=$parametres->tous(); break;
-        case 'inviter-responsable': exigerRole(['ADMIN']); break;
+        case 'inviter-responsable':
+            exigerRole(['ADMIN']);
+            $moduleData=['invitations'=>$invitations->listerInvitations()];
+            break;
         case 'utilisateurs': $items=$users->liste(); break;
         case 'utilisateur-formulaire':
             exigerRole(['ADMIN']); if ($id) $detail=$users->trouver($id); break;
@@ -381,7 +415,7 @@ try {
         if (http_response_code()<400) http_response_code(400);
         $message=$error->getMessage();
     }
-    if (!in_array($page,['connexion','inscription','activer','profil','utilisateur-formulaire','collecte-formulaire','collecte-gestion','sos-nouveau','parametres','inviter-responsable','rendez-vous','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true)) $page='erreur';
+    if (!in_array($page,['connexion','inscription','activer','profil','utilisateur-formulaire','collecte-formulaire','collecte-gestion','sos-nouveau','parametres','inviter-responsable','rendez-vous','laboratoires','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true)) $page='erreur';
 }
 $staffProfil=($page==='profil' && $current && in_array($current['role'],Utilisateur::ROLES_STAFF,true));
 $adminPage=$staffProfil || in_array($page,['tableau-bord','gestion-sos','parametres','inviter-responsable','utilisateurs','utilisateur-formulaire','gestion-collectes','collecte-formulaire','collecte-gestion','scan-donneur','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true);

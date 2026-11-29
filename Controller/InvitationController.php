@@ -15,7 +15,30 @@ final class InvitationController
     {
         exigerRole(['ADMIN']);
         verifierCsrf();
-        $this->creer($post, 'RESPONSABLE');
+        $allowed = ['RESPONSABLE', 'RESPONSABLE_ANNUAIRE', 'RESPONSABLE_RDV', 'RESPONSABLE_PHARMACIE', 'RESPONSABLE_LABO'];
+        $role = trim((string)($post['role'] ?? 'RESPONSABLE'));
+        if (!in_array($role, $allowed, true)) {
+            throw new RuntimeException('Rôle responsable invalide.');
+        }
+        $this->creer($post, $role);
+    }
+
+    public function listerInvitations(): array
+    {
+        exigerRole(['ADMIN']);
+        return connexion()->query(
+            "SELECT id, nom, email, role, invitation_expire, (invitation_expire > NOW()) AS valide
+             FROM utilisateurs
+             WHERE actif = 0 AND invitation_hash IS NOT NULL
+             ORDER BY id DESC"
+        )->fetchAll();
+    }
+
+    public function revoquer(int $id): void
+    {
+        exigerRole(['ADMIN']);
+        verifierCsrf();
+        connexion()->prepare('DELETE FROM utilisateurs WHERE id = ? AND actif = 0 AND invitation_hash IS NOT NULL')->execute([$id]);
     }
 
     private function creer(array $post, string $role): void

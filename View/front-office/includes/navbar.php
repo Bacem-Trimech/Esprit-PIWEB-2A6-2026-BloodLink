@@ -18,9 +18,14 @@
   </nav>
   <div class="header-actions">
     <?php if ($current): ?>
+      <?php $avSrc = Utilisateur::avatarSrc($current); ?>
       <a class="account-link" href="index.php?page=profil">
-        <span class="avatar" aria-hidden="true" style="background:<?= e($current['avatar_couleur'] ?: ['#D92735', '#3268DC', '#15966A', '#8B5CF6', '#D97706'][(int)$current['id'] % 5]) ?>"><?= e(mb_strtoupper(mb_substr($current['nom'], 0, 1))) ?></span>
-        <?= e($current['nom']) ?>
+        <?php if ($avSrc): ?>
+          <img class="avatar avatar-img" src="<?= e($avSrc) ?>" alt="<?= e($current['nom']) ?>">
+        <?php else: ?>
+          <span class="avatar" aria-hidden="true" style="background:<?= e($current['avatar_couleur'] ?: ['#D92735', '#3268DC', '#15966A', '#8B5CF6', '#D97706'][(int)$current['id'] % 5]) ?>"><?= e(mb_strtoupper(mb_substr($current['nom'], 0, 1))) ?></span>
+        <?php endif; ?>
+        <span><?= e($current['nom']) ?></span>
       </a>
       <form method="post" action="index.php?page=deconnexion">
         <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">

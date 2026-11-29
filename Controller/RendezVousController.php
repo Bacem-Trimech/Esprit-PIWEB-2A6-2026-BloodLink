@@ -83,6 +83,12 @@ final class RendezVousController
     {
         exigerRole(['ADMIN','RESPONSABLE_RDV']);
         verifierCsrf();
+        $q = connexion()->prepare("SELECT COUNT(*) FROM rendez_vous WHERE id_praticien = ? AND statut IN ('En attente','Confirmé')");
+        $q->execute([$id]);
+        $nb = (int)$q->fetchColumn();
+        if ($nb > 0) {
+            throw new RuntimeException('Suppression refusée : ce praticien possède encore ' . $nb . ' rendez-vous actif(s).');
+        }
         connexion()->prepare('DELETE FROM praticiens WHERE id_praticien = ?')->execute([$id]);
     }
 
@@ -136,6 +142,42 @@ final class RendezVousController
         $rdv = new RendezVous(null, $date, $heureSql, $motif, $statut, $praticienId, (int)$user['id'], $patientNom, $patientTel !== '' ? $patientTel : null);
         $stmt = connexion()->prepare('INSERT INTO rendez_vous (date_rendezvous, heure_rendezvous, motif, statut, id_praticien, utilisateur_id, patient_nom, patient_telephone) VALUES (?,?,?,?,?,?,?,?)');
         $stmt->execute([$rdv->getDateRendezVous(), $rdv->getHeureRendezVous(), $rdv->getMotif(), $rdv->getStatut(), $rdv->getIdPraticien(), $rdv->getUtilisateurId(), $rdv->getPatientNom(), $rdv->getPatientTelephone()]);
+        return [];
+    }
+
+    public function sauverRendezVousBackOffice(array $post, int $id): array
+    {
+        exigerRole(['ADMIN','RESPONSABLE_RDV']);
+        verifierCsrf();
+
+        $praticienId = (int)($post['id_praticien'] ?? 0);
+        $date = trim((string)($post['date_rendezvous'] ?? ''));
+        $heure = trim((string)($post['heure_rendezvous'] ?? ''));
+        $motif = trim((string)($post['motif'] ?? ''));
+        $patientNom = trim((string)($post['patient_nom'] ?? ''));
+        $patientTel = trim((string)($post['patient_telephone'] ?? ''));
+        $statut = trim((string)($post['statut'] ?? 'En attente'));
+
+        $errors = [];
+        if ($id <= 0) $errors[] = 'Rendez-vous introuvable.';
+        if ($praticienId <= 0 || !$this->trouverPraticien($praticienId)) $errors[] = 'Sélectionnez un praticien valide.';
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $errors[] = 'Date invalide.';
+        if (!preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $heure)) $errors[] = 'Horaire invalide (format 24h).';
+        if (mb_strlen($motif) < 4 || mb_strlen($motif) > 500) $errors[] = 'Motif invalide (4 à 500 caractères).';
+        if (mb_strlen($patientNom) < 2) $errors[] = 'Nom du patient requis.';
+        if (!in_array($statut, RendezVous::STATUTS, true)) $errors[] = 'Statut invalide.';
+        if ($errors) return $errors;
+
+        $heureSql = strlen($heure) === 5 ? $heure . ':00' : $heure;
+        if ($statut !== 'Annulé') {
+            $check = connexion()->prepare("SELECT id_rendezvous FROM rendez_vous WHERE id_praticien = ? AND date_rendezvous = ? AND heure_rendezvous = ? AND statut <> 'Annulé' AND id_rendezvous <> ? LIMIT 1");
+            $check->execute([$praticienId, $date, $heureSql, $id]);
+            if ($check->fetch()) {
+                return ['Ce praticien a déjà un autre rendez-vous actif sur ce créneau exact.'];
+            }
+        }
+        $stmt = connexion()->prepare('UPDATE rendez_vous SET id_praticien=?, date_rendezvous=?, heure_rendezvous=?, motif=?, statut=?, patient_nom=?, patient_telephone=? WHERE id_rendezvous=?');
+        $stmt->execute([$praticienId, $date, $heureSql, $motif, $statut, $patientNom, $patientTel !== '' ? $patientTel : null, $id]);
         return [];
     }
 

@@ -32,8 +32,8 @@ window.bloodlinkInitValidation=()=>{
         if(value('confirmation')!==value('mot_de_passe')) add('confirmation','Les mots de passe ne correspondent pas.');
       }
       if(['activation','profil','invitation','sos'].includes(kind)){
-        if(field('telephone')&&!/^[+0-9 ()-]{8,30}$/.test(value('telephone'))) add('telephone','Téléphone invalide.');
-        if(field('ville')&&(value('ville').length<2||value('ville').length>100)) add('ville','Saisissez une ville valide.');
+        if(field('telephone')&&!/^(?:\+216\s?)?[0-9]{8}$/.test(value('telephone'))) add('telephone','Saisissez exactement 8 chiffres après +216.');
+        if(kind!=='sos'&&field('ville')&&(value('ville').length<2||value('ville').length>100)) add('ville','Saisissez une ville valide.');
         if(field('date_naissance')){
           const dob=value('date_naissance');
           const now=new Date();
@@ -54,7 +54,13 @@ window.bloodlinkInitValidation=()=>{
         if(value('nouveau')!==value('confirmation')) add('confirmation','Les mots de passe ne correspondent pas.');
       }
       if(kind==='sos'){
-        if(value('lieu').length<5||value('lieu').length>200) add('lieu','Précisez le lieu (5 à 200 caractères).');
+        const etabSel=value('etablissement_id');
+        if(!etabSel){
+          add('etablissement_id','Sélectionnez un établissement ou choisissez la saisie manuelle.');
+        }else if(etabSel==='autre'){
+          if(value('lieu').length<5||value('lieu').length>200) add('lieu','Précisez le lieu (5 à 200 caractères).');
+          if(value('ville').length<2||value('ville').length>100) add('ville','Précisez la ville (2 à 100 caractères).');
+        }
         if(!value('groupe_receveur')) add('groupe_receveur','Sélectionnez le groupe du receveur.');
         if(value('message').length>500) add('message','Message trop long (500 caractères maximum).');
         if(!field('consentement')?.checked) add('consentement','Le consentement est nécessaire.');
@@ -115,23 +121,27 @@ window.bloodlinkInitValidation=()=>{
         if(value('nom').length<3||value('nom').length>160) add('nom','Nom d’établissement invalide (3 à 160 caractères).');
         if(value('ville').length<2||value('ville').length>100) add('ville','Ville invalide (2 à 100 caractères).');
         if(value('adresse').length<5||value('adresse').length>255) add('adresse','Adresse invalide (5 à 255 caractères).');
+        if(value('telephone')&&!/^(?:\+216\s?)?[0-9]{8}$/.test(value('telephone'))) add('telephone','Saisissez exactement 8 chiffres après +216.');
         if(value('email')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))) add('email','Adresse e-mail invalide.');
       }
       if(kind==='service-medical'){
         if(!value('etablissement_id')) add('etablissement_id','Sélectionnez un établissement.');
         if(value('nom').length<3) add('nom','Nom du service invalide (3 caractères min.).');
         if(value('specialite').length<2) add('specialite','Précisez la spécialité.');
+        if(value('telephone')&&!/^(?:\+216\s?)?[0-9]{8}$/.test(value('telephone'))) add('telephone','Saisissez exactement 8 chiffres après +216.');
       }
       if(kind==='praticien'){
         if(value('nom').length<2) add('nom','Nom du praticien invalide.');
         if(value('prenom').length<2) add('prenom','Prénom du praticien invalide.');
         if(value('specialite').length<2) add('specialite','Spécialité requise.');
+        if(value('telephone')&&!/^(?:\+216\s?)?[0-9]{8}$/.test(value('telephone'))) add('telephone','Saisissez exactement 8 chiffres après +216.');
         if(value('email')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))) add('email','Adresse e-mail invalide.');
       }
       if(kind==='rendez-vous'){
         if(!value('id_praticien')) add('id_praticien','Sélectionnez un praticien.');
         if(!value('date_rendezvous')) add('date_rendezvous','Choisissez une date de rendez-vous.');
         if(!value('heure_rendezvous')) add('heure_rendezvous','Choisissez un horaire.');
+        if(value('patient_telephone')&&!/^(?:\+216\s?)?[0-9]{8}$/.test(value('patient_telephone'))) add('patient_telephone','Saisissez exactement 8 chiffres après +216.');
         if(value('motif').length<4) add('motif','Précisez le motif (4 caractères minimum).');
       }
       if(kind==='medicament'){
@@ -152,9 +162,17 @@ window.bloodlinkInitValidation=()=>{
         if(Number.isNaN(Number(value('prix')))||Number(value('prix'))<=0) add('prix','Prix positif requis.');
         if(Number(value('delai_heures'))<1) add('delai_heures','Délai minimum 1 heure.');
       }
-      if(kind==='compte-rendu'){
+      if(kind==='demande-analyse'){
         if(!value('id_analyse')) add('id_analyse','Sélectionnez une analyse.');
-        if(!value('utilisateur_id')&&value('nom_patient').length<3) add('nom_patient','Indiquez le patient (3 caractères min.) ou choisissez un compte.');
+        if(!value('date_souhaitee')) add('date_souhaitee','Choisissez une date de prélèvement.');
+        if(!/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value('heure_souhaitee'))) add('heure_souhaitee','Saisissez une heure au format 24h (ex. 09:30).');
+        if(field('a_domicile')?.checked&&(value('adresse_domicile').length<5||value('adresse_domicile').length>255)){
+          add('adresse_domicile','Indiquez une adresse de prélèvement de 5 à 255 caractères.');
+        }
+      }
+      if(kind==='compte-rendu'){
+        if(!value('id_analyse')&&!value('demande_id')) add('id_analyse','Sélectionnez une analyse ou une demande associée.');
+        if(!value('utilisateur_id')&&!value('demande_id')&&value('nom_patient').length<3) add('nom_patient','Indiquez le patient (3 caractères min.) ou choisissez un compte.');
         if(!value('date_prelevement')) add('date_prelevement','Date de prélèvement requise.');
         if(value('resultat').length<3) add('resultat','Saisissez le résultat de l’analyse.');
       }
@@ -164,10 +182,12 @@ window.bloodlinkInitValidation=()=>{
           const p=document.createElement('span');
           p.className='field-error';
           p.textContent=message;
-          const wrap=input.closest('.password-input-wrap')||input;
+          const wrap=input.closest('.password-input-wrap,.phone-input-wrap,.checkbox-line')||input;
           wrap.after(p);
         }
-        errors[0][0].focus();
+        const firstInput=errors[0][0];
+        const firstWrap=firstInput.closest('.phone-input-wrap');
+        (firstWrap?.querySelector('input[type="tel"]')||firstInput).focus();
       }
     });
   }

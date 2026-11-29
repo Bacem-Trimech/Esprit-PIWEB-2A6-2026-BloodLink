@@ -6,9 +6,9 @@ final class CollecteSang
     public const MAX_GALERIE_IMAGES = 4;
 
     public const IMAGES_PREDEFINIES = [
-        'public/assets/img/collecte-centre.svg' => 'Centre de transfusion (Classique)',
-        'public/assets/img/collecte-mobile.svg' => 'Unité mobile & Clinique',
-        'public/assets/img/collecte-campus.svg' => 'Journée solidaire & Campus',
+        'View/assets/img/collecte-centre.svg' => 'Centre de transfusion (Classique)',
+        'View/assets/img/collecte-mobile.svg' => 'Unité mobile & Clinique',
+        'View/assets/img/collecte-campus.svg' => 'Journée solidaire & Campus',
     ];
 
     public function __construct(
@@ -38,8 +38,8 @@ final class CollecteSang
     {
         $id = isset($row['id']) ? (int)$row['id'] : null;
         $defaultImg = ($id && $id % 2 === 0)
-            ? 'public/assets/img/collecte-mobile.svg'
-            : 'public/assets/img/collecte-centre.svg';
+            ? 'View/assets/img/collecte-mobile.svg'
+            : 'View/assets/img/collecte-centre.svg';
         $img = !empty($row['image_url']) ? (string)$row['image_url'] : $defaultImg;
 
         $galerie = [];
@@ -56,8 +56,8 @@ final class CollecteSang
         if (empty($galerie)) {
             $galerie = [
                 $img,
-                'public/assets/img/collecte-mobile.svg',
-                'public/assets/img/collecte-campus.svg',
+                'View/assets/img/collecte-mobile.svg',
+                'View/assets/img/collecte-campus.svg',
             ];
             $galerie = array_values(array_unique($galerie));
         }

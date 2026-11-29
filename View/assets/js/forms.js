@@ -29,6 +29,61 @@
     });
   }
 
+  function enhancePhoneInputs(){
+    document.querySelectorAll('input[name="telephone"], input[name="patient_telephone"]').forEach(input=>{
+      if(input.type==='hidden'||input.dataset.phoneReady) return;
+      input.dataset.phoneReady='1';
+      const fieldName=input.name;
+      const extractDigits=(raw)=>{
+        let d=String(raw||'').replace(/\D/g,'');
+        if(d.length>8&&d.startsWith('216')) d=d.slice(3);
+        return d.slice(0,8);
+      };
+      const initDigits=extractDigits(input.value);
+      const wrap=document.createElement('div');
+      wrap.className='phone-input-wrap';
+      const prefix=document.createElement('span');
+      prefix.className='phone-prefix';
+      prefix.textContent='+216';
+      prefix.setAttribute('aria-hidden','true');
+
+      const hidden=document.createElement('input');
+      hidden.type='hidden';
+      hidden.name=fieldName;
+      hidden.value=initDigits?'+216 '+initDigits:'';
+      hidden.defaultValue=hidden.value;
+
+      input.removeAttribute('name');
+      if(input.id){
+        const oldId=input.id;
+        const newId=oldId+'-digits';
+        input.id=newId;
+        document.querySelectorAll(`label[for="${CSS.escape(oldId)}"]`).forEach(lbl=>lbl.setAttribute('for',newId));
+      }
+      input.type='tel';
+      input.inputMode='numeric';
+      input.removeAttribute('maxlength');
+      input.placeholder='98 123 456';
+      input.setAttribute('autocomplete','tel-national');
+      input.setAttribute('data-phone-display',fieldName);
+      input.value=initDigits;
+      input.defaultValue=initDigits;
+
+      input.parentNode.insertBefore(wrap,input);
+      wrap.appendChild(prefix);
+      wrap.appendChild(input);
+      wrap.appendChild(hidden);
+
+      const sync=()=>{
+        const digits=extractDigits(input.value);
+        if(input.value!==digits) input.value=digits;
+        hidden.value=digits?'+216 '+digits:'';
+      };
+      input.addEventListener('input',sync);
+      input.addEventListener('paste',()=>setTimeout(sync,0));
+    });
+  }
+
   function showSaveToast(text = 'Modifications enregistrées avec succès'){
     let container=document.getElementById('bloodlink-toast-container');
     if(!container){
@@ -50,7 +105,23 @@
   }
 
   window.bloodlinkShowToast=showSaveToast;
-  document.addEventListener('DOMContentLoaded',revealPasswords);
+  window.bloodlinkInitPhones=enhancePhoneInputs;
+  function bindAvatarPreviews(){
+    document.querySelectorAll('input[data-avatar-input]').forEach(input=>{
+      if(input.dataset.avatarBound) return;
+      input.dataset.avatarBound='1';
+      input.addEventListener('change',()=>{
+        const file=input.files?.[0];
+        const preview=input.closest('form')?.querySelector('[data-avatar-preview]');
+        if(file&&preview&&file.type.startsWith('image/')){
+          preview.src=URL.createObjectURL(file);
+        }
+      });
+    });
+  }
+  const bootForms=()=>{revealPasswords();enhancePhoneInputs();bindAvatarPreviews();};
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bootForms);
+  else bootForms();
 
   document.addEventListener('submit',async event=>{
     const form=event.target;
@@ -85,6 +156,8 @@
       window.bloodlinkInitValidation?.();
       window.bloodlinkInitExperience?.();
       revealPasswords();
+      enhancePhoneInputs();
+      bindAvatarPreviews();
 
       // Restaure l'onglet actif dans le poste responsable (tout en laissant la fenêtre modale fermée après sauvegarde)
       if(activeTabTarget){

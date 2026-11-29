@@ -265,6 +265,10 @@
             </select>
           </div>
           <div class="field">
+            <label for="rdv-tel">Téléphone de contact (facultatif)</label>
+            <input id="rdv-tel" name="patient_telephone" placeholder="98 000 000" value="<?= e($_POST['patient_telephone'] ?? '') ?>">
+          </div>
+          <div class="field">
             <label for="rdv-motif">Motif de la consultation</label>
             <textarea id="rdv-motif" name="motif" rows="3" placeholder="Ex. Contrôle tension, bilan pré-don, consultation cardiologie…"><?= e($_POST['motif'] ?? '') ?></textarea>
           </div>
@@ -444,6 +448,90 @@
       </tbody>
     </table></div>
   </section>
+
+  <section class="panel" id="reserver-analyse">
+    <div class="panel-heading">
+      <div>
+        <h2>Demander un prélèvement (au laboratoire ou à domicile)</h2>
+        <p class="muted">Choisissez votre analyse, la date et l’horaire souhaités en format 24h.</p>
+      </div>
+    </div>
+    <?php if (!$current): ?>
+      <p class="muted">Connectez-vous pour réserver une analyse biologique au laboratoire ou à domicile.</p>
+      <a class="button button-primary" href="index.php?page=connexion">Se connecter pour réserver</a>
+    <?php else: ?>
+      <form method="post" action="index.php?page=labo-reserver" data-validate="demande-analyse" class="compact-form">
+        <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="lab-an">Analyse médicale</label>
+            <select id="lab-an" name="id_analyse">
+              <option value="">— Choisir une analyse —</option>
+              <?php foreach ($moduleData['analyses'] ?? [] as $an): ?>
+                <option value="<?= (int)$an['id'] ?>" <?= (string)($_POST['id_analyse'] ?? '') === (string)$an['id'] ? 'selected' : '' ?>>
+                  <?= e($an['nom']) ?><?= !empty($an['laboratoire_nom']) ? ' · ' . e($an['laboratoire_nom']) : '' ?> (<?= number_format((float)$an['prix'], 2, ',', ' ') ?> DT)
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lab-date">Date souhaitée</label>
+            <input id="lab-date" name="date_souhaitee" type="date" value="<?= e($_POST['date_souhaitee'] ?? date('Y-m-d', strtotime('+1 day'))) ?>">
+          </div>
+          <div class="field">
+            <label for="lab-heure">Heure souhaitée (format 24h)</label>
+            <select id="lab-heure" name="heure_souhaitee">
+              <?php for ($h = 7; $h <= 18; $h++): foreach (['00', '30'] as $m): $tVal = sprintf('%02d:%s', $h, $m); ?>
+                <option value="<?= $tVal ?>" <?= ($_POST['heure_souhaitee'] ?? '09:00') === $tVal ? 'selected' : '' ?>><?= $tVal ?></option>
+              <?php endforeach; endfor; ?>
+            </select>
+          </div>
+          <div class="field full">
+            <label class="checkbox-line"><input type="checkbox" name="a_domicile" value="1" <?= !empty($_POST['a_domicile']) ? 'checked' : '' ?>><span>Prélèvement à domicile</span></label>
+          </div>
+          <div class="field full">
+            <label for="lab-adr">Adresse de prélèvement (si à domicile)</label>
+            <input id="lab-adr" name="adresse_domicile" placeholder="Ex. 15 Avenue Habib Bourguiba, Tunis" value="<?= e($_POST['adresse_domicile'] ?? '') ?>">
+          </div>
+        </div>
+        <div class="form-actions"><button class="button button-primary">Envoyer ma demande de prélèvement</button></div>
+      </form>
+    <?php endif; ?>
+  </section>
+
+  <?php if ($current): ?>
+  <section class="panel">
+    <div class="panel-heading"><h2>Mes demandes d’analyses</h2><span class="pill"><?= count($moduleData['mesDemandes'] ?? []) ?></span></div>
+    <?php if (!empty($moduleData['mesDemandes'])): ?>
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Analyse</th><th>Date & Heure (24h)</th><th>Lieu</th><th>Statut</th><th>Action</th></tr></thead>
+        <tbody>
+        <?php foreach ($moduleData['mesDemandes'] as $dem):
+          [$stLbl, $stCol] = LaboratoireController::DEMANDE_STATUTS[$dem['statut']] ?? [$dem['statut'], 'neutral'];
+        ?>
+          <tr>
+            <td><strong><?= e($dem['analyse_nom']) ?></strong><small><?= number_format((float)$dem['prix'], 2, ',', ' ') ?> DT</small></td>
+            <td><strong><?= e(date('d/m/Y', strtotime($dem['date_souhaitee']))) ?> à <?= e(substr((string)$dem['heure_souhaitee'], 0, 5)) ?></strong></td>
+            <td><?= (int)$dem['a_domicile'] ? 'À domicile · ' . e((string)$dem['adresse_domicile']) : e($dem['laboratoire_nom'] ?: 'Laboratoire partenaire') ?></td>
+            <td><span class="badge-inline badge-<?= e($stCol) ?>"><?= e($stLbl) ?></span></td>
+            <td>
+              <?php if ($dem['statut'] === 'EN_ATTENTE'): ?>
+                <form method="post" action="index.php?page=labo-annuler" data-confirm="Annuler cette demande de prélèvement ?">
+                  <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+                  <input type="hidden" name="id" value="<?= (int)$dem['id'] ?>">
+                  <button class="button button-quiet button-small">Annuler</button>
+                </form>
+              <?php endif; ?>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table></div>
+    <?php else: ?>
+      <p class="muted">Vous n’avez pas encore réservé de prélèvement.</p>
+    <?php endif; ?>
+  </section>
+  <?php endif; ?>
 
   <section class="panel">
     <div class="panel-heading">

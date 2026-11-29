@@ -19,7 +19,7 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       <section class="form-panel profile-card">
         <span class="eyebrow">IDENTITÉ DU COMPTE</span>
         <h2>Informations générales</h2>
-        <p class="muted">Compte <?= e(Utilisateur::labelForRole((string)($current['role'] ?? ''))) ?>.</p>
+        <p class="muted">Compte <?= ($current['role']??'')==='ADMIN' ? 'administrateur' : 'responsable de collecte' ?>.</p>
         <form method="post" action="index.php?page=profil-sauver" data-validate="profil">
           <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
           <div class="form-grid">
@@ -62,8 +62,19 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       <section class="form-panel profile-card">
         <span class="eyebrow">FICHE DONNEUR</span>
         <h2>Mes informations personnelles</h2>
-        <form method="post" action="index.php?page=profil-sauver" data-validate="profil">
+        <form method="post" action="index.php?page=profil-sauver" data-validate="profil" enctype="multipart/form-data">
           <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+          <div class="avatar-upload-row">
+            <img class="avatar-preview-lg" src="<?= e(Utilisateur::avatarSrc($profile) ?? '') ?>" alt="Photo de profil" data-avatar-preview>
+            <div style="flex:1;min-width:200px">
+              <label for="avatar_photo" style="font-weight:700;display:block;margin-bottom:4px">Photo de profil (avatar généré automatiquement ou photo personnelle)</label>
+              <input id="avatar_photo" name="avatar_photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-avatar-input>
+              <small class="muted" style="display:block;margin-top:4px">JPG, PNG, WEBP ou GIF · 3 Mo max. Par défaut, un avatar géométrique unique est généré pour votre compte.</small>
+              <?php if (!empty($profile['avatar_url'])): ?>
+                <label class="checkbox-line" style="margin-top:6px"><input type="checkbox" name="reset_avatar" value="1"><span>Revenir à l’avatar généré automatiquement</span></label>
+              <?php endif; ?>
+            </div>
+          </div>
           <div class="form-grid">
             <div class="field"><label for="nom">Nom complet</label><input id="nom" name="nom" value="<?= e($_POST['nom'] ?? $profile['nom'] ?? '') ?>"></div>
             <div class="field"><label>E-mail</label><input value="<?= e($profile['email'] ?? '') ?>" readonly></div>
@@ -132,6 +143,9 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       <div class="sos-location">
         <span class="sos-city-tag">📍 <?= e($a['ville']) ?></span>
         <h2><?= e($a['lieu']) ?></h2>
+        <?php if (!empty($a['etablissement_id'])): ?>
+          <small class="sos-annuaire-ref">Établissement référencé dans l’Annuaire médical<?= !empty($a['etablissement_adresse']) ? ' · ' . e($a['etablissement_adresse']) : '' ?></small>
+        <?php endif; ?>
       </div>
 
       <div class="sos-compat-box">
@@ -182,16 +196,24 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
   <form method="post" action="index.php?page=sos-creer" data-validate="sos">
     <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
     <div class="form-grid">
-      <div class="field">
-        <label for="lieu">Établissement / Hôpital / Service précis (liaison Annuaire)</label>
-        <input id="lieu" name="lieu" list="annuaire-etabs-list" placeholder="Ex. Hôpital Charles-Nicolle — Urgences" value="<?= e($_POST['lieu']??'') ?>">
-        <datalist id="annuaire-etabs-list">
-          <?php foreach ($moduleData['etablissements'] ?? [] as $etOpt): ?>
-            <option value="<?= e($etOpt['nom'] . ' — ' . $etOpt['ville']) ?>">
-          <?php endforeach; ?>
-        </datalist>
+      <div class="field full">
+        <label for="sos-etab">Établissement de santé (Annuaire médical)</label>
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;">
+          <select id="sos-etab" name="etablissement_id" data-sos-etab-select style="flex:1;min-width:220px;">
+            <option value="">— Sélectionner un hôpital / clinique dans l’Annuaire —</option>
+            <?php foreach (($sosEtablissements ?? []) as $etOpt): ?>
+              <option value="<?= (int)$etOpt['id'] ?>" data-nom="<?= e($etOpt['nom']) ?>" data-ville="<?= e($etOpt['ville']) ?>" <?= ((string)($_POST['etablissement_id'] ?? '')) === (string)$etOpt['id'] ? 'selected' : '' ?>><?= e($etOpt['nom'] . ' — ' . $etOpt['ville']) ?></option>
+            <?php endforeach; ?>
+            <option value="autre" <?= (($_POST['etablissement_id'] ?? '') === 'autre' || (!empty($_POST['lieu']) && empty($_POST['etablissement_id']))) ? 'selected' : '' ?>>Autre établissement (saisir manuellement)</option>
+          </select>
+          <button type="button" class="button button-outline button-small" data-sos-custom-btn>Autre établissement (saisir manuellement)</button>
+        </div>
       </div>
-      <div class="field">
+      <div class="field" data-sos-custom-wrap hidden>
+        <label for="lieu">Nom de l’établissement / service (saisie manuelle)</label>
+        <input id="lieu" name="lieu" placeholder="Ex. Clinique Les Jasmins — Urgences" value="<?= e($_POST['lieu']??'') ?>">
+      </div>
+      <div class="field" data-sos-custom-wrap hidden>
         <label for="ville">Ville</label>
         <input id="ville" name="ville" placeholder="Ex. Tunis" value="<?= e($_POST['ville']??'') ?>">
       </div>

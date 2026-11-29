@@ -57,7 +57,8 @@ final class Utilisateur
         private bool $preferencesContact = false,
         private ?string $invitationHash = null,
         private ?string $invitationExpire = null,
-        private ?string $creeLe = null
+        private ?string $creeLe = null,
+        private ?string $avatarUrl = null
     ) {}
 
     public static function fromArray(array $row): self
@@ -79,7 +80,8 @@ final class Utilisateur
             (bool)($row['preferences_contact'] ?? false),
             isset($row['invitation_hash']) ? (string)$row['invitation_hash'] : null,
             isset($row['invitation_expire']) ? (string)$row['invitation_expire'] : null,
-            isset($row['cree_le']) ? (string)$row['cree_le'] : null
+            isset($row['cree_le']) ? (string)$row['cree_le'] : null,
+            isset($row['avatar_url']) && $row['avatar_url'] !== '' ? (string)$row['avatar_url'] : null
         );
     }
 
@@ -97,10 +99,48 @@ final class Utilisateur
             'groupe_sanguin' => $this->groupeSanguin,
             'profil_complet' => $this->profilComplet ? 1 : 0,
             'avatar_couleur' => $this->avatarCouleur,
+            'avatar_url' => $this->avatarUrl,
             'qr_identifiant' => $this->qrIdentifiant,
             'preferences_contact' => $this->preferencesContact ? 1 : 0,
             'cree_le' => $this->creeLe,
         ];
+    }
+
+    public static function identiconSvg(string $seed): string
+    {
+        $hash = hash('sha256', mb_strtolower(trim($seed)));
+        $palette = ['#D92735', '#2563EB', '#059669', '#7C3AED', '#D97706', '#0891B2', '#DB2777', '#4F46E5'];
+        $color = $palette[hexdec(substr($hash, 0, 2)) % count($palette)];
+        $rects = '';
+        $idx = 2;
+        for ($row = 0; $row < 5; $row++) {
+            for ($col = 0; $col < 3; $col++) {
+                if ((hexdec($hash[$idx++]) % 2) === 0) {
+                    $x1 = 10 + $col * 16;
+                    $y = 10 + $row * 16;
+                    $rects .= '<rect x="' . $x1 . '" y="' . $y . '" width="16" height="16" rx="2" fill="' . $color . '"/>';
+                    if ($col < 2) {
+                        $x2 = 10 + (4 - $col) * 16;
+                        $rects .= '<rect x="' . $x2 . '" y="' . $y . '" width="16" height="16" rx="2" fill="' . $color . '"/>';
+                    }
+                }
+            }
+        }
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F3F5F8"/>' . $rects . '</svg>';
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
+    public static function avatarSrc(array $user): ?string
+    {
+        if (($user['role'] ?? 'DONNEUR') !== 'DONNEUR') {
+            return null;
+        }
+        $custom = trim((string)($user['avatar_url'] ?? ''));
+        if ($custom !== '') {
+            return $custom;
+        }
+        $seed = (string)($user['email'] ?? $user['id'] ?? $user['nom'] ?? 'bloodlink');
+        return self::identiconSvg($seed);
     }
 
     public function getId(): ?int { return $this->id; }
@@ -138,6 +178,9 @@ final class Utilisateur
 
     public function getAvatarCouleur(): ?string { return $this->avatarCouleur; }
     public function setAvatarCouleur(?string $avatarCouleur): void { $this->avatarCouleur = $avatarCouleur; }
+
+    public function getAvatarUrl(): ?string { return $this->avatarUrl; }
+    public function setAvatarUrl(?string $avatarUrl): void { $this->avatarUrl = $avatarUrl; }
 
     public function getQrIdentifiant(): ?string { return $this->qrIdentifiant; }
     public function setQrIdentifiant(?string $qrIdentifiant): void { $this->qrIdentifiant = $qrIdentifiant; }

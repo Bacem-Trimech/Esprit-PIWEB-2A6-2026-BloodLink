@@ -127,6 +127,12 @@ final class AnnuaireController
     {
         exigerRole(['ADMIN','RESPONSABLE_ANNUAIRE']);
         verifierCsrf();
+        $q = connexion()->prepare('SELECT COUNT(*) FROM services_medicaux WHERE etablissement_id = ?');
+        $q->execute([$id]);
+        $nbSrv = (int)$q->fetchColumn();
+        if ($nbSrv > 0) {
+            throw new RuntimeException('Suppression refusée : cet établissement contient encore ' . $nbSrv . ' service(s) médical(aux). Supprimez d’abord ses services internes.');
+        }
         connexion()->prepare('DELETE FROM etablissements_sante WHERE id = ?')->execute([$id]);
     }
 
@@ -154,6 +160,12 @@ final class AnnuaireController
         if (mb_strlen($specialite) < 2 || mb_strlen($specialite) > 120) $errors[] = 'Spécialité invalide.';
         if ($telephone !== '' && !preg_match('/^[+0-9 ()-]{6,30}$/', $telephone)) $errors[] = 'Téléphone invalide.';
         if ($errors) return $errors;
+
+        $dup = connexion()->prepare('SELECT id FROM services_medicaux WHERE etablissement_id = ? AND nom = ? AND id <> ?');
+        $dup->execute([$etabId, $nom, (int)($id ?? 0)]);
+        if ($dup->fetch()) {
+            return ['Ce service existe déjà dans cet établissement.'];
+        }
 
         $service = new ServiceMedical($id, $etabId, $nom, $specialite, $horaires !== '' ? $horaires : null, $telephone !== '' ? $telephone : null, $estUrgence, $description !== '' ? $description : null);
 

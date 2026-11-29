@@ -217,7 +217,7 @@ final class CollecteController
             $errors[] = 'Format d’image non pris en charge (utilisez JPG, PNG, WEBP ou GIF).';
             return null;
         }
-        $uploadDir = dirname(__DIR__) . '/public/uploads/collectes';
+        $uploadDir = dirname(__DIR__) . '/View/uploads/collectes';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0775, true);
         }
@@ -227,7 +227,7 @@ final class CollecteController
             $errors[] = 'Impossible d’enregistrer l’image téléversée.';
             return null;
         }
-        return 'public/uploads/collectes/' . $filename;
+        return 'View/uploads/collectes/' . $filename;
     }
 
     public function sauverCollecte(array $post, ?int $id = null): array
@@ -240,7 +240,7 @@ final class CollecteController
         $debut = str_replace('T', ' ', trim((string)($post['debut'] ?? '')));
         $fin = str_replace('T', ' ', trim((string)($post['fin'] ?? '')));
         $statut = (string)($post['statut'] ?? '');
-        $imageChoix = trim((string)($post['image_choix'] ?? 'public/assets/img/collecte-centre.svg'));
+        $imageChoix = trim((string)($post['image_choix'] ?? 'View/assets/img/collecte-centre.svg'));
         $errors = [];
         if (mb_strlen($titre) < 3 || mb_strlen($titre) > 160) $errors[] = 'Titre invalide (3 à 160 caractères).';
         if (mb_strlen($adresse) < 5 || mb_strlen($adresse) > 255) $errors[] = 'Adresse invalide (5 à 255 caractères).';
@@ -275,7 +275,7 @@ final class CollecteController
 
         $imageUrl = array_key_exists($imageChoix, CollecteSang::IMAGES_PREDEFINIES)
             ? $imageChoix
-            : ($imageExistante ?: 'public/assets/img/collecte-centre.svg');
+            : ($imageExistante ?: 'View/assets/img/collecte-centre.svg');
 
         if ($imageChoix === 'CONSERVER' && $imageExistante) {
             $imageUrl = $imageExistante;
@@ -322,8 +322,8 @@ final class CollecteController
         if (empty($galerieFinale)) {
             $galerieFinale = array_slice(array_values(array_unique([
                 $imageUrl,
-                'public/assets/img/collecte-mobile.svg',
-                'public/assets/img/collecte-campus.svg',
+                'View/assets/img/collecte-mobile.svg',
+                'View/assets/img/collecte-campus.svg',
             ])), 0, CollecteSang::MAX_GALERIE_IMAGES);
         }
 

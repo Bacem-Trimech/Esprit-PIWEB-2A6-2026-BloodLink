@@ -60,6 +60,12 @@ final class PharmacieController
     {
         exigerRole(['ADMIN','RESPONSABLE_PHARMACIE']);
         verifierCsrf();
+        $q = connexion()->prepare('SELECT COUNT(*) FROM disponibilites WHERE medicament_id = ? AND quantity > 0');
+        $q->execute([$id]);
+        $nb = (int)$q->fetchColumn();
+        if ($nb > 0) {
+            throw new RuntimeException('Suppression refusée : ce médicament est encore en stock dans ' . $nb . ' pharmacie(s). Retirez d’abord ces lignes de stock.');
+        }
         $this->service->deleteMedicament($id);
     }
 

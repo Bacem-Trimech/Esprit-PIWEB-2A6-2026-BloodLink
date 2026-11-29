@@ -3,6 +3,13 @@ declare(strict_types=1);
 
 final class LaboratoireController
 {
+    public const DEMANDE_STATUTS = [
+        'EN_ATTENTE' => ['En attente', 'warn'],
+        'PRELEVEMENT_FAIT' => ['Prélèvement fait', 'neutral'],
+        'TERMINE' => ['Terminée', 'ok'],
+        'ANNULE' => ['Annulée', 'danger'],
+    ];
+
     public function listerAnalyses(?string $type = null, ?int $etabId = null): array
     {
         $sql = 'SELECT a.*, e.nom AS laboratoire_nom, e.ville AS laboratoire_ville,
@@ -34,6 +41,91 @@ final class LaboratoireController
     {
         exigerRole(['ADMIN','RESPONSABLE_LABO']);
         return connexion()->query("SELECT id, nom, email FROM utilisateurs WHERE actif = 1 ORDER BY nom ASC")->fetchAll();
+    }
+
+    public function listerDemandes(?int $utilisateurId = null): array
+    {
+        $sql = 'SELECT d.*, a.nom AS analyse_nom, a.type_echantillon, a.prix,
+                       e.nom AS laboratoire_nom, e.ville AS laboratoire_ville,
+                       u.email AS compte_email
+                FROM demandes_analyse d
+                JOIN analyse_medicale a ON a.id = d.id_analyse
+                LEFT JOIN etablissements_sante e ON e.id = COALESCE(d.etablissement_id, a.etablissement_id)
+                LEFT JOIN utilisateurs u ON u.id = d.utilisateur_id';
+        if ($utilisateurId !== null) {
+            $stmt = connexion()->prepare($sql . ' WHERE d.utilisateur_id = ? ORDER BY d.date_souhaitee DESC, d.id DESC');
+            $stmt->execute([$utilisateurId]);
+            return $stmt->fetchAll();
+        }
+        return connexion()->query($sql . ' ORDER BY d.date_souhaitee DESC, d.id DESC')->fetchAll();
+    }
+
+    public function reserverDemande(array $post): array
+    {
+        $user = exigerConnexion();
+        verifierCsrf();
+
+        $idAnalyse = (int)($post['id_analyse'] ?? 0);
+        $date = trim((string)($post['date_souhaitee'] ?? ''));
+        $heure = trim((string)($post['heure_souhaitee'] ?? '09:00'));
+        $aDomicile = !empty($post['a_domicile']);
+        $adresse = trim((string)($post['adresse_domicile'] ?? ''));
+
+        $qA = connexion()->prepare('SELECT id, etablissement_id FROM analyse_medicale WHERE id = ?');
+        $qA->execute([$idAnalyse]);
+        $analyseRow = $qA->fetch();
+
+        $errors = [];
+        if (!$analyseRow) $errors[] = 'Sélectionnez une analyse médicale valide.';
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $date < date('Y-m-d')) $errors[] = 'Choisissez une date de prélèvement valide (aujourd’hui ou ultérieure).';
+        if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heure)) $errors[] = 'Saisissez un horaire valide au format 24h (ex. 09:30).';
+        if ($aDomicile && (mb_strlen($adresse) < 5 || mb_strlen($adresse) > 255)) {
+            $errors[] = 'Indiquez une adresse de prélèvement à domicile (5 à 255 caractères).';
+        }
+        if ($errors) return $errors;
+
+        $stmt = connexion()->prepare(
+            'INSERT INTO demandes_analyse (id_analyse, etablissement_id, utilisateur_id, nom_patient, date_souhaitee, heure_souhaitee, a_domicile, adresse_domicile, statut)
+             VALUES (?,?,?,?,?,?,?,?,?)'
+        );
+        $stmt->execute([
+            $idAnalyse,
+            $analyseRow['etablissement_id'] ?: null,
+            (int)$user['id'],
+            (string)$user['nom'],
+            $date,
+            $heure . ':00',
+            $aDomicile ? 1 : 0,
+            $aDomicile ? $adresse : null,
+            'EN_ATTENTE',
+        ]);
+        return [];
+    }
+
+    public function annulerDemande(int $id): void
+    {
+        $user = exigerConnexion();
+        verifierCsrf();
+        $stmt = connexion()->prepare("UPDATE demandes_analyse SET statut = 'ANNULE' WHERE id = ? AND utilisateur_id = ? AND statut = 'EN_ATTENTE'");
+        $stmt->execute([$id, (int)$user['id']]);
+    }
+
+    public function changerStatutDemande(int $id, string $statut): void
+    {
+        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        verifierCsrf();
+        if (!array_key_exists($statut, self::DEMANDE_STATUTS)) {
+            throw new RuntimeException('Statut de demande invalide.');
+        }
+        connexion()->prepare('UPDATE demandes_analyse SET statut = ? WHERE id = ?')->execute([$statut, $id]);
+    }
+
+    public function supprimerDemande(int $id): void
+    {
+        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        verifierCsrf();
+        connexion()->prepare('UPDATE compte_rendu_analyse SET demande_id = NULL WHERE demande_id = ?')->execute([$id]);
+        connexion()->prepare('DELETE FROM demandes_analyse WHERE id = ?')->execute([$id]);
     }
 
     public function listerComptesRendus(?int $utilisateurId = null, ?string $recherchePatient = null): array
@@ -98,6 +190,17 @@ final class LaboratoireController
     {
         exigerRole(['ADMIN','RESPONSABLE_LABO']);
         verifierCsrf();
+        $qCr = connexion()->prepare('SELECT COUNT(*) FROM compte_rendu_analyse WHERE id_analyse = ?');
+        $qCr->execute([$id]);
+        if ((int)$qCr->fetchColumn() > 0) {
+            throw new RuntimeException('Suppression refusée : cette analyse est déjà rattachée à des comptes rendus patients.');
+        }
+        $qDem = connexion()->prepare("SELECT COUNT(*) FROM demandes_analyse WHERE id_analyse = ? AND statut <> 'ANNULE'");
+        $qDem->execute([$id]);
+        if ((int)$qDem->fetchColumn() > 0) {
+            throw new RuntimeException('Suppression refusée : cette analyse possède encore des demandes actives.');
+        }
+        connexion()->prepare("DELETE FROM demandes_analyse WHERE id_analyse = ? AND statut = 'ANNULE'")->execute([$id]);
         connexion()->prepare('DELETE FROM analyse_medicale WHERE id = ?')->execute([$id]);
     }
 
@@ -106,6 +209,7 @@ final class LaboratoireController
         exigerRole(['ADMIN','RESPONSABLE_LABO']);
         verifierCsrf();
 
+        $demandeId = (int)($post['demande_id'] ?? 0);
         $idAnalyse = (int)($post['id_analyse'] ?? 0);
         $utilisateurId = (int)($post['utilisateur_id'] ?? 0);
         $nomPatient = trim((string)($post['nom_patient'] ?? ''));
@@ -113,6 +217,19 @@ final class LaboratoireController
         $resultat = trim((string)($post['resultat'] ?? ''));
         $interpretation = trim((string)($post['interpretation'] ?? 'Normal'));
         $commentaire = trim((string)($post['commentaire'] ?? ''));
+
+        if ($demandeId > 0) {
+            $qDem = connexion()->prepare('SELECT id_analyse, utilisateur_id, nom_patient FROM demandes_analyse WHERE id = ?');
+            $qDem->execute([$demandeId]);
+            $demRow = $qDem->fetch();
+            if ($demRow) {
+                $idAnalyse = (int)$demRow['id_analyse'];
+                $utilisateurId = (int)($demRow['utilisateur_id'] ?? 0);
+                $nomPatient = (string)$demRow['nom_patient'];
+            } else {
+                $demandeId = 0;
+            }
+        }
 
         if ($utilisateurId > 0 && $nomPatient === '') {
             $q = connexion()->prepare('SELECT nom FROM utilisateurs WHERE id = ?');
@@ -131,11 +248,14 @@ final class LaboratoireController
         $cr = new CompteRenduAnalyse($id, $idAnalyse, $utilisateurId > 0 ? $utilisateurId : null, $nomPatient, $datePrel, $resultat, $interpretation, $commentaire !== '' ? $commentaire : null, date('Y-m-d'));
 
         if ($id) {
-            $stmt = connexion()->prepare('UPDATE compte_rendu_analyse SET id_analyse=?, utilisateur_id=?, nom_patient=?, date_prelevement=?, resultat=?, interpretation=?, commentaire=? WHERE id=?');
-            $stmt->execute([$cr->getIdAnalyse(), $cr->getUtilisateurId(), $cr->getNomPatient(), $cr->getDatePrelevement(), $cr->getResultat(), $cr->getInterpretation(), $cr->getCommentaire(), $id]);
+            $stmt = connexion()->prepare('UPDATE compte_rendu_analyse SET id_analyse=?, demande_id=?, utilisateur_id=?, nom_patient=?, date_prelevement=?, resultat=?, interpretation=?, commentaire=? WHERE id=?');
+            $stmt->execute([$cr->getIdAnalyse(), $demandeId > 0 ? $demandeId : null, $cr->getUtilisateurId(), $cr->getNomPatient(), $cr->getDatePrelevement(), $cr->getResultat(), $cr->getInterpretation(), $cr->getCommentaire(), $id]);
         } else {
-            $stmt = connexion()->prepare('INSERT INTO compte_rendu_analyse (id_analyse, utilisateur_id, nom_patient, date_prelevement, resultat, interpretation, commentaire, date_creation) VALUES (?,?,?,?,?,?,?,?)');
-            $stmt->execute([$cr->getIdAnalyse(), $cr->getUtilisateurId(), $cr->getNomPatient(), $cr->getDatePrelevement(), $cr->getResultat(), $cr->getInterpretation(), $cr->getCommentaire(), $cr->getDateCreation()]);
+            $stmt = connexion()->prepare('INSERT INTO compte_rendu_analyse (id_analyse, demande_id, utilisateur_id, nom_patient, date_prelevement, resultat, interpretation, commentaire, date_creation) VALUES (?,?,?,?,?,?,?,?,?)');
+            $stmt->execute([$cr->getIdAnalyse(), $demandeId > 0 ? $demandeId : null, $cr->getUtilisateurId(), $cr->getNomPatient(), $cr->getDatePrelevement(), $cr->getResultat(), $cr->getInterpretation(), $cr->getCommentaire(), $cr->getDateCreation()]);
+        }
+        if ($demandeId > 0) {
+            connexion()->prepare("UPDATE demandes_analyse SET statut = 'TERMINE' WHERE id = ?")->execute([$demandeId]);
         }
         return [];
     }

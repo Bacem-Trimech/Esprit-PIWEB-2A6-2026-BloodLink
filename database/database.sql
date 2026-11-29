@@ -256,9 +256,27 @@ CREATE TABLE IF NOT EXISTS analyse_medicale (
   CONSTRAINT fk_analyse_etab FOREIGN KEY (etablissement_id) REFERENCES etablissements_sante(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS demandes_analyse (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_analyse INT UNSIGNED NOT NULL,
+  etablissement_id INT UNSIGNED NULL,
+  utilisateur_id BIGINT UNSIGNED NULL,
+  nom_patient VARCHAR(120) NOT NULL,
+  date_souhaitee DATE NOT NULL,
+  heure_souhaitee TIME NOT NULL DEFAULT '09:00:00',
+  a_domicile TINYINT(1) NOT NULL DEFAULT 0,
+  adresse_domicile VARCHAR(255) NULL,
+  statut ENUM('EN_ATTENTE','PRELEVEMENT_FAIT','TERMINE','ANNULE') NOT NULL DEFAULT 'EN_ATTENTE',
+  cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_demande_analyse FOREIGN KEY (id_analyse) REFERENCES analyse_medicale(id) ON DELETE CASCADE,
+  CONSTRAINT fk_demande_etab FOREIGN KEY (etablissement_id) REFERENCES etablissements_sante(id) ON DELETE SET NULL,
+  CONSTRAINT fk_demande_user FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS compte_rendu_analyse (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   id_analyse INT UNSIGNED NOT NULL,
+  demande_id INT UNSIGNED NULL,
   utilisateur_id BIGINT UNSIGNED NULL,
   nom_patient VARCHAR(120) NOT NULL,
   date_prelevement DATE NOT NULL,
@@ -267,5 +285,9 @@ CREATE TABLE IF NOT EXISTS compte_rendu_analyse (
   commentaire VARCHAR(255) NULL,
   date_creation DATE NOT NULL,
   CONSTRAINT fk_cr_analyse FOREIGN KEY (id_analyse) REFERENCES analyse_medicale(id) ON DELETE CASCADE,
+  CONSTRAINT fk_cr_demande FOREIGN KEY (demande_id) REFERENCES demandes_analyse(id) ON DELETE SET NULL,
   CONSTRAINT fk_cr_utilisateur FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255) NULL AFTER avatar_couleur;
+ALTER TABLE alertes_sos ADD COLUMN IF NOT EXISTS etablissement_id INT UNSIGNED NULL AFTER id;
