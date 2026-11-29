@@ -28,7 +28,7 @@ Module **Praticiens & Rendez-vous médicaux** et **Administration des Utilisateu
 
 | Espace | Actions principales |
 | :--- | :--- |
-| **Visiteur / Patient (`DONNEUR`)** | Consultation et filtrage des praticiens par spécialité ou recherche libre, prise de rendez-vous en ligne avec contrôle anti-doublon, suivi et annulation dans *Mes rendez-vous*. |
+| **Visiteur / Patient (`DONNEUR`)** | Consultation des praticiens par spécialité, recherche de disponibilités, réservation de rendez-vous en ligne avec vérification des créneaux et suivi des demandes depuis *Mes rendez-vous*. |
 | **Responsable Rendez-vous (`RESPONSABLE_RDV`)** | Gestion complète (CRUD avec modale d’édition) des praticiens et validation/annulation/suppression des rendez-vous patients. |
 | **Administrateur (`ADMIN`)** | Tableau de bord, gestion complète des utilisateurs (`UtilisateurController` : création, recherche, attribution des 7 rôles, activation/suspension, suppression) et accès complet au module Rendez-vous. |
 
