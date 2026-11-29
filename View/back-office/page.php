@@ -97,7 +97,7 @@ echo match($page) {
       <input id="resp-f-d2" type="date" data-filter-date-to>
     </div>
     <div class="field">
-      <label for="resp-f-t1">Horaire (24h) : De</label>
+      <label for="resp-f-t1">Horaire : De</label>
       <select id="resp-f-t1" data-filter-time-from>
         <option value="">Toute heure</option>
         <?php for ($h = 6; $h <= 22; $h++): $hm = sprintf('%02d:00', $h); ?>
@@ -106,7 +106,7 @@ echo match($page) {
       </select>
     </div>
     <div class="field">
-      <label for="resp-f-t2">À (format 24h)</label>
+      <label for="resp-f-t2">À</label>
       <select id="resp-f-t2" data-filter-time-to>
         <option value="">Toute heure</option>
         <?php for ($h = 7; $h <= 23; $h++): $hm = sprintf('%02d:00', $h); ?>
@@ -123,7 +123,7 @@ echo match($page) {
 
 <div class="table-wrap">
   <table class="data-table" id="resp-collectes-table">
-    <thead><tr><th>Photo & Collecte</th><th>Période & Horaires (24h)</th><th>Statut</th><th>Participations</th><th>Volume total</th><th>Répartition par groupe (Sain confirmé vs Inconnu)</th><th>Actions</th></tr></thead>
+    <thead><tr><th>Photo & Collecte</th><th>Période & Horaires</th><th>Statut</th><th>Participations</th><th>Volume total</th><th>Répartition par groupe (Sain confirmé vs Inconnu)</th><th>Actions</th></tr></thead>
     <tbody>
       <?php foreach ($items as $c):
         $dStart = date('Y-m-d', strtotime($c['debut']));
@@ -145,10 +145,10 @@ echo match($page) {
         <td>
           <?php if ($multiDay): ?>
             <strong>Du <?= e(date('d/m/Y',strtotime($c['debut']))) ?> au <?= e(date('d/m/Y',strtotime($c['fin']))) ?></strong>
-            <small>Horaires 24h : <?= e($tStart) ?> – <?= e($tEnd) ?> (Longue durée)</small>
+            <small>Horaires : <?= e($tStart) ?> – <?= e($tEnd) ?> (Longue durée)</small>
           <?php else: ?>
             <strong><?= e(date('d/m/Y',strtotime($c['debut']))) ?></strong>
-            <small>Horaires 24h : <?= e($tStart) ?> – <?= e($tEnd) ?></small>
+            <small>Horaires : <?= e($tStart) ?> – <?= e($tEnd) ?></small>
           <?php endif; ?>
         </td>
         <td><span class="pill <?= $c['statut']==='PUBLIEE'?'':($c['statut']==='BROUILLON'?'draft':'closed') ?>"><?= e($c['statut']) ?></span></td>
@@ -194,7 +194,7 @@ echo match($page) {
       : [$currentImg, 'View/assets/img/collecte-mobile.svg', 'View/assets/img/collecte-campus.svg'];
 ?>
 <div class="form-panel collecte-form-panel">
-  <span class="eyebrow">ORGANISATION DE COLLECTE (HORLOGE 24H)</span>
+  <span class="eyebrow">ORGANISATION DE COLLECTE</span>
   <h2><?= !empty($c['id']) ? 'Modifier la collecte, ses photos et ses horaires' : 'Créer une nouvelle collecte de sang' ?></h2>
   <form method="post" action="index.php?page=collecte-sauver" enctype="multipart/form-data" data-validate="collecte">
     <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
@@ -203,8 +203,8 @@ echo match($page) {
       <div class="field full"><label for="titre">Titre de la collecte</label><input id="titre" name="titre" placeholder="Ex. Journée Don de Sang — Campus Esprit" value="<?= e($_POST['titre'] ?? $c['titre'] ?? '') ?>"></div>
       <div class="field"><label for="ville">Ville</label><input id="ville" name="ville" placeholder="Ex. Tunis" value="<?= e($_POST['ville'] ?? $c['ville'] ?? '') ?>"></div>
       <div class="field"><label for="adresse">Adresse précise</label><input id="adresse" name="adresse" placeholder="Ex. Centre de don, Avenue Habib Bourguiba" value="<?= e($_POST['adresse'] ?? $c['adresse'] ?? '') ?>"></div>
-      <div class="field"><label for="debut">Date et heure de début (Format 24h)</label><input id="debut" name="debut" type="datetime-local" value="<?= e($_POST['debut'] ?? (isset($c['debut']) ? date('Y-m-d\TH:i',strtotime($c['debut'])) : $defaultDebut)) ?>"></div>
-      <div class="field"><label for="fin">Date et heure de fin (Format 24h — peut s’étendre sur plusieurs jours)</label><input id="fin" name="fin" type="datetime-local" value="<?= e($_POST['fin'] ?? (isset($c['fin']) ? date('Y-m-d\TH:i',strtotime($c['fin'])) : $defaultFin)) ?>"></div>
+      <div class="field"><label for="debut">Date et heure de début</label><input id="debut" name="debut" type="datetime-local" value="<?= e($_POST['debut'] ?? (isset($c['debut']) ? date('Y-m-d\TH:i',strtotime($c['debut'])) : $defaultDebut)) ?>"></div>
+      <div class="field"><label for="fin">Date et heure de fin (peut s’étendre sur plusieurs jours)</label><input id="fin" name="fin" type="datetime-local" value="<?= e($_POST['fin'] ?? (isset($c['fin']) ? date('Y-m-d\TH:i',strtotime($c['fin'])) : $defaultFin)) ?>"></div>
       <div class="field full"><label for="statut">Statut de publication</label><select id="statut" name="statut"><?php foreach (['BROUILLON'=>'Brouillon (non visible au public)','PUBLIEE'=>'Publiée (ouverte aux donneurs — en cours ou future)','CLOTUREE'=>'Clôturée'] as $s=>$lib): ?><option value="<?= $s ?>" <?= ($_POST['statut'] ?? $c['statut'] ?? 'PUBLIEE')===$s ? 'selected' : '' ?>><?= e($lib) ?></option><?php endforeach; ?></select></div>
 
       <!-- Aperçus à gauche (1 image pour la carte + jusqu'à 4 images pour la page détail) & Contrôles à droite -->

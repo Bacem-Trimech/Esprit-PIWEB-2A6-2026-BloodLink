@@ -1,67 +1,110 @@
 <?php if ($page==='accueil'): ?>
-<section class="hero"><div class="hero-copy"><span class="eyebrow">LE LIEN QUI SAUVE</span><h1>Un don de sang.<br><em>Des vies sauvées.</em></h1><p><?= e($settings['message_accueil']??'Découvrez les collectes à venir, réservez votre créneau et retrouvez vos dons confirmés.') ?></p><div class="hero-actions"><a class="button button-primary" href="index.php?page=collectes">Trouver une collecte →</a><a class="button button-outline" href="index.php?page=sos">Alertes SOS</a></div><div class="trust-row"><span>Réservation en ligne</span><span>Accueil sur place</span><span>Historique des dons</span></div></div><div class="hero-art"><div class="hero-glow"><div class="blood-drop">♥</div></div><div class="drop-card left"><span class="mini-icon">♡</span><b>Chaque don compte</b><span>Un geste simple pour aider.</span></div><div class="drop-card right"><span class="mini-icon">◷</span><b>Choisissez un créneau</b><span>Selon les places disponibles.</span></div></div></section>
-<section class="section">
-  <div class="section-heading"><div><span class="eyebrow">PROCHAINEMENT</span><h2>Collectes en cours et à venir</h2></div><a class="text-link" href="index.php?page=collectes">Filtrer toutes les collectes →</a></div>
-  <div class="collectes-showcase-grid">
-    <?php foreach (array_slice($items,0,3) as $c):
-      $aDonneIci = !empty($eligibilite['collectes_donnees'][(int)$c['id']]);
-      $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'View/assets/img/collecte-centre.svg';
-      $nbCreneaux = (int)($c['nb_creneaux'] ?? 0);
-      $placesLibres = (int)($c['places_libres'] ?? 0);
-      $dStart = date('Y-m-d', strtotime($c['debut']));
-      $dEnd = date('Y-m-d', strtotime($c['fin']));
-      $enCours = strtotime($c['debut']) <= time() && strtotime($c['fin']) >= time();
-    ?>
-    <article class="collecte-showcase-card">
-      <a class="collecte-media-link" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">
-        <img class="collecte-cover-img" src="<?= e($imgSrc) ?>" alt="<?= e($c['titre']) ?>">
-        <div class="collecte-media-overlay">
-          <div class="collecte-overlay-top">
-            <span class="collecte-city-pill">📍 <?= e($c['ville']) ?></span>
-            <?php if ($aDonneIci): ?>
-              <span class="badge-inline badge-ok">✓ Vous avez donné ici</span>
-            <?php elseif ($enCours): ?>
-              <span class="collecte-status-pill">● En cours</span>
-            <?php else: ?>
-              <span class="collecte-status-pill">📅 Programmée</span>
-            <?php endif; ?>
-          </div>
-          <div class="collecte-date-chip">
-            <?php if ($dStart !== $dEnd): ?>
-              📅 Du <?= e(date('d/m/Y', strtotime($c['debut']))) ?> au <?= e(date('d/m/Y', strtotime($c['fin']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?>–<?= e(date('H:i', strtotime($c['fin']))) ?>
-            <?php else: ?>
-              📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?> (24h)
-            <?php endif; ?>
-          </div>
-        </div>
-      </a>
-      <div class="collecte-showcase-body">
-        <span class="collecte-org-tag"><?= e($c['nom_organisation'] ?: 'Centre BloodLink') ?></span>
-        <h3><a href="index.php?page=collecte&id=<?= (int)$c['id'] ?>"><?= e($c['titre']) ?></a></h3>
-        <p class="collecte-address-line"><?= e($c['adresse']) ?>, <?= e($c['ville']) ?></p>
-        <div class="collecte-showcase-footer">
-          <div class="collecte-slots-meta">
-            <?php if ($nbCreneaux > 0): ?>
-              <strong><?= $placesLibres ?> place(s) libre(s)</strong>
-              <small><?= $nbCreneaux ?> créneau(x) horaire(s)</small>
-            <?php else: ?>
-              <strong>Accueil sur place</strong>
-              <small>Horaires 24h : <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?></small>
-            <?php endif; ?>
-          </div>
-          <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Voir & Réserver →</a>
-        </div>
+<section class="clinical-home-hero">
+  <div class="clinical-hero-ambient" data-parallax="0.08" aria-hidden="true"></div>
+  <svg class="hero-geo-svg" viewBox="0 0 1440 620" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ecgGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#0284c7" stop-opacity="0"/>
+        <stop offset="35%" stop-color="#0284c7" stop-opacity="0.72"/>
+        <stop offset="65%" stop-color="#e11d48" stop-opacity="0.82"/>
+        <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <circle cx="1220" cy="120" r="240" stroke="rgba(255,255,255,0.68)" stroke-width="1.6"/>
+    <circle cx="1220" cy="120" r="340" stroke="rgba(255,255,255,0.48)" stroke-width="1.2" stroke-dasharray="6 10"/>
+    <circle cx="160" cy="520" r="220" stroke="rgba(255,255,255,0.62)" stroke-width="1.6"/>
+    <path class="hero-ecg-path" d="M0 440 L310 440 L345 440 L368 380 L392 492 L416 335 L442 468 L466 440 L840 440 L875 440 L896 396 L916 480 L940 355 L964 462 L986 440 L1440 440" stroke="url(#ecgGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="clinical-hero-layout">
+    <div class="clinical-hero-copy" data-reveal>
+      <span class="clinical-eyebrow"><span class="clinical-pulse-dot" aria-hidden="true"></span>BloodLink · Le lien qui sauve</span>
+      <h1>Un don de sang.<br><span class="clinical-gradient-text">Des vies sauvées.</span></h1>
+      <p><?= e($settings['message_accueil'] ?? 'Découvrez les collectes à venir, réservez votre créneau et retrouvez vos dons confirmés.') ?></p>
+      <div class="clinical-hero-cta-row">
+        <a class="button button-primary" href="index.php?page=collectes">Trouver une collecte <span class="clinical-arrow" aria-hidden="true">→</span></a>
+        <a class="button button-glass-light" href="index.php?page=sos">Alertes SOS sang</a>
       </div>
-    </article>
-    <?php endforeach; ?>
+      <div class="clinical-trust-strip" aria-label="Services garantis">
+        <span class="clinical-trust-item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Réservation en ligne</span>
+        <span class="clinical-trust-item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Accueil sur place & QR</span>
+        <span class="clinical-trust-item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Suivi 12 semaines</span>
+      </div>
+    </div>
+    <div class="clinical-hero-media" data-reveal style="--reveal-delay:110ms">
+      <div class="clinical-hero-photo-frame">
+        <img class="clinical-hero-photo" src="View/assets/img/lab-reception.webp" alt="Accueil médical et prélèvement au centre de transfusion BloodLink">
+        <span class="clinical-media-chip-top"><span class="clinical-pulse-dot" aria-hidden="true"></span>Réseau actif en continu</span>
+      </div>
+      <div class="clinical-media-badge">
+        <span class="clinical-media-badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 20.6c-2.2-2.2-9-7.1-9-12.2C3 4.8 7.5 2.7 12 6.8c4.5-4.1 9-2 9 1.6 0 5.1-6.8 10-9 12.2Z"/></svg></span>
+        <div><strong><?= count($items) ?> collecte(s) active(s)</strong><span>Créneaux en ligne & accueil direct</span></div>
+      </div>
+    </div>
   </div>
 </section>
-
+<div class="clinical-surface-band">
+  <section class="clinical-band-inner">
+    <div class="clinical-section-heading" data-reveal>
+      <div><span class="clinical-section-kicker">Campagnes BloodLink</span><h2>Collectes en cours et à venir</h2></div>
+      <a class="button button-outline button-small" href="index.php?page=collectes">Filtrer toutes les collectes <span class="clinical-arrow" aria-hidden="true">→</span></a>
+    </div>
+    <?php $homeCollectes = array_slice($items, 0, 3); $isSingleHome = (count($homeCollectes) === 1); ?>
+    <div class="collectes-showcase-grid <?= $isSingleHome ? 'has-featured-duo' : '' ?>">
+      <?php foreach ($homeCollectes as $c):
+        $aDonneIci = !empty($eligibilite['collectes_donnees'][(int)$c['id']]);
+        $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'View/assets/img/collecte-centre.svg';
+        $nbCreneaux = (int)($c['nb_creneaux'] ?? 0);
+        $placesLibres = (int)($c['places_libres'] ?? 0);
+        $dStart = date('Y-m-d', strtotime($c['debut']));
+        $dEnd = date('Y-m-d', strtotime($c['fin']));
+        $enCours = strtotime($c['debut']) <= time() && strtotime($c['fin']) >= time();
+      ?>
+      <article class="collecte-showcase-card" data-reveal>
+        <a class="collecte-media-link" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">
+          <img class="collecte-cover-img" src="<?= e($imgSrc) ?>" alt="<?= e($c['titre']) ?>">
+          <div class="collecte-media-overlay">
+            <div class="collecte-overlay-top">
+              <span class="collecte-city-pill">📍 <?= e($c['ville']) ?></span>
+              <?php if ($aDonneIci): ?><span class="badge-inline badge-ok">✓ Vous avez donné ici</span>
+              <?php elseif ($enCours): ?><span class="collecte-status-pill">● En cours</span>
+              <?php else: ?><span class="collecte-status-pill">📅 Programmée</span><?php endif; ?>
+            </div>
+            <div class="collecte-date-chip">📅 <?= $dStart !== $dEnd ? 'Du '.e(date('d/m/Y',strtotime($c['debut']))).' au '.e(date('d/m/Y',strtotime($c['fin']))).' · '.e(date('H:i',strtotime($c['debut']))).'–'.e(date('H:i',strtotime($c['fin']))) : e(date('d/m/Y',strtotime($c['debut']))).' · '.e(date('H:i',strtotime($c['debut']))).' – '.e(date('H:i',strtotime($c['fin']))) ?></div>
+          </div>
+        </a>
+        <div class="collecte-showcase-body">
+          <span class="collecte-org-tag"><?= e($c['nom_organisation'] ?: 'Centre BloodLink') ?></span>
+          <h3><a href="index.php?page=collecte&id=<?= (int)$c['id'] ?>"><?= e($c['titre']) ?></a></h3>
+          <p class="collecte-address-line"><?= e($c['adresse']) ?>, <?= e($c['ville']) ?></p>
+          <div class="collecte-showcase-footer">
+            <div class="collecte-slots-meta">
+              <?php if ($nbCreneaux > 0): ?><strong><?= $placesLibres ?> place(s) libre(s)</strong><small><?= $nbCreneaux ?> créneau(x) horaire(s)</small>
+              <?php else: ?><strong>Accueil sur place</strong><small>Horaires : <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?></small><?php endif; ?>
+            </div>
+            <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Voir & Réserver →</a>
+          </div>
+        </div>
+      </article>
+      <?php endforeach; ?>
+      <?php if ($isSingleHome): ?>
+      <aside class="donor-prep-bento" data-reveal>
+        <div><span class="clinical-eyebrow" style="margin-bottom:10px"><span class="clinical-pulse-dot" aria-hidden="true"></span>Guide rapide donneur</span><h3>Prêt(e) pour votre prochain don ?</h3><p>En 30 minutes, un prélèvement de 450 ml aide jusqu’à trois patients hospitalisés.</p></div>
+        <ul class="donor-prep-list">
+          <li><span class="donor-prep-dot" aria-hidden="true"></span>Avoir au moins 18 ans et peser 50 kg minimum</li>
+          <li><span class="donor-prep-dot" aria-hidden="true"></span>Bien s’hydrater et prendre un repas léger avant la venue</li>
+          <li><span class="donor-prep-dot" aria-hidden="true"></span>Présenter votre carte QR BloodLink sur place</li>
+        </ul>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="button button-outline button-small" href="index.php?page=inscription">Créer mon espace donneur →</a></div>
+      </aside>
+      <?php endif; ?>
+    </div>
+  </section>
+</div>
 <?php elseif ($page==='collectes'): ?>
 <div class="page-wrap">
-  <div class="page-intro">
+  <div class="page-intro banner-collectes">
     <div>
-      <span class="eyebrow">CALENDRIER DES CAMPAGNES DE DON (HORLOGE 24H)</span>
+      <span class="eyebrow">CALENDRIER DES CAMPAGNES DE DON</span>
       <h1>Collectes de sang en cours et à venir</h1>
       <p>Filtrez les collectes longue durée ou programmées dans le futur selon vos dates et votre tranche horaire (ex. entre 10:00 et 12:00).</p>
     </div>
@@ -82,10 +125,10 @@
 
   <!-- Barre de filtrage par Dates (Du / Au) et Horaires 24h (ex. entre 10:00 et 12:00) -->
   <section class="filter-bar-panel" data-collecte-filter-root="#public-collectes-grid [data-filter-item]">
-    <div class="filter-bar-grid">
+    <div class="filter-bar-grid filter-cols-5">
       <div class="field">
         <label for="pub-f-q">Ville, centre ou titre</label>
-        <input id="pub-f-q" type="search" data-filter-query placeholder="Ex. Tunis, Ariana, Centre Démo…">
+        <input id="pub-f-q" type="search" data-filter-query placeholder="Tunis, Ariana, centre…">
       </div>
       <div class="field">
         <label for="pub-f-d1">Date : Du</label>
@@ -96,7 +139,7 @@
         <input id="pub-f-d2" type="date" data-filter-date-to>
       </div>
       <div class="field">
-        <label for="pub-f-t1">Horaire souhaité (24h) : De</label>
+        <label for="pub-f-t1">De</label>
         <select id="pub-f-t1" data-filter-time-from>
           <option value="">Toute heure</option>
           <?php for ($h = 6; $h <= 22; $h++): $hm = sprintf('%02d:00', $h); ?>
@@ -105,7 +148,7 @@
         </select>
       </div>
       <div class="field">
-        <label for="pub-f-t2">À (format 24h)</label>
+        <label for="pub-f-t2">À</label>
         <select id="pub-f-t2" data-filter-time-to>
           <option value="">Toute heure</option>
           <?php for ($h = 7; $h <= 23; $h++): $hm = sprintf('%02d:00', $h); ?>
@@ -155,9 +198,9 @@
           </div>
           <div class="collecte-date-chip">
             <?php if ($multiDay): ?>
-              📅 Du <?= e(date('d/m/Y', strtotime($c['debut']))) ?> au <?= e(date('d/m/Y', strtotime($c['fin']))) ?> · <?= e($tStart) ?> – <?= e($tEnd) ?> (24h)
+              📅 Du <?= e(date('d/m/Y', strtotime($c['debut']))) ?> au <?= e(date('d/m/Y', strtotime($c['fin']))) ?> · <?= e($tStart) ?> – <?= e($tEnd) ?>
             <?php else: ?>
-              📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e($tStart) ?> – <?= e($tEnd) ?> (24h)
+              📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e($tStart) ?> – <?= e($tEnd) ?>
             <?php endif; ?>
           </div>
         </div>
@@ -176,7 +219,7 @@
               <small>Réparties sur <?= $nbCreneaux ?> créneau(x) (<?= e($tStart) ?>–<?= e($tEnd) ?>)</small>
             <?php else: ?>
               <strong>Accueil sur place ouvert</strong>
-              <small>Horaires 24h : <?= e($tStart) ?> à <?= e($tEnd) ?></small>
+              <small>Horaires : <?= e($tStart) ?> à <?= e($tEnd) ?></small>
             <?php endif; ?>
           </div>
           <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Choisir un créneau →</a>
@@ -276,7 +319,7 @@
           <strong><?= $multiDay ? 'Du ' . e(date('d/m/Y',strtotime($detail['debut']))) . ' au ' . e(date('d/m/Y',strtotime($detail['fin']))) : e(date('d/m/Y',strtotime($detail['debut']))) ?></strong>
         </div>
         <div class="hero-fact-tile">
-          <small>⏰ HORAIRES (FORMAT 24H)</small>
+          <small>⏰ HORAIRES</small>
           <strong><?= e(date('H:i',strtotime($detail['debut']))) ?> – <?= e(date('H:i',strtotime($detail['fin']))) ?></strong>
         </div>
         <div class="hero-fact-tile">
@@ -294,14 +337,14 @@
   <section class="panel slots-booking-panel" data-collecte-filter-root="#detail-slots-grid [data-filter-item]">
     <div class="panel-heading">
       <div>
-        <span class="eyebrow">PRISE DE RENDEZ-VOUS (HORLOGE 24H)</span>
+        <span class="eyebrow">PRISE DE RENDEZ-VOUS</span>
         <h2>Créneaux horaires disponibles</h2>
-        <p class="muted">Choisissez ou filtrez votre tranche horaire en format 24h (ex. entre 10:00 et 12:00).</p>
+        <p class="muted">Choisissez ou filtrez votre tranche horaire (ex. entre 10:00 et 12:00).</p>
       </div>
       <?php if (count($slots) > 0): ?>
         <div class="slots-inline-filter">
           <label>Entre
-            <select data-filter-time-from aria-label="Heure de début (24h)">
+            <select data-filter-time-from aria-label="Heure de début">
               <option value="">Toute heure</option>
               <?php for ($h = 6; $h <= 22; $h++): $hm = sprintf('%02d:00', $h); ?>
                 <option value="<?= $hm ?>"><?= $hm ?></option>
@@ -309,7 +352,7 @@
             </select>
           </label>
           <label>et
-            <select data-filter-time-to aria-label="Heure de fin (24h)">
+            <select data-filter-time-to aria-label="Heure de fin">
               <option value="">Toute heure</option>
               <?php for ($h = 7; $h <= 23; $h++): $hm = sprintf('%02d:00', $h); ?>
                 <option value="<?= $hm ?>"><?= $hm ?></option>
@@ -342,7 +385,7 @@
                  data-end-time="<?= e($sEnd) ?>">
           <div class="slot-card-top">
             <div class="slot-time-badge">
-              <span>⏰ Créneau 24h</span>
+              <span>⏰ Créneau</span>
               <strong><?= e($sStart) ?> – <?= e($sEnd) ?></strong>
             </div>
             <?php if ($estComplet): ?>
@@ -380,7 +423,7 @@
         <div class="walkin-icon">♥</div>
         <div>
           <h3>Accueil direct sur place sans rendez-vous</h3>
-          <p>Cette collecte accueille les donneurs directement sur place le <strong><?= e(date('d/m/Y', strtotime($detail['debut']))) ?></strong> entre <strong><?= e(date('H:i', strtotime($detail['debut']))) ?> et <?= e(date('H:i', strtotime($detail['fin']))) ?> (format 24h)</strong> à l’adresse <strong><?= e($detail['adresse']) ?>, <?= e($detail['ville']) ?></strong>.</p>
+          <p>Cette collecte accueille les donneurs directement sur place le <strong><?= e(date('d/m/Y', strtotime($detail['debut']))) ?></strong> entre <strong><?= e(date('H:i', strtotime($detail['debut']))) ?> et <?= e(date('H:i', strtotime($detail['fin']))) ?></strong> à l’adresse <strong><?= e($detail['adresse']) ?>, <?= e($detail['ville']) ?></strong>.</p>
         </div>
         <?php if ($current && $current['role']==='DONNEUR'): ?>
           <a class="button button-outline" href="index.php?page=mon-qr">▣ Afficher mon QR donneur</a>
@@ -436,7 +479,7 @@
 
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>Collecte</th><th>Mode & Code</th><th>Créneau (24h)</th><th>Statut</th><th>Arrivée (24h)</th><th>Don confirmé & Délai</th><th>Action</th></tr></thead>
+      <thead><tr><th>Collecte</th><th>Mode & Code</th><th>Créneau</th><th>Statut</th><th>Arrivée</th><th>Don confirmé & Délai</th><th>Action</th></tr></thead>
       <tbody>
         <?php foreach ($participations as $p):
           $finDelaiDon = $p['effectue_le'] ? strtotime($p['effectue_le'] . ' +12 weeks') : null;
