@@ -32,7 +32,7 @@ window.bloodlinkInitValidation=()=>{
         if(value('confirmation')!==value('mot_de_passe')) add('confirmation','Les mots de passe ne correspondent pas.');
       }
       if(['activation','profil','invitation','sos'].includes(kind)){
-        if(field('telephone')&&!/^[+0-9 ()-]{8,30}$/.test(value('telephone'))) add('telephone','Téléphone invalide.');
+        if(field('telephone')&&!/^(?:\+216\s?)?[0-9]{8}$/.test(value('telephone'))) add('telephone','Saisissez exactement 8 chiffres après +216.');
         if(kind!=='sos'&&field('ville')&&(value('ville').length<2||value('ville').length>100)) add('ville','Saisissez une ville valide.');
         if(field('date_naissance')){
           const dob=value('date_naissance');
@@ -123,10 +123,12 @@ window.bloodlinkInitValidation=()=>{
           const p=document.createElement('span');
           p.className='field-error';
           p.textContent=message;
-          const wrap=input.closest('.password-input-wrap')||input;
+          const wrap=input.closest('.password-input-wrap,.phone-input-wrap')||input;
           wrap.after(p);
         }
-        errors[0][0].focus();
+        const firstInput=errors[0][0];
+        const firstWrap=firstInput.closest('.phone-input-wrap');
+        (firstWrap?.querySelector('input[type="tel"]')||firstInput).focus();
       }
     });
   }
