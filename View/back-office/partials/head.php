@@ -5,4 +5,4 @@
 <link rel="icon" type="image/svg+xml" href="View/assets/img/bloodlink-mark.svg">
 <link rel="stylesheet" href="View/assets/css/bloodlink.css?v=2">
 <link rel="stylesheet" href="View/assets/css/app.css?v=2">
-<link rel="stylesheet" href="View/assets/css/theme.css?v=5">
+<link rel="stylesheet" href="View/assets/css/theme.css?v=6">
