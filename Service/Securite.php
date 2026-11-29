@@ -61,7 +61,7 @@ function verifierCsrf(): void
 function utilisateur(): ?array
 {
     if (empty($_SESSION['user_id'])) return null;
-    $sql = 'SELECT id, nom, email, role, actif, profil_complet, avatar_couleur FROM utilisateurs WHERE id = ?';
+    $sql = 'SELECT id, nom, email, role, actif, profil_complet, avatar_couleur, avatar_url FROM utilisateurs WHERE id = ?';
     $q = connexion()->prepare($sql);
     $q->execute([$_SESSION['user_id']]);
     $user = $q->fetch();

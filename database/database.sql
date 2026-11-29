@@ -74,6 +74,7 @@ ALTER TABLE utilisateurs
   ADD COLUMN groupe_sanguin ENUM('O-','O+','A-','A+','B-','B+','AB-','AB+') NULL,
   ADD COLUMN profil_complet TINYINT(1) NOT NULL DEFAULT 0,
   ADD COLUMN avatar_couleur CHAR(7) NULL,
+  ADD COLUMN avatar_url VARCHAR(255) NULL,
   ADD COLUMN qr_identifiant CHAR(48) NULL UNIQUE,
   ADD COLUMN preferences_contact TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE utilisateurs MODIFY invitation_expire DATETIME NULL;

@@ -62,8 +62,19 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', ['ADMIN','RESPON
       <section class="form-panel profile-card">
         <span class="eyebrow">FICHE DONNEUR</span>
         <h2>Mes informations personnelles</h2>
-        <form method="post" action="index.php?page=profil-sauver" data-validate="profil">
+        <form method="post" action="index.php?page=profil-sauver" data-validate="profil" enctype="multipart/form-data">
           <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+          <div class="avatar-upload-row">
+            <img class="avatar-preview-lg" src="<?= e(Utilisateur::avatarSrc($profile) ?? '') ?>" alt="Photo de profil" data-avatar-preview>
+            <div style="flex:1;min-width:200px">
+              <label for="avatar_photo" style="font-weight:700;display:block;margin-bottom:4px">Photo de profil (avatar généré automatiquement ou photo personnelle)</label>
+              <input id="avatar_photo" name="avatar_photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-avatar-input>
+              <small class="muted" style="display:block;margin-top:4px">JPG, PNG, WEBP ou GIF · 3 Mo max. Par défaut, un avatar géométrique unique est généré pour votre compte.</small>
+              <?php if (!empty($profile['avatar_url'])): ?>
+                <label class="checkbox-line" style="margin-top:6px"><input type="checkbox" name="reset_avatar" value="1"><span>Revenir à l’avatar généré automatiquement</span></label>
+              <?php endif; ?>
+            </div>
+          </div>
           <div class="form-grid">
             <div class="field"><label for="nom">Nom complet</label><input id="nom" name="nom" value="<?= e($_POST['nom'] ?? $profile['nom'] ?? '') ?>"></div>
             <div class="field"><label>E-mail</label><input value="<?= e($profile['email'] ?? '') ?>" readonly></div>
