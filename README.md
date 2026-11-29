@@ -24,16 +24,16 @@ Plateforme web médicale **PHP / MySQL (MVC)** intégrant dans une seule applica
 ## Features
 
 - **Gestion complète des utilisateurs & sécurité** — Un seul compte et une seule session PHP sécurisée (`use_strict_mode`, `HttpOnly`, `SameSite=Lax`, expiration 30 min, `session_regenerate_id(true)`, `password_hash`/`password_verify`, CSRF `hash_equals`, échappement XSS, en-têtes HTTP) partagés par les 5 modules, avec contrôle d’accès par rôle (`DONNEUR`, `RESPONSABLE`, `ADMIN`).
-- **Validation PHP + JavaScript** — Tous les formulaires Front-Office et Back-Office des 5 modules disposent d’un contrôle de saisie côté client (`public/assets/js/validation.js`) et côté serveur (`Controller/*.php`).
-- **Intégration réelle (Liaisons inter-modules)** — Une fiche établissement de l’**Annuaire** affiche ses services, ses praticiens (lien direct *Prendre RDV*), ses gardes/stocks s’il s’agit d’une pharmacie, ses analyses s’il s’agit d’un laboratoire, ainsi que les collectes **BloodLink** de la même ville.
+- **Validation PHP + JavaScript** — Tous les formulaires Front-Office et Back-Office des 5 modules disposent d’un contrôle de saisie côté client (`View/assets/js/validation.js`, `forms.js`) et côté serveur (`Controller/*.php`), avec préfixe téléphonique `+216` (8 chiffres) et modales d’édition sécurisées.
+- **Intégration réelle (Liaisons inter-modules)** — Une fiche établissement de l’**Annuaire** affiche ses services, ses praticiens (lien direct *Prendre RDV*), ses gardes/stocks s’il s’agit d’une pharmacie, ses analyses s’il s’agit d’un laboratoire, ainsi que les collectes **BloodLink** et alertes **SOS** de la même ville.
 
 ---
 
 ## Tech Stack
 
 ### Frontend
-- **HTML5 / CSS3** — `public/assets/css/bloodlink.css`, `public/assets/css/app.css`
-- **JavaScript ES6** — `validation.js`, `forms.js`, `experience.js`, `qrcode.js`
+- **HTML5 / CSS3** — `View/assets/css/bloodlink.css`, `View/assets/css/app.css`, `View/assets/css/theme.css` (thème **Light Luminous Aurora & Frosted Glass** avec polices locales `Plus Jakarta Sans` et `Inter`)
+- **JavaScript ES6** — `View/assets/js/validation.js`, `forms.js`, `experience.js`, `design.js`, `vendor/qrcode.js`
 
 ### Backend
 - **PHP 8.2+** — Architecture MVC stricte, Singleton PDO (`Database::getConnexion()` / `Config::getConnexion()`), sessions sécurisées
@@ -51,9 +51,9 @@ Esprit-PIWEB-2A6-2026-BloodLink/
 ├── Service/                   # Securite.php (sessions/CSRF/RBAC) & PharmacieService.php
 ├── View/
 │   ├── front-office/          # includes/ (head, navbar, footer, scripts) + pages publiques & espace utilisateur
-│   └── back-office/           # partials/ (head, sidebar, header, footer, scripts) + administration des 5 modules
+│   ├── back-office/           # partials/ (head, sidebar, header, footer, scripts) + administration des 5 modules
+│   └── assets/                # CSS (theme.css, app.css, bloodlink.css), JS (design.js, validation.js...), polices & images
 ├── database/database.sql      # Script SQL complet de la base unifiée
-├── public/                    # Assets CSS, JS, images et uploads
 └── index.php                  # Routeur frontal unique
 ```
 
