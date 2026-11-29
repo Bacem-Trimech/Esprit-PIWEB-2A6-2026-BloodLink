@@ -17,7 +17,7 @@
   <div class="header-actions">
     <?php if ($current): ?>
       <a class="account-link" href="index.php?page=mon-profil">
-        <span class="avatar" aria-hidden="true" style="background:<?= e($current['avatar_couleur'] ?: ['#D92735', '#3268DC', '#15966A', '#8B5CF6', '#D97706'][(int)$current['id'] % 5]) ?>"><?= e(mb_strtoupper(mb_substr($current['nom'], 0, 1))) ?></span>
+        <?= Utilisateur::renderAvatar($current) ?>
         <?= e($current['nom']) ?>
       </a>
       <form method="post" action="index.php?page=deconnexion">
