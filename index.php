@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/config/config.php';
 require_once __DIR__.'/Service/Securite.php';
 require_once __DIR__.'/Service/PharmacieService.php';
-foreach (['Utilisateur','CollecteSang','CreneauCollecte','ParticipationCollecte','DonSang','ExamenPreDon','ResultatLaboratoire','AlerteSos','ParametreResponsable','EtablissementSante','ServiceMedical','Praticien','RendezVous','Medicament','GardePharmacie','Disponibilite','AnalyseMedicale','CompteRenduAnalyse'] as $modelClass) {
+foreach (['Utilisateur','CollecteSang','CreneauCollecte','ParticipationCollecte','DonSang','ExamenPreDon','ResultatLaboratoire','AlerteSos','ParametreResponsable','EtablissementSante','ServiceMedical','Praticien','RendezVous','Medicament','GardePharmacie','Disponibilite','AnalyseMedicale','DemandeAnalyse','CompteRenduAnalyse'] as $modelClass) {
     require_once __DIR__.'/Model/'.$modelClass.'.php';
 }
 foreach (['AuthController','UtilisateurController','CollecteController','InvitationController','CompteController','SosController','TableauBordController','ParametreController','MedicalController','AnnuaireController','RendezVousController','PharmacieController','LaboratoireController'] as $class) {
