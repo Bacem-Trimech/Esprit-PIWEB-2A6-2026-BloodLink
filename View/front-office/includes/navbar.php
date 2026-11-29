@@ -1,6 +1,6 @@
 <header class="site-header">
   <a class="brand" href="index.php?page=accueil">
-    <span class="brand-mark">♥</span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 20.6c-2.2-2.2-9-7.1-9-12.2C3 4.8 7.5 2.7 12 6.8c4.5-4.1 9-2 9 1.6 0 5.1-6.8 10-9 12.2Z"/></svg></span>
     <span><strong>BloodLink</strong><small>Pharmacies & Médicaments</small></span>
   </a>
   <nav class="main-nav">
@@ -22,11 +22,11 @@
       </a>
       <form method="post" action="index.php?page=deconnexion">
         <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
-        <button class="button button-quiet" type="submit">Déconnexion</button>
+        <button class="button button-quiet button-small" type="submit">Déconnexion</button>
       </form>
     <?php else: ?>
-      <a class="button button-quiet" href="index.php?page=connexion">Connexion</a>
-      <a class="button button-primary" href="index.php?page=inscription">Créer un compte</a>
+      <a class="button button-quiet button-small" href="index.php?page=connexion">Connexion</a>
+      <a class="button button-primary button-small" href="index.php?page=inscription">Créer un compte</a>
     <?php endif; ?>
   </div>
 </header>
