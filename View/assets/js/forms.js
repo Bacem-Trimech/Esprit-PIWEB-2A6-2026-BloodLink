@@ -106,7 +106,20 @@
 
   window.bloodlinkShowToast=showSaveToast;
   window.bloodlinkInitPhones=enhancePhoneInputs;
-  const bootForms=()=>{revealPasswords();enhancePhoneInputs();};
+  function bindAvatarPreviews(){
+    document.querySelectorAll('input[data-avatar-input]').forEach(input=>{
+      if(input.dataset.avatarBound) return;
+      input.dataset.avatarBound='1';
+      input.addEventListener('change',()=>{
+        const file=input.files?.[0];
+        const preview=input.closest('form')?.querySelector('[data-avatar-preview]');
+        if(file&&preview&&file.type.startsWith('image/')){
+          preview.src=URL.createObjectURL(file);
+        }
+      });
+    });
+  }
+  const bootForms=()=>{revealPasswords();enhancePhoneInputs();bindAvatarPreviews();};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bootForms);
   else bootForms();
 
@@ -144,6 +157,7 @@
       window.bloodlinkInitExperience?.();
       revealPasswords();
       enhancePhoneInputs();
+      bindAvatarPreviews();
 
       // Restaure l'onglet actif dans le poste responsable (tout en laissant la fenêtre modale fermée après sauvegarde)
       if(activeTabTarget){
