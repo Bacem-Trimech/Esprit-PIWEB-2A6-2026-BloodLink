@@ -156,10 +156,10 @@ window.bloodlinkInitValidation=()=>{
           const p=document.createElement('span');
           p.className='field-error';
           p.textContent=message;
-          const wrap=input.closest('.password-input-wrap')||input;
+          const wrap=input.closest('.password-input-wrap,.phone-input-wrap')||input;
           wrap.after(p);
         }
-        errors[0][0].focus();
+        const firstInput=errors[0][0];const firstWrap=firstInput.closest('.phone-input-wrap');(firstWrap?.querySelector('input[type="tel"]')||firstInput).focus();
       }
     });
   }
