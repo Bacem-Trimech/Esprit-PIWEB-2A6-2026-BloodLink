@@ -42,7 +42,7 @@ echo match($page) {
               <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
               <input type="hidden" name="id" value="<?= (int)$u['id'] ?>">
               <select name="role" aria-label="Rôle de <?= e($u['nom']) ?>">
-                <?php foreach (['DONNEUR','RESPONSABLE','ADMIN'] as $r): ?>
+                <?php foreach (['DONNEUR','RESPONSABLE','RESPONSABLE_RDV','RESPONSABLE_ANNUAIRE','RESPONSABLE_PHARMACIE','RESPONSABLE_LABO','ADMIN'] as $r): ?>
                   <option value="<?= $r ?>" <?= $u['role']===$r ? 'selected' : '' ?>><?= $r ?></option>
                 <?php endforeach; ?>
               </select>

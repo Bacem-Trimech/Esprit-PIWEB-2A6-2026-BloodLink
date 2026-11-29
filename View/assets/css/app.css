@@ -303,11 +303,13 @@ body{color:#17243a;background:#f2eaed}
 .slots-inline-filter select{margin-left:5px;padding:6px 10px;border-radius:8px;border:1.5px solid #c6b8be;background:#fff;font-weight:700;color:#142033}
 
 /* Sélecteur Date + Horloge 24h (remplace AM/PM) */
-.datetime-24h-widget{display:flex;align-items:center;gap:8px;width:100%}
-.datetime-24h-widget .dt24-date{flex:1.2;min-width:130px}
-.dt24-time-group{display:inline-flex;align-items:center;gap:4px;flex:1}
-.dt24-time-group select{padding:11px 8px!important;text-align:center;font-weight:750!important;font-variant-numeric:tabular-nums}
+.datetime-24h-widget{display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap}
+.datetime-24h-widget .dt24-date{flex:1 1 135px;min-width:130px}
+.dt24-time-group{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.dt24-time-group select{padding:11px 8px!important;text-align:center;font-weight:750!important;font-variant-numeric:tabular-nums;min-width:62px}
 .dt24-sep{font-weight:900;color:#475569}
+.notice,.notice p,.notice a{overflow-wrap:anywhere;word-break:break-word}
+.field-error{display:block}
 
 .slots-booking-panel{margin-top:0!important;padding:26px!important}
 .slot-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px;margin-top:16px}

@@ -123,7 +123,7 @@ window.bloodlinkInitValidation=()=>{
           const p=document.createElement('span');
           p.className='field-error';
           p.textContent=message;
-          const wrap=input.closest('.password-input-wrap,.phone-input-wrap')||input;
+          const wrap=input.closest('.password-input-wrap,.phone-input-wrap,.checkbox-line')||input;
           wrap.after(p);
         }
         const firstInput=errors[0][0];
