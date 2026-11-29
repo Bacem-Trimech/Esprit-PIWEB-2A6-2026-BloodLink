@@ -1034,6 +1034,24 @@ body.public-shell .page-intro.banner-laboratoires {
     radial-gradient(ellipse 42% 58% at 55% 8%, rgba(251, 113, 133, 0.34), transparent 60%),
     linear-gradient(135deg, #e4dcff 0%, #d6f0ff 52%, #ffe1ec 100%);
 }
+body.public-shell .page-intro.banner-sos {
+  background:
+    radial-gradient(ellipse 62% 85% at 90% 16%, rgba(251, 113, 133, 0.5), transparent 62%),
+    radial-gradient(ellipse 50% 72% at 10% 88%, rgba(251, 191, 36, 0.38), transparent 60%),
+    linear-gradient(135deg, #ffd8e4 0%, #ffe8db 55%, #fff2da 100%);
+}
+body.public-shell .page-intro.banner-rdv {
+  background:
+    radial-gradient(ellipse 62% 85% at 90% 16%, rgba(129, 140, 248, 0.46), transparent 62%),
+    radial-gradient(ellipse 50% 72% at 10% 88%, rgba(56, 189, 248, 0.42), transparent 60%),
+    linear-gradient(135deg, #e2e4ff 0%, #daeaff 54%, #eee2ff 100%);
+}
+body.public-shell .page-intro.banner-pharmacies {
+  background:
+    radial-gradient(ellipse 62% 85% at 90% 16%, rgba(52, 211, 153, 0.46), transparent 62%),
+    radial-gradient(ellipse 50% 72% at 10% 88%, rgba(45, 212, 191, 0.42), transparent 60%),
+    linear-gradient(135deg, #cef7e8 0%, #d6faf6 54%, #dff0ff 100%);
+}
 
 /* Crisp White Architectural Grid & Rings inside Every Banner */
 body.public-shell .page-intro::before {
@@ -1109,15 +1127,52 @@ body.public-shell .page-intro p { margin: 0; max-width: 62ch; color: var(--c-ink
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr) auto !important;
 }
 .filter-bar-grid.filter-cols-5 {
-  grid-template-columns: minmax(200px, 1.5fr) minmax(135px, 1fr) minmax(135px, 1fr) minmax(115px, 0.85fr) minmax(115px, 0.85fr) auto !important;
+  grid-template-columns: minmax(185px, 1.4fr) minmax(132px, 1fr) minmax(132px, 1fr) minmax(126px, 0.9fr) minmax(126px, 0.9fr) auto !important;
 }
-.filter-bar-grid .field label { white-space: nowrap; }
-.filter-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.slot-cards-grid {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important;
+}
+.filter-bar-grid .field {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.filter-bar-grid .field label {
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.filter-bar-grid .field input,
+.filter-bar-grid .field select {
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 13px !important;
+  box-sizing: border-box !important;
+}
+.filter-bar-grid .checkbox-line {
+  height: 44px;
+  margin-top: 0 !important;
+  align-items: center;
+}
+.filter-bar-actions {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
 .filter-count-pill {
-  display: inline-flex; align-items: center; padding: 6px 13px; border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
   background: linear-gradient(135deg, #daf1ff, #e6e8ff) !important;
   border: 1px solid var(--c-sky-border) !important;
-  color: #1e3a8a !important; font-size: 0.8rem; font-weight: 750;
+  color: #1e3a8a !important;
+  font-size: 0.8rem;
+  font-weight: 750;
 }
 
 /* ==========================================================================
@@ -1206,10 +1261,59 @@ body.public-shell .page-intro p { margin: 0; max-width: 62ch; color: var(--c-ink
     linear-gradient(160deg, rgba(255, 232, 240, 0.9) 0%, rgba(255, 255, 255, 0.82) 100%) !important;
 }
 
-.collecte-showcase-card .collecte-cover-img { transition: transform 680ms var(--ease-expo); }
-.collecte-showcase-card:hover .collecte-cover-img { transform: scale(1.06); }
+.collecte-media-link {
+  background: linear-gradient(135deg, #b81d38 0%, #99172e 55%, #6e1024 100%) !important;
+}
+.collecte-showcase-card .collecte-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 680ms var(--ease-expo);
+}
+.collecte-showcase-card img.collecte-cover-img[src$=".svg"] {
+  object-fit: contain !important;
+  padding: 46px 18px 46px;
+}
+.hero-main-photo-frame {
+  background: linear-gradient(135deg, #b81d38 0%, #99172e 55%, #6e1024 100%) !important;
+}
+.hero-main-photo-frame img[src$=".svg"] {
+  object-fit: contain !important;
+  padding: 16px;
+}
+.hero-thumb-btn img[src$=".svg"] {
+  object-fit: contain !important;
+  background: linear-gradient(135deg, #b81d38 0%, #7d1327 100%);
+  padding: 4px;
+}
+.collecte-showcase-card:hover .collecte-cover-img { transform: scale(1.04); }
 .collecte-showcase-card .collecte-org-tag { color: var(--c-indigo) !important; font-weight: 800; }
 .collecte-showcase-card .card-foot, .module-card .card-foot, .collecte-showcase-footer { border-top: 1px solid rgba(148, 178, 212, 0.34) !important; }
+.collecte-hero-card {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 20px 46px -24px rgba(15, 35, 72, 0.18) !important;
+  backdrop-filter: blur(18px);
+}
+.hero-fact-tile {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(148, 178, 212, 0.4) !important;
+  border-radius: 15px !important;
+}
+.collecte-hero-welcome {
+  background: linear-gradient(135deg, rgba(255, 228, 236, 0.7), rgba(238, 242, 255, 0.7)) !important;
+  border: 1px solid rgba(253, 164, 175, 0.45) !important;
+  border-radius: 15px !important;
+}
+.collecte-date-chip {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: var(--c-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.98) !important;
+  box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25);
+  backdrop-filter: blur(10px);
+}
 
 /* Laboratoires Bottom 2-Col Cohesive Light Bento Pair (ZERO dark/white clash!) */
 .labo-bottom-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }

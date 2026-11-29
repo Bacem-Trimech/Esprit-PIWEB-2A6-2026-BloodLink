@@ -114,13 +114,19 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
 <div class="page-intro"><div><span class="eyebrow">SUIVI DE DON</span><h1>Mes examens et résultats</h1><p>Informations saisies par le centre. Pour toute interprétation médicale, contactez le professionnel de santé.</p></div></div><?php foreach ($examens as $x): ?><article class="panel"><h2><?= e($x['titre']) ?> · <?= e(date('d/m/Y',strtotime($x['debut']))) ?></h2><p><strong>Arrivée :</strong> <?= $x['arrivee_le']?e(date('d/m/Y à H:i',strtotime($x['arrivee_le']))):'Non enregistrée' ?> · <strong>Don confirmé :</strong> <?= $x['effectue_le']?e(date('d/m/Y à H:i',strtotime($x['effectue_le']))):'En attente' ?></p><p>Examen avant don : <?= e($x['decision'] ?? 'En attente') ?><?php if ($x['examen_saisi_le']): ?> · enregistré le <?= e(date('d/m/Y à H:i',strtotime($x['examen_saisi_le']))) ?><?php endif; ?></p><?php if ($x['decision']): ?><p>Tension : <?= e((string)($x['tension_systolique']??'—')) ?>/<?= e((string)($x['tension_diastolique']??'—')) ?> mmHg · Pouls : <?= e((string)($x['pouls']??'—')) ?>/min · Température : <?= e((string)($x['temperature_c']??'—')) ?> °C · Hémoglobine : <?= e((string)($x['hemoglobine_g_dl']??'—')) ?> g/dL · Poids : <?= e((string)($x['poids_kg']??'—')) ?> kg</p><?php endif; ?><p>Résultat du centre : <?= e($x['resultat_statut'] ?? 'En attente') ?><?php if ($x['resultat_statut']==='VALIDE' && $x['groupe_confirme']): ?> · Groupe confirmé sain : <span class="blood-chip blood-chip-sain"><strong>✓ <?= e($x['groupe_confirme']) ?></strong></span><?php endif; ?></p><p><strong>Prochain don :</strong> <?php if (($x['statut_prochain_don']??'')==='AUTORISE' && $x['prochain_don_le']): ?>Avis favorable du centre à partir du <?= e(date('d/m/Y',strtotime($x['prochain_don_le']))) ?>. Une nouvelle évaluation reste nécessaire lors du don.<?php elseif (($x['statut_prochain_don']??'')==='NON_AUTORISE'): ?>Non autorisé selon le dernier avis saisi. Contactez le centre.<?php else: ?>Avis en cours : aucune autorisation de nouveau don enregistrée.<?php endif; ?></p><?php if ($x['resultat_statut']==='VALIDE'): ?><p>Dépistages du don : VIH, hépatites B et C, syphilis — non réactifs (aucune infection détectée) selon le laboratoire. Contactez le centre pour l’interprétation et le compte rendu officiel.</p><?php elseif ($x['resultat_statut']==='CONTACT_CENTRE'): ?><p>Veuillez contacter le centre pour recevoir vos résultats de façon confidentielle.</p><?php endif; ?></article><?php endforeach; ?><?php if (!$examens): ?><div class="empty-state">Aucun examen enregistré.</div><?php endif; ?>
 
 <?php elseif ($page==='sos'): ?>
-<div class="page-intro">
+<div class="page-intro banner-sos">
   <div>
     <span class="eyebrow">URGENCE TRANSFUSIONNELLE (VALIDITÉ 2 HEURES)</span>
     <h1>Alertes SOS sang en cours</h1>
     <p>Appels urgents publiés par les proches ou services hospitaliers. Toute annonce expire automatiquement au bout de 2 heures.</p>
   </div>
-  <a class="button button-primary" href="index.php?page=sos-nouveau">+ Publier une alerte SOS</a>
+  <div class="banner-stat-cluster">
+    <div class="banner-metric-pill">
+      <strong data-count><?= count($items) ?></strong>
+      <span>Alerte(s) active(s)</span>
+    </div>
+    <a class="button button-primary" href="index.php?page=sos-nouveau">+ Publier une alerte SOS</a>
+  </div>
 </div>
 <div class="sos-grid">
   <?php foreach ($items as $a):

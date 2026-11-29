@@ -27,7 +27,7 @@
       <div class="clinical-trust-strip" aria-label="Services garantis">
         <span class="clinical-trust-item">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
-          Réservation horaire 24h
+          Réservation horaire en ligne
         </span>
         <span class="clinical-trust-item">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
@@ -43,7 +43,7 @@
     <div class="clinical-hero-media" data-reveal style="--reveal-delay:110ms">
       <div class="clinical-hero-photo-frame">
         <img class="clinical-hero-photo" src="View/assets/img/lab-reception.webp" alt="Accueil médical et prélèvement au centre de santé BloodLink">
-        <span class="clinical-media-chip-top"><span class="clinical-pulse-dot" aria-hidden="true"></span>Réseau actif 24h/24</span>
+        <span class="clinical-media-chip-top"><span class="clinical-pulse-dot" aria-hidden="true"></span>Réseau actif en continu</span>
       </div>
       <div class="clinical-media-badge">
         <span class="clinical-media-badge-icon" aria-hidden="true">
@@ -51,7 +51,7 @@
         </span>
         <div>
           <strong><?= count($items) ?> collecte(s) active(s)</strong>
-          <span>Accueil sur place & créneaux 24h</span>
+          <span>Accueil sur place & créneaux en ligne</span>
         </div>
       </div>
     </div>
@@ -105,8 +105,8 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       </span>
       <div>
-        <strong>Horloge 24h</strong>
-        <span>Créneaux précis sans attente</span>
+        <strong>Créneaux directs</strong>
+        <span>Réservation précise sans attente</span>
       </div>
     </div>
     <div class="clinical-stat-pill" data-reveal>
@@ -168,7 +168,7 @@
               <?php if ($dStart !== $dEnd): ?>
                 📅 Du <?= e(date('d/m/Y', strtotime($c['debut']))) ?> au <?= e(date('d/m/Y', strtotime($c['fin']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?>–<?= e(date('H:i', strtotime($c['fin']))) ?>
               <?php else: ?>
-                📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?> (24h)
+                📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?>
               <?php endif; ?>
             </div>
           </div>
@@ -184,7 +184,7 @@
                 <small><?= $nbCreneaux ?> créneau(x) horaire(s)</small>
               <?php else: ?>
                 <strong>Accueil sur place</strong>
-                <small>Horaires 24h : <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?></small>
+                <small>Horaires : <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?></small>
               <?php endif; ?>
             </div>
             <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Voir & Réserver →</a>
@@ -252,7 +252,7 @@
             <span class="bento-icon-badge" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             </span>
-            <span class="bento-tag">Horloge 24h</span>
+            <span class="bento-tag">En ligne</span>
           </div>
           <div>
             <h3>Rendez-vous Médicaux</h3>
@@ -297,7 +297,7 @@
 <div class="page-wrap">
   <div class="page-intro banner-collectes">
     <div>
-      <span class="eyebrow">CALENDRIER DES CAMPAGNES DE DON (HORLOGE 24H)</span>
+      <span class="eyebrow">CALENDRIER DES CAMPAGNES DE DON</span>
       <h1>Collectes de sang en cours et à venir</h1>
       <p>Filtrez les collectes longue durée ou programmées dans le futur selon vos dates et votre tranche horaire (ex. entre 10:00 et 12:00).</p>
     </div>
@@ -307,8 +307,8 @@
         <span>Collecte(s) ouverte(s)</span>
       </div>
       <div class="banner-metric-pill">
-        <strong>24h</strong>
-        <span>Réservation en ligne</span>
+        <strong>En ligne</strong>
+        <span>Réservation immédiate</span>
       </div>
     </div>
   </div>
@@ -342,7 +342,7 @@
         <input id="pub-f-d2" type="date" data-filter-date-to>
       </div>
       <div class="field">
-        <label for="pub-f-t1">De (24h)</label>
+        <label for="pub-f-t1">De</label>
         <select id="pub-f-t1" data-filter-time-from>
           <option value="">Toute heure</option>
           <?php for ($h = 6; $h <= 22; $h++): $hm = sprintf('%02d:00', $h); ?>
@@ -351,7 +351,7 @@
         </select>
       </div>
       <div class="field">
-        <label for="pub-f-t2">À (24h)</label>
+        <label for="pub-f-t2">À</label>
         <select id="pub-f-t2" data-filter-time-to>
           <option value="">Toute heure</option>
           <?php for ($h = 7; $h <= 23; $h++): $hm = sprintf('%02d:00', $h); ?>
@@ -402,9 +402,9 @@
           </div>
           <div class="collecte-date-chip">
             <?php if ($multiDay): ?>
-              📅 Du <?= e(date('d/m/Y', strtotime($c['debut']))) ?> au <?= e(date('d/m/Y', strtotime($c['fin']))) ?> · <?= e($tStart) ?> – <?= e($tEnd) ?> (24h)
+              📅 Du <?= e(date('d/m/Y', strtotime($c['debut']))) ?> au <?= e(date('d/m/Y', strtotime($c['fin']))) ?> · <?= e($tStart) ?> – <?= e($tEnd) ?>
             <?php else: ?>
-              📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e($tStart) ?> – <?= e($tEnd) ?> (24h)
+              📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e($tStart) ?> – <?= e($tEnd) ?>
             <?php endif; ?>
           </div>
         </div>
@@ -423,7 +423,7 @@
               <small>Réparties sur <?= $nbCreneaux ?> créneau(x) (<?= e($tStart) ?>–<?= e($tEnd) ?>)</small>
             <?php else: ?>
               <strong>Accueil sur place ouvert</strong>
-              <small>Horaires 24h : <?= e($tStart) ?> à <?= e($tEnd) ?></small>
+              <small>Horaires : <?= e($tStart) ?> à <?= e($tEnd) ?></small>
             <?php endif; ?>
           </div>
           <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Choisir un créneau →</a>
@@ -540,7 +540,7 @@
           <strong><?= $multiDay ? 'Du ' . e(date('d/m/Y',strtotime($detail['debut']))) . ' au ' . e(date('d/m/Y',strtotime($detail['fin']))) : e(date('d/m/Y',strtotime($detail['debut']))) ?></strong>
         </div>
         <div class="hero-fact-tile">
-          <small>⏰ HORAIRES (FORMAT 24H)</small>
+          <small>⏰ HORAIRES</small>
           <strong><?= e(date('H:i',strtotime($detail['debut']))) ?> – <?= e(date('H:i',strtotime($detail['fin']))) ?></strong>
         </div>
         <div class="hero-fact-tile">
@@ -558,14 +558,14 @@
   <section class="panel slots-booking-panel" data-collecte-filter-root="#detail-slots-grid [data-filter-item]">
     <div class="panel-heading">
       <div>
-        <span class="eyebrow">PRISE DE RENDEZ-VOUS (HORLOGE 24H)</span>
+        <span class="eyebrow">PRISE DE RENDEZ-VOUS</span>
         <h2>Créneaux horaires disponibles</h2>
-        <p class="muted">Choisissez ou filtrez votre tranche horaire en format 24h (ex. entre 10:00 et 12:00).</p>
+        <p class="muted">Choisissez ou filtrez votre tranche horaire (ex. entre 10:00 et 12:00).</p>
       </div>
       <?php if (count($slots) > 0): ?>
         <div class="slots-inline-filter">
           <label>Entre
-            <select data-filter-time-from aria-label="Heure de début (24h)">
+            <select data-filter-time-from aria-label="Heure de début">
               <option value="">Toute heure</option>
               <?php for ($h = 6; $h <= 22; $h++): $hm = sprintf('%02d:00', $h); ?>
                 <option value="<?= $hm ?>"><?= $hm ?></option>
@@ -573,7 +573,7 @@
             </select>
           </label>
           <label>et
-            <select data-filter-time-to aria-label="Heure de fin (24h)">
+            <select data-filter-time-to aria-label="Heure de fin">
               <option value="">Toute heure</option>
               <?php for ($h = 7; $h <= 23; $h++): $hm = sprintf('%02d:00', $h); ?>
                 <option value="<?= $hm ?>"><?= $hm ?></option>
@@ -606,7 +606,7 @@
                  data-end-time="<?= e($sEnd) ?>">
           <div class="slot-card-top">
             <div class="slot-time-badge">
-              <span>⏰ Créneau 24h</span>
+              <span>⏰ Créneau</span>
               <strong><?= e($sStart) ?> – <?= e($sEnd) ?></strong>
             </div>
             <?php if ($estComplet): ?>
@@ -644,7 +644,7 @@
         <div class="walkin-icon">♥</div>
         <div>
           <h3>Accueil direct sur place sans rendez-vous</h3>
-          <p>Cette collecte accueille les donneurs directement sur place le <strong><?= e(date('d/m/Y', strtotime($detail['debut']))) ?></strong> entre <strong><?= e(date('H:i', strtotime($detail['debut']))) ?> et <?= e(date('H:i', strtotime($detail['fin']))) ?> (format 24h)</strong> à l’adresse <strong><?= e($detail['adresse']) ?>, <?= e($detail['ville']) ?></strong>.</p>
+          <p>Cette collecte accueille les donneurs directement sur place le <strong><?= e(date('d/m/Y', strtotime($detail['debut']))) ?></strong> entre <strong><?= e(date('H:i', strtotime($detail['debut']))) ?> et <?= e(date('H:i', strtotime($detail['fin']))) ?></strong> à l’adresse <strong><?= e($detail['adresse']) ?>, <?= e($detail['ville']) ?></strong>.</p>
         </div>
         <?php if ($current && $current['role']==='DONNEUR'): ?>
           <a class="button button-outline" href="index.php?page=mon-qr">▣ Afficher mon QR donneur</a>
@@ -700,7 +700,7 @@
 
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>Collecte</th><th>Mode & Code</th><th>Créneau (24h)</th><th>Statut</th><th>Arrivée (24h)</th><th>Don confirmé & Délai</th><th>Action</th></tr></thead>
+      <thead><tr><th>Collecte</th><th>Mode & Code</th><th>Créneau</th><th>Statut</th><th>Arrivée</th><th>Don confirmé & Délai</th><th>Action</th></tr></thead>
       <tbody>
         <?php foreach ($participations as $p):
           $finDelaiDon = $p['effectue_le'] ? strtotime($p['effectue_le'] . ' +12 weeks') : null;
@@ -806,7 +806,7 @@
         </span>
         <div>
           <strong>Collectes & carte QR donneur</strong>
-          <span>Réservez un créneau 24h et suivez votre délai de récupération de 12 semaines.</span>
+          <span>Réservez un créneau en ligne et suivez votre délai de récupération de 12 semaines.</span>
         </div>
       </li>
       <li>

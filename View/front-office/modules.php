@@ -194,15 +194,21 @@
 <?php elseif ($page === 'rendez-vous'):
   $preselectPrat = (int)($_GET['praticien'] ?? $_POST['id_praticien'] ?? 0);
 ?>
-  <div class="page-intro">
+  <div class="page-intro banner-rdv">
     <div>
       <span class="eyebrow">MODULE 2 · PRATICIENS & RENDEZ-VOUS MÉDICAUX</span>
       <h1>Prendre un rendez-vous médical</h1>
-      <p>Choisissez un praticien rattaché à un établissement de l’annuaire et réservez un horaire en format 24h.</p>
+      <p>Choisissez un praticien rattaché à un établissement de l’annuaire et réservez votre créneau en ligne.</p>
     </div>
-    <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_RDV'], true)): ?>
-      <a class="button button-primary" href="index.php?page=admin-rendez-vous">Gérer les RDV</a>
-    <?php endif; ?>
+    <div class="banner-stat-cluster">
+      <div class="banner-metric-pill">
+        <strong data-count><?= count($moduleData['praticiens'] ?? []) ?></strong>
+        <span>Praticien(s)</span>
+      </div>
+      <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_RDV'], true)): ?>
+        <a class="button button-primary" href="index.php?page=admin-rendez-vous">Gérer les RDV</a>
+      <?php endif; ?>
+    </div>
   </div>
 
   <div class="detail-grid">
@@ -267,7 +273,7 @@
             <input id="rdv-date" name="date_rendezvous" type="date" value="<?= e($_POST['date_rendezvous'] ?? date('Y-m-d', strtotime('+1 day'))) ?>">
           </div>
           <div class="field">
-            <label for="rdv-heure">Horaire (format 24h)</label>
+            <label for="rdv-heure">Horaire</label>
             <select id="rdv-heure" name="heure_rendezvous">
               <?php for ($h = 8; $h <= 17; $h++): foreach (['00', '30'] as $m): $tVal = sprintf('%02d:%s', $h, $m); ?>
                 <option value="<?= $tVal ?>" <?= ($_POST['heure_rendezvous'] ?? '10:00') === $tVal ? 'selected' : '' ?>><?= $tVal ?></option>
@@ -293,7 +299,7 @@
     <div class="panel-heading"><h2>Mes rendez-vous médicaux</h2><span class="pill"><?= count($moduleData['mesRdv'] ?? []) ?></span></div>
     <?php if (!empty($moduleData['mesRdv'])): ?>
       <div class="table-wrap"><table class="data-table">
-        <thead><tr><th>Date & Heure (24h)</th><th>Praticien & Établissement</th><th>Motif</th><th>Statut</th><th>Action</th></tr></thead>
+        <thead><tr><th>Date & Heure</th><th>Praticien & Établissement</th><th>Motif</th><th>Statut</th><th>Action</th></tr></thead>
         <tbody>
         <?php foreach ($moduleData['mesRdv'] as $r): ?>
           <tr>
@@ -325,15 +331,21 @@
   $citySel = trim((string)($_GET['city'] ?? ''));
   $onDutySel = !empty($_GET['on_duty']);
 ?>
-  <div class="page-intro">
+  <div class="page-intro banner-pharmacies">
     <div>
       <span class="eyebrow">MODULE 3 · PHARMACIES DE GARDE & DISPONIBILITÉ MÉDICAMENTS</span>
       <h1>Pharmacies & Recherche de médicaments</h1>
       <p>Trouvez les pharmacies de garde aujourd’hui et vérifiez les stocks de médicaments en direct (reliés à l’Annuaire Médical).</p>
     </div>
-    <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_PHARMACIE'], true)): ?>
-      <a class="button button-primary" href="index.php?page=admin-pharmacies">Gérer les pharmacies</a>
-    <?php endif; ?>
+    <div class="banner-stat-cluster">
+      <div class="banner-metric-pill">
+        <strong data-count><?= count($moduleData['pharmacies'] ?? []) ?></strong>
+        <span>Pharmacie(s)</span>
+      </div>
+      <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_PHARMACIE'], true)): ?>
+        <a class="button button-primary" href="index.php?page=admin-pharmacies">Gérer les pharmacies</a>
+      <?php endif; ?>
+    </div>
   </div>
 
   <section class="filter-bar-panel">
@@ -424,7 +436,7 @@
       </div>
       <div class="banner-metric-pill">
         <strong>Labo & Domicile</strong>
-        <span>Prélèvement 24h</span>
+        <span>Prélèvement sur RDV</span>
       </div>
       <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_LABO'], true)): ?>
         <a class="button button-primary" href="index.php?page=admin-laboratoires">Gérer le laboratoire</a>
@@ -501,7 +513,7 @@
     <div class="panel-heading">
       <div>
         <h2>Demander un prélèvement (au laboratoire ou à domicile)</h2>
-        <p class="muted">Choisissez votre analyse, la date et l’horaire souhaités en format 24h.</p>
+        <p class="muted">Choisissez votre analyse, la date et l’horaire souhaités.</p>
       </div>
     </div>
     <?php if (!$current): ?>
@@ -527,7 +539,7 @@
             <input id="lab-date" name="date_souhaitee" type="date" value="<?= e($_POST['date_souhaitee'] ?? date('Y-m-d', strtotime('+1 day'))) ?>">
           </div>
           <div class="field">
-            <label for="lab-heure">Heure souhaitée (format 24h)</label>
+            <label for="lab-heure">Heure souhaitée</label>
             <select id="lab-heure" name="heure_souhaitee">
               <?php for ($h = 7; $h <= 18; $h++): foreach (['00', '30'] as $m): $tVal = sprintf('%02d:%s', $h, $m); ?>
                 <option value="<?= $tVal ?>" <?= ($_POST['heure_souhaitee'] ?? '09:00') === $tVal ? 'selected' : '' ?>><?= $tVal ?></option>
@@ -552,7 +564,7 @@
     <div class="panel-heading"><h2>Mes demandes d’analyses</h2><span class="pill"><?= count($moduleData['mesDemandes'] ?? []) ?></span></div>
     <?php if (!empty($moduleData['mesDemandes'])): ?>
       <div class="table-wrap"><table class="data-table">
-        <thead><tr><th>Analyse</th><th>Date & Heure (24h)</th><th>Lieu</th><th>Statut</th><th>Action</th></tr></thead>
+        <thead><tr><th>Analyse</th><th>Date & Heure</th><th>Lieu</th><th>Statut</th><th>Action</th></tr></thead>
         <tbody>
         <?php foreach ($moduleData['mesDemandes'] as $dem):
           [$stLbl, $stCol] = LaboratoireController::DEMANDE_STATUTS[$dem['statut']] ?? [$dem['statut'], 'neutral'];

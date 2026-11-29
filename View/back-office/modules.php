@@ -183,7 +183,7 @@
   <div class="panel" style="margin-top:0">
     <div class="panel-heading"><h2>Suivi et validation des rendez-vous</h2><div class="search-box"><input type="search" data-table-search="#rdv-table" placeholder="Rechercher un patient ou praticien…"></div></div>
     <div class="table-wrap"><table class="data-table" id="rdv-table">
-      <thead><tr><th>Date & Heure (24h)</th><th>Patient</th><th>Praticien & Établissement</th><th>Motif</th><th>Statut & Actions</th></tr></thead>
+      <thead><tr><th>Date & Heure</th><th>Patient</th><th>Praticien & Établissement</th><th>Motif</th><th>Statut & Actions</th></tr></thead>
       <tbody>
       <?php foreach ($rdvs as $r): ?>
         <tr data-search-row>
@@ -226,7 +226,7 @@
           <div class="field"><label>Patient</label><input name="patient_nom" value="<?= e($r['patient_nom'] ?: ($r['compte_nom'] ?? '')) ?>"></div>
           <div class="field"><label>Téléphone</label><input name="patient_telephone" value="<?= e($r['patient_telephone'] ?? '') ?>"></div>
           <div class="field"><label>Date</label><input name="date_rendezvous" type="date" value="<?= e(substr((string)$r['date_rendezvous'], 0, 10)) ?>"></div>
-          <div class="field"><label>Horaire (24h)</label><select name="heure_rendezvous"><?php for ($h = 7; $h <= 20; $h++): foreach (['00','30'] as $m): $tVal = sprintf('%02d:%s', $h, $m); ?><option value="<?= $tVal ?>" <?= $rHeure === $tVal ? 'selected' : '' ?>><?= $tVal ?></option><?php endforeach; endfor; ?></select></div>
+          <div class="field"><label>Horaire</label><select name="heure_rendezvous"><?php for ($h = 7; $h <= 20; $h++): foreach (['00','30'] as $m): $tVal = sprintf('%02d:%s', $h, $m); ?><option value="<?= $tVal ?>" <?= $rHeure === $tVal ? 'selected' : '' ?>><?= $tVal ?></option><?php endforeach; endfor; ?></select></div>
           <div class="field full"><label>Statut</label><select name="statut"><?php foreach (RendezVous::STATUTS as $st): ?><option value="<?= e($st) ?>" <?= $r['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option><?php endforeach; ?></select></div>
           <div class="field full"><label>Motif</label><textarea name="motif" rows="2"><?= e($r['motif']) ?></textarea></div>
         </div>
@@ -527,7 +527,7 @@
   <div class="panel" style="margin-top:0">
     <div class="panel-heading"><h2>Demandes de prélèvement</h2><div class="search-box"><input type="search" data-table-search="#demandes-table" placeholder="Rechercher un patient, analyse ou lieu…"></div></div>
     <div class="table-wrap"><table class="data-table" id="demandes-table">
-      <thead><tr><th>Patient</th><th>Analyse & Lieu</th><th>Date souhaitée (24h)</th><th>Statut & Actions</th></tr></thead>
+      <thead><tr><th>Patient</th><th>Analyse & Lieu</th><th>Date souhaitée</th><th>Statut & Actions</th></tr></thead>
       <tbody>
       <?php foreach ($demandes as $dem):
         [$stLbl, $stCol] = LaboratoireController::DEMANDE_STATUTS[$dem['statut']] ?? [$dem['statut'], 'neutral'];
