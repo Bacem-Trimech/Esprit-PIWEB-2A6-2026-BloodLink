@@ -991,8 +991,9 @@ body.public-shell .page-wrap {
   padding: clamp(24px, 3.2vw, 36px) 0 clamp(52px, 6vw, 76px);
 }
 
-/* Luminous Pastel-Vivid Silk Banners (ZERO dark blocks!) */
-body.public-shell .page-intro {
+/* Luminous Pastel-Vivid Silk Banners (also supports .hero-card on module branches!) */
+body.public-shell .page-intro,
+body.public-shell .hero-card.panel {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -1001,17 +1002,48 @@ body.public-shell .page-intro {
   align-items: flex-end;
   justify-content: space-between;
   gap: 18px 26px;
-  padding: clamp(26px, 3.4vw, 38px) clamp(26px, 3.6vw, 42px);
-  margin-bottom: 24px;
-  border-radius: 28px;
-  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  padding: clamp(26px, 3.4vw, 38px) clamp(26px, 3.6vw, 42px) !important;
+  margin-bottom: 24px !important;
+  border-radius: 28px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.94) !important;
   color: var(--c-ink-soft);
   background:
     radial-gradient(ellipse 62% 85% at 92% 14%, rgba(56, 189, 248, 0.45), transparent 62%),
     radial-gradient(ellipse 48% 72% at 8% 88%, rgba(251, 113, 133, 0.34), transparent 60%),
     radial-gradient(ellipse 44% 62% at 54% 4%, rgba(167, 139, 250, 0.36), transparent 62%),
-    linear-gradient(135deg, #d7ecfe 0%, #eae3fe 52%, #e0f7f4 100%);
-  box-shadow: 0 22px 48px -24px rgba(30, 58, 138, 0.22);
+    linear-gradient(135deg, #d7ecfe 0%, #eae3fe 52%, #e0f7f4 100%) !important;
+  box-shadow: 0 22px 48px -24px rgba(30, 58, 138, 0.22) !important;
+}
+body.public-shell .hero-card.panel { display: block; }
+body.public-shell .hero-card.panel::before,
+body.public-shell .page-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.48) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.48) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+body.public-shell .hero-card.panel::after,
+body.public-shell .page-intro::after {
+  content: "";
+  position: absolute;
+  right: -80px;
+  top: -100px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+  border: 2px solid rgba(255, 255, 255, 0.52);
+  box-shadow:
+    0 0 0 36px rgba(255, 255, 255, 0.14),
+    0 0 0 38px rgba(255, 255, 255, 0.44),
+    0 0 0 84px rgba(255, 255, 255, 0.08),
+    0 0 0 86px rgba(255, 255, 255, 0.34);
 }
 body.public-shell .page-intro.banner-collectes {
   background:
@@ -1053,35 +1085,7 @@ body.public-shell .page-intro.banner-pharmacies {
     linear-gradient(135deg, #cef7e8 0%, #d6faf6 54%, #dff0ff 100%);
 }
 
-/* Crisp White Architectural Grid & Rings inside Every Banner */
-body.public-shell .page-intro::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.48) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.48) 1px, transparent 1px);
-  background-size: 36px 36px;
-}
-body.public-shell .page-intro::after {
-  content: "";
-  position: absolute;
-  right: -80px;
-  top: -100px;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  z-index: -1;
-  pointer-events: none;
-  border: 2px solid rgba(255, 255, 255, 0.52);
-  box-shadow:
-    0 0 0 36px rgba(255, 255, 255, 0.14),
-    0 0 0 38px rgba(255, 255, 255, 0.44),
-    0 0 0 84px rgba(255, 255, 255, 0.08),
-    0 0 0 86px rgba(255, 255, 255, 0.34);
-}
+/* Banner grid rules handled above with .hero-card.panel */
 body.public-shell .page-intro h1 {
   color: var(--c-ink) !important;
   margin: 12px 0 8px;
