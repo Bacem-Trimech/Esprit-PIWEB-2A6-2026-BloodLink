@@ -103,8 +103,11 @@ if ($method === 'POST') {
     }
 }
 
+$current = utilisateur();
 try {
-    $current = isset($roles[$page]) ? exigerRole($roles[$page]) : utilisateur();
+    if (isset($roles[$page])) {
+        $current = exigerRole($roles[$page]);
+    }
     if (!isset($titres[$page]) || ($page === 'erreur' && $message === '')) {
         http_response_code(404);
         $page = 'erreur';

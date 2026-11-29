@@ -14,7 +14,15 @@
   </nav>
   <div class="header-actions">
     <?php if ($current): ?>
-      <span class="account-link"><?= e($current['nom']) ?></span>
+      <?php $avSrc = Utilisateur::avatarSrc($current); ?>
+      <span class="account-link">
+        <?php if ($avSrc): ?>
+          <img class="avatar avatar-img" src="<?= e($avSrc) ?>" alt="<?= e($current['nom']) ?>">
+        <?php else: ?>
+          <span class="avatar" style="background:<?= e($current['avatar_couleur'] ?? '#D92735') ?>"><?= e(mb_strtoupper(mb_substr($current['nom'], 0, 1))) ?></span>
+        <?php endif; ?>
+        <span><?= e($current['nom']) ?></span>
+      </span>
       <form method="post" action="index.php?page=deconnexion">
         <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
         <button class="button button-quiet" type="submit">Déconnexion</button>
