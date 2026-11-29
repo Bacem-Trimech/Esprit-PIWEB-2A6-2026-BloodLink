@@ -4,25 +4,25 @@
   <svg class="hero-geo-svg" viewBox="0 0 1440 620" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <linearGradient id="ecgGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
-        <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.75"/>
-        <stop offset="65%" stop-color="#fb7185" stop-opacity="0.9"/>
-        <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+        <stop offset="0%" stop-color="#0284c7" stop-opacity="0"/>
+        <stop offset="35%" stop-color="#0284c7" stop-opacity="0.72"/>
+        <stop offset="65%" stop-color="#e11d48" stop-opacity="0.82"/>
+        <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
       </linearGradient>
     </defs>
-    <circle cx="1220" cy="120" r="240" stroke="rgba(125,211,252,0.16)" stroke-width="1.2"/>
-    <circle cx="1220" cy="120" r="340" stroke="rgba(251,113,133,0.12)" stroke-width="1" stroke-dasharray="6 10"/>
-    <circle cx="160" cy="520" r="220" stroke="rgba(99,102,241,0.16)" stroke-width="1.2"/>
-    <path class="hero-ecg-path" d="M0 440 L310 440 L345 440 L368 380 L392 492 L416 335 L442 468 L466 440 L840 440 L875 440 L896 396 L916 480 L940 355 L964 462 L986 440 L1440 440" stroke="url(#ecgGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1220" cy="120" r="240" stroke="rgba(255,255,255,0.68)" stroke-width="1.6"/>
+    <circle cx="1220" cy="120" r="340" stroke="rgba(255,255,255,0.48)" stroke-width="1.2" stroke-dasharray="6 10"/>
+    <circle cx="160" cy="520" r="220" stroke="rgba(255,255,255,0.62)" stroke-width="1.6"/>
+    <path class="hero-ecg-path" d="M0 440 L310 440 L345 440 L368 380 L392 492 L416 335 L442 468 L466 440 L840 440 L875 440 L896 396 L916 480 L940 355 L964 462 L986 440 L1440 440" stroke="url(#ecgGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
   <div class="clinical-hero-layout">
     <div class="clinical-hero-copy" data-reveal>
-      <span class="clinical-eyebrow clinical-eyebrow-dark"><span class="clinical-pulse-dot" aria-hidden="true"></span>Portail Santé BloodLink · Réseau Tunisie</span>
+      <span class="clinical-eyebrow"><span class="clinical-pulse-dot" aria-hidden="true"></span>Portail Santé BloodLink · Réseau Tunisie</span>
       <h1>Un don de sang.<br><span class="clinical-gradient-text">Des vies sauvées.</span></h1>
       <p><?= e($settings['message_accueil'] ?? 'Réservez votre créneau de don, répondez aux alertes SOS et accédez à l’annuaire médical, vos rendez-vous, pharmacies de garde et laboratoires d’analyses.') ?></p>
       <div class="clinical-hero-cta-row">
         <a class="button button-primary" href="index.php?page=collectes">Trouver une collecte <span class="clinical-arrow" aria-hidden="true">→</span></a>
-        <a class="button button-glass-dark" href="index.php?page=sos">Alertes SOS sang</a>
+        <a class="button button-glass-light" href="index.php?page=sos">Alertes SOS sang</a>
       </div>
       <div class="clinical-trust-strip" aria-label="Services garantis">
         <span class="clinical-trust-item">
@@ -195,7 +195,7 @@
       <?php if ($isSingleHome): ?>
       <aside class="donor-prep-bento" data-reveal>
         <div>
-          <span class="clinical-eyebrow clinical-eyebrow-dark" style="margin-bottom:10px"><span class="clinical-pulse-dot" aria-hidden="true"></span>Guide rapide donneur</span>
+          <span class="clinical-eyebrow" style="margin-bottom:10px"><span class="clinical-pulse-dot" aria-hidden="true"></span>Guide rapide donneur</span>
           <h3>Prêt(e) pour votre prochain don ?</h3>
           <p>En 30 minutes, un prélèvement de 450 ml aide jusqu’à trois patients hospitalisés.</p>
         </div>
@@ -205,7 +205,7 @@
           <li><span class="donor-prep-dot" aria-hidden="true"></span>Présenter votre carte QR BloodLink sur place</li>
         </ul>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a class="button button-glass-dark button-small" href="index.php?page=inscription">Créer mon espace donneur →</a>
+          <a class="button button-outline button-small" href="index.php?page=inscription">Créer mon espace donneur →</a>
         </div>
       </aside>
       <?php endif; ?>
@@ -328,10 +328,10 @@
 
   <!-- Barre de filtrage par Dates (Du / Au) et Horaires 24h (ex. entre 10:00 et 12:00) -->
   <section class="filter-bar-panel" data-collecte-filter-root="#public-collectes-grid [data-filter-item]">
-    <div class="filter-bar-grid">
+    <div class="filter-bar-grid filter-cols-5">
       <div class="field">
         <label for="pub-f-q">Ville, centre ou titre</label>
-        <input id="pub-f-q" type="search" data-filter-query placeholder="Ex. Tunis, Ariana, Centre Démo…">
+        <input id="pub-f-q" type="search" data-filter-query placeholder="Tunis, Ariana, centre…">
       </div>
       <div class="field">
         <label for="pub-f-d1">Date : Du</label>
@@ -342,7 +342,7 @@
         <input id="pub-f-d2" type="date" data-filter-date-to>
       </div>
       <div class="field">
-        <label for="pub-f-t1">Horaire souhaité (24h) : De</label>
+        <label for="pub-f-t1">De (24h)</label>
         <select id="pub-f-t1" data-filter-time-from>
           <option value="">Toute heure</option>
           <?php for ($h = 6; $h <= 22; $h++): $hm = sprintf('%02d:00', $h); ?>
@@ -351,7 +351,7 @@
         </select>
       </div>
       <div class="field">
-        <label for="pub-f-t2">À (format 24h)</label>
+        <label for="pub-f-t2">À (24h)</label>
         <select id="pub-f-t2" data-filter-time-to>
           <option value="">Toute heure</option>
           <?php for ($h = 7; $h <= 23; $h++): $hm = sprintf('%02d:00', $h); ?>
@@ -434,7 +434,7 @@
     <?php if ($isSingleCol): ?>
     <aside class="donor-prep-bento" data-reveal>
       <div>
-        <span class="clinical-eyebrow clinical-eyebrow-dark" style="margin-bottom:10px"><span class="clinical-pulse-dot" aria-hidden="true"></span>Avant de réserver</span>
+        <span class="clinical-eyebrow" style="margin-bottom:10px"><span class="clinical-pulse-dot" aria-hidden="true"></span>Avant de réserver</span>
         <h3>Conditions & déroulement</h3>
         <p>Chaque collecte est encadrée par une équipe médicale agréée avec examen pré-don inclus.</p>
       </div>
@@ -444,7 +444,7 @@
         <li><span class="donor-prep-dot" aria-hidden="true"></span>Dépistages biologiques consultables dans votre espace</li>
       </ul>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="button button-glass-dark button-small" href="index.php?page=sos">Voir les alertes SOS urgentes →</a>
+        <a class="button button-outline button-small" href="index.php?page=sos">Voir les alertes SOS urgentes →</a>
       </div>
     </aside>
     <?php endif; ?>

@@ -34,7 +34,7 @@
   </div>
 
   <section class="filter-bar-panel">
-    <form method="get" action="index.php" class="filter-bar-grid">
+    <form method="get" action="index.php" class="filter-bar-grid filter-cols-3">
       <input type="hidden" name="page" value="annuaire">
       <div class="field">
         <label for="ann-q">Rechercher</label>
@@ -337,7 +337,7 @@
   </div>
 
   <section class="filter-bar-panel">
-    <form method="get" action="index.php" class="filter-bar-grid">
+    <form method="get" action="index.php" class="filter-bar-grid filter-cols-3">
       <input type="hidden" name="page" value="pharmacies">
       <div class="field">
         <label for="ph-q">Médicament ou substance active (DCI)</label>
@@ -497,7 +497,7 @@
   </section>
 
   <?php if (!$current): ?><div class="labo-bottom-bento"><?php endif; ?>
-  <section class="panel" id="reserver-analyse">
+  <section class="panel <?= !$current ? 'labo-sky-cta' : '' ?>" id="reserver-analyse">
     <div class="panel-heading">
       <div>
         <h2>Demander un prélèvement (au laboratoire ou à domicile)</h2>
@@ -581,7 +581,7 @@
   </section>
   <?php endif; ?>
 
-  <section class="panel <?= !$current ? 'labo-dark-cta' : '' ?>">
+  <section class="panel <?= !$current ? 'labo-violet-cta' : '' ?>">
     <div class="panel-heading">
       <div>
         <h2><?= $current ? 'Mes comptes rendus d’analyses' : 'Consulter vos comptes rendus' ?></h2>
@@ -589,8 +589,8 @@
       </div>
     </div>
     <?php if (!$current): ?>
-      <p class="muted" style="margin-bottom:16px">Accédez à vos résultats validés, interprétations et notes du biologiste en toute confidentialité.</p>
-      <div><a class="button button-glass-dark" href="index.php?page=connexion">Accéder à mes comptes rendus →</a></div>
+      <p class="muted" style="margin:0">Accédez à vos résultats validés, interprétations et notes du biologiste en toute confidentialité.</p>
+      <div><a class="button button-outline" href="index.php?page=connexion">Accéder à mes comptes rendus →</a></div>
     <?php elseif (!empty($moduleData['mesComptesRendus'])): ?>
       <div class="clinical-list">
         <?php foreach ($moduleData['mesComptesRendus'] as $cr): ?>
