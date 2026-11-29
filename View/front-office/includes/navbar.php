@@ -13,7 +13,7 @@
   <div class="header-actions">
     <?php if ($current): ?>
       <span class="account-link">
-        <span class="avatar" aria-hidden="true" style="background:<?= e($current['avatar_couleur'] ?: ['#D92735', '#3268DC', '#15966A', '#8B5CF6', '#D97706'][(int)$current['id'] % 5]) ?>"><?= e(mb_strtoupper(mb_substr($current['nom'], 0, 1))) ?></span>
+        <?= Utilisateur::renderAvatar($current) ?>
         <?= e($current['nom']) ?>
       </span>
       <form method="post" action="index.php?page=deconnexion">
