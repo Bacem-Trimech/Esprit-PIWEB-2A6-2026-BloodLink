@@ -5,7 +5,22 @@
 ![Architecture](https://img.shields.io/badge/Architecture-MVC-D92735?style=flat-square)
 ![Esprit](https://img.shields.io/badge/Esprit%20School%20of%20Engineering-2A6%20PIWEB-B91C1C?style=flat-square)
 
-Application web **PHP / MySQL (MVC)** dédiée à la planification des collectes de sang, au suivi médical pré-don, à la qualification biologique des poches en laboratoire et à la diffusion d’alertes urgentes **SOS Sang**.
+Application web **PHP / MySQL (MVC)** développée à **Esprit School of Engineering** (PIWEB – 2A6, année universitaire 2026–2027), dédiée à la planification des collectes de sang, au suivi médical pré-don, à la qualification biologique des poches en laboratoire, aux alertes urgentes **SOS Sang** et au socle utilisateurs/sécurité.
+
+---
+
+## Table des Matières
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting Started](#getting-started)
+- [Academic Context](#academic-context)
+- [Contributors](#contributors)
+- [Acknowledgments](#acknowledgments)
+- [Licence](#licence)
+- [Base de Données & Schéma](#base-de-données--schéma)
 
 ---
 
@@ -13,128 +28,129 @@ Application web **PHP / MySQL (MVC)** dédiée à la planification des collectes
 
 | Espace | Actions principales |
 | :--- | :--- |
-| **Donneur** | Recherche et filtrage des collectes (dates et horaires 24h), réservation de créneau, carte QR, suivi du délai de 12 semaines et historique des dons. |
-| **Responsable** | Gestion des collectes et galeries photos, accueil (en ligne, sur place, scan QR), examen médical pré-don, prélèvement par poches (`450 ml`) et validation laboratoire. |
-| **Administrateur** | Tableaux de bord du sang sain par groupe sanguin, statistiques par collecte, gestion des comptes et des rôles, invitations responsables et modération SOS. |
+| **Visiteur** | Consultation des collectes publiées, filtrage par ville/dates/horaires et publication d’alertes urgentes SOS Sang (validité 2h) reliées à l’annuaire des établissements ou en saisie libre. |
+| **Donneur (`DONNEUR`)** | Inscription, profil avec avatar Identicon SVG 5×5 généré automatiquement ou photo personnalisée, réservation de créneau, carte QR donneur, suivi du délai légal de 12 semaines et historique des examens/dons. |
+| **Responsable (`RESPONSABLE`)** | Gestion des collectes et galeries photos (affiche + jusqu’à 4 photos), accueil des donneurs (en ligne, sur place, scan QR), examen pré-don, prélèvement par poches (`450 ml`), validation laboratoire et paramètres du centre. |
+| **Administrateur (`ADMIN`)** | Tableaux de bord du sang sain par groupe sanguin, bilans détaillés par collecte, gestion des comptes et rôles, invitations personnel et modération SOS. |
 
 ---
 
 ## Features
 
-- **Collectes & Créneaux 24h** — Filtrage par ville, dates (`Du / Au`) et plage horaire (`De / À`), galerie photos et réservation selon les places disponibles.
-- **Parcours Médical & Laboratoire** — Examen pré-don (`APTE` / `AJOURNE`), prélèvement par poches (`1 poche = 450 ml` par défaut), dépistages sérologiques (`VIH`, `VHB`, `VHC`, `Syphilis`) et calcul automatique du délai de 12 semaines.
-- **Alertes SOS Sang (2h)** — Publication rapide d’appels urgents avec calcul automatique des groupes compatibles et expiration au bout de 2 heures.
-- **Sécurité & Sessions** — Authentification par rôle (`DONNEUR`, `RESPONSABLE`, `ADMIN`), invitations SHA-256 à usage unique, protection CSRF/XSS et expiration après inactivité.
+- **Collectes & Créneaux** — Filtrage par ville, plage de dates (`Du / Au`) et plage horaire (`De / À`), gestion de capacité par créneau et double aperçu d’images (affiche + galerie).
+- **Parcours Médical & Laboratoire** — Examen pré-don (`APTE` / `AJOURNE` avec contrôle tension systolique > diastolique), prélèvement par poches (`1 poche = 450 ml` par défaut, jusqu’à 4 poches), dépistages (`VIH`, `VHB`, `VHC`, `Syphilis`) et calcul automatique du délai de 12 semaines.
+- **Alertes SOS Sang (2h)** — Publication d’appels urgents avec matrice de compatibilité sanguine, sélection d’un hôpital de l’annuaire ou option *Autre établissement (saisir manuellement)* et expiration automatique après 2 heures.
+- **Socle Utilisateurs & Sécurité (`Utilisateur` + `Service/Securite.php`)** — Sessions sécurisées (`use_strict_mode`, `HttpOnly`, `SameSite=Lax`, expiration 30 min, `session_regenerate_id(true)`), hachage `password_hash`, protection CSRF `hash_equals`, échappement XSS, contrôle d’accès par rôle, validation double PHP + JavaScript et préfixe téléphonique permanent `+216` (8 chiffres).
 
 ---
 
 ## Tech Stack
 
 ### Frontend
-- **HTML5 / CSS3** — `public/assets/css/bloodlink.css`, `public/assets/css/app.css`
-- **JavaScript ES6** — `validation.js`, `forms.js`, `experience.js`, `qrcode.js`
+- **HTML5 / CSS3** — `View/assets/css/bloodlink.css`, `View/assets/css/app.css`, `View/assets/css/theme.css` (thème **Light Luminous Aurora & Frosted Glass** avec polices locales `Plus Jakarta Sans` & `Inter`)
+- **JavaScript ES6** — `View/assets/js/validation.js`, `forms.js`, `experience.js`, `design.js`, `vendor/qrcode.js`
 
 ### Backend
-- **PHP 8.2+** — Architecture MVC, Singleton PDO, sessions sécurisées
-- **MySQL / MariaDB** — Base relationnelle `bloodlink_piweb_2a6`
+- **PHP 8.2+** — Architecture MVC stricte, Singleton PDO (`Database::getConnexion()`), sessions sécurisées
+- **MySQL / MariaDB** — Base relationnelle `bloodlink_piweb_2a6` (`database/database.sql`)
 
 ---
 
 ## Architecture
 
 ```text
-Esprit-PIWEB-2A6-2026-BloodLink/
-├── config/config.php          # Connexion PDO (Singleton)
-├── Model/                     # 9 entités métier
-├── Controller/                # 9 contrôleurs métier
-├── Service/Securite.php       # Sessions, rôles, CSRF et XSS
+Esprit-PIWEB-2A6-2026-BloodLink/ (branche BloodLink)
+├── config/config.php          # Connexion PDO Singleton
+├── Model/                     # 9 entités métier (Utilisateur, CollecteSang, CreneauCollecte, ParticipationCollecte, ExamenPreDon, DonSang, ResultatLaboratoire, AlerteSos, ParametreResponsable)
+├── Controller/                # 9 contrôleurs (Auth, Utilisateur, Collecte, Invitation, Compte, Sos, TableauBord, Parametre, Medical)
+├── Service/Securite.php       # Sessions, rôles, CSRF, XSS & en-têtes HTTP
 ├── View/
-│   ├── front-office/          # Vues publiques et donneur (includes/)
-│   └── back-office/           # Vues admin et responsable (partials/)
-├── database/
-│   └── database.sql           # Schéma MySQL
-├── public/                    # Assets CSS/JS, images et uploads
-└── index.php                  # Routeur principal
+│   ├── front-office/          # includes/ (head, navbar, footer, scripts) + vues publiques & donneur
+│   ├── back-office/           # partials/ (head, sidebar, header, footer, scripts) + vues responsable & admin
+│   ├── assets/                # CSS (bloodlink.css, app.css, theme.css), JS, polices & illustrations
+│   └── uploads/               # Affiches de collectes et avatars donneurs
+├── database/database.sql      # Schéma SQL complet
+└── index.php                  # Routeur frontal
 ```
 
 ---
 
 ## Getting Started
 
-1. **Cloner le dépôt** dans `C:\xampp\htdocs` :
+### Installation
+
+1. **Cloner la branche `BloodLink`** dans `C:\xampp\htdocs` :
    ```bash
-   git clone https://github.com/Bacem-Trimech/Esprit-PIWEB-2A6-2026-BloodLink.git
+   git clone -b BloodLink https://github.com/Bacem-Trimech/Esprit-PIWEB-2A6-2026-BloodLink.git
+   cd Esprit-PIWEB-2A6-2026-BloodLink
    ```
 2. **Démarrer Apache et MySQL** dans XAMPP.
 3. **Importer `database/database.sql`** dans `http://localhost/phpmyadmin`.
-4. **Ouvrir l’application** : `http://localhost/Esprit-PIWEB-2A6-2026-BloodLink/`
+4. **Ouvrir l’application** :
+   ```text
+   http://localhost/Esprit-PIWEB-2A6-2026-BloodLink/
+   ```
+
+### Utilisation
+
+- Vérifier PHP : `php -v` (PHP 8.2+ recommandé).
+- Créer un compte donneur depuis **Inscription** ou se connecter en tant que **Responsable** / **Administrateur** pour accéder au Back-Office.
 
 ---
 
 ## Academic Context
 
-Projet développé à **Esprit School of Engineering** dans le cadre du module **Projet Intégré Technologies Web (PIWEB)** — Classe **2A6** (2026–2027).
-
-## Contributors
-
-- **Bacem Trimech** — Module **BloodLink**
-
-## Acknowledgments
-
-- Équipe enseignante du module **PIWEB** à **Esprit School of Engineering**.
+Developed at **Esprit School of Engineering – Tunisia**  
+**PIWEB – 2A6 | Academic Year 2026–2027**
 
 ---
 
-## Entités du Modèle
+## Contributors
 
-### 1. Les 9 Entités (`Model/`)
+- **Bacem Trimech** — Module `BloodLink` (Collectes, Dons, Suivi Médical, SOS Sang) & Socle Utilisateurs / Sécurité (`Utilisateur`, `Service/Securite.php`, Inscription)
 
-| Entité & Table | Rôle | Attributs |
-| :--- | :--- | :--- |
-| **`Utilisateur`**<br>`utilisateurs` | Comptes (`DONNEUR`, `RESPONSABLE`, `ADMIN`), profil, QR et invitations. | `id (PK)`, `nom`, `email`, `mot_de_passe_hash`, `role`, `telephone`, `ville`, `date_naissance`, `groupe_sanguin`, `avatar_couleur`, `qr_identifiant`, `invitation_hash`, `invitation_expire_le`, `actif`, `profil_complet` |
-| **`CollecteSang`**<br>`collectes` | Campagne de collecte (lieu, horaires 24h, couverture et galerie 4 photos). | `id (PK)`, `titre`, `adresse`, `ville`, `debut`, `fin`, `statut`, `image_url`, `galerie_json`, `organisateur_id (FK)` |
-| **`CreneauCollecte`**<br>`creneaux` | Tranche horaire réservable et capacité de places. | `id (PK)`, `collecte_id (FK)`, `debut`, `fin`, `capacite`, `statut`, `reserves` |
-| **`ParticipationCollecte`**<br>`participations` | Inscription d’un donneur (`EN_LIGNE` ou `SUR_PLACE`) et arrivée. | `id (PK)`, `collecte_id (FK)`, `creneau_id (FK)`, `donneur_id (FK)`, `mode`, `statut`, `code_confirmation`, `arrivee_le` |
-| **`ExamenPreDon`**<br>`examens_pre_don` | Constantes médicales avant don et décision (`APTE` / `AJOURNE`). | `participation_id (PK/FK)`, `tension_systolique`, `tension_diastolique`, `pouls`, `temperature_c`, `hemoglobine_g_dl`, `poids_kg`, `decision`, `saisi_par (FK)`, `saisi_le` |
-| **`DonSang`**<br>`dons_sang` | Prélèvement confirmé (`1 poche = 450 ml` par défaut) et code poche. | `id (PK)`, `participation_id (FK)`, `effectue_le`, `confirme_par (FK)`, `volume_ml`, `numero_poche` |
-| **`ResultatLaboratoire`**<br>`resultats_laboratoire` | Groupe confirmé, 4 dépistages (`VIH`, `VHB`, `VHC`, `Syphilis`) et prochain don. | `participation_id (PK/FK)`, `groupe_confirme`, `statut`, `vih`, `vhb`, `vhc`, `syphilis`, `statut_prochain_don`, `prochain_don_le`, `saisi_par (FK)` |
-| **`AlerteSos`**<br>`alertes_sos` | Appel urgent au don de sang valable 2 heures. | `id (PK)`, `lieu`, `ville`, `groupe_receveur`, `telephone`, `message`, `cree_le`, `expire_le` |
-| **`ParametreResponsable`**<br>`parametres_responsable` | Nom du centre et capacité par défaut des créneaux. | `responsable_id (PK/FK)`, `nom_organisation`, `capacite_defaut`, `contact_public`, `message_accueil` |
+---
 
-### 2. Modèle Fusionné (4 Entités + 1 `Utilisateur`)
+## Acknowledgments
 
-| Entité | Fusion | Rôle | Attributs |
+- Équipe pédagogique et tuteurs du module **PIWEB** à **Esprit School of Engineering**.
+
+---
+
+## Licence
+
+Projet académique réalisé à **Esprit School of Engineering** (année universitaire 2026–2027).
+
+---
+
+## Base de Données & Schéma
+
+### Tables utilisées par le module `BloodLink`
+
+| Table SQL | Entité MVC | Clés (PK / FK) | Rôle |
 | :--- | :--- | :--- | :--- |
-| **`Utilisateur`** | `Utilisateur` + `ParametreResponsable` | Compte utilisateur et paramètres du centre responsable. | `id (PK)`, `nom`, `email`, `mot_de_passe_hash`, `role`, `telephone`, `ville`, `date_naissance`, `groupe_sanguin`, `qr_identifiant`, `nom_organisation`, `capacite_defaut`, `actif` |
-| **`CollecteSang`** | Irréductible (`1..N`) | Journée de collecte de sang, horaires 24h et photos. | `id (PK)`, `titre`, `adresse`, `ville`, `debut`, `fin`, `statut`, `image_url`, `galerie_json`, `organisateur_id (FK)` |
-| **`CreneauCollecte`** | Irréductible (`1..N`) | Plage horaire réservable au sein d’une collecte. | `id (PK)`, `collecte_id (FK)`, `debut`, `fin`, `capacite`, `statut` |
-| **`ParticipationCollecte`** | `Participation` + `Examen` + `Don` + `Labo` | Inscription, arrivée, examen pré-don, poche prélevée et résultat labo. | `id (PK)`, `collecte_id (FK)`, `creneau_id (FK)`, `donneur_id (FK)`, `mode`, `statut`, `code_confirmation`, `arrivee_le`, `tension_sys`, `tension_dia`, `pouls`, `temperature_c`, `hemoglobine`, `poids_kg`, `decision`, `volume_ml`, `numero_poche`, `effectue_le`, `groupe_confirme`, `vih`, `vhb`, `vhc`, `syphilis`, `statut_labo`, `prochain_don_le` |
-| **`AlerteSos`** | Irréductible | Alerte urgente publique valable 2 heures. | `id (PK)`, `lieu`, `ville`, `groupe_receveur`, `telephone`, `message`, `cree_le`, `expire_le` |
+| `utilisateurs` | `Utilisateur` | `PK id` | Comptes utilisateurs, rôles, QR donneur, avatar et invitations |
+| `collectes` | `CollecteSang` | `PK id`, `FK organisateur_id → utilisateurs` | Campagnes de don du sang, horaires, affiche et galerie photos |
+| `creneaux` | `CreneauCollecte` | `PK id`, `FK collecte_id → collectes` | Créneaux horaires d’une collecte avec capacité |
+| `participations` | `ParticipationCollecte` | `PK id`, `FK collecte_id`, `FK creneau_id`, `FK donneur_id` | Réservations en ligne et accueils sur place |
+| `examens_pre_don` | `ExamenPreDon` | `PK id`, `FK participation_id`, `FK saisi_par` | Examen médical pré-don (`APTE` / `AJOURNE`) |
+| `dons_sang` | `DonSang` | `PK id`, `FK participation_id`, `FK confirme_par` | Prélèvements confirmés par nombre de poches (`450 ml`) |
+| `resultats_laboratoire` | `ResultatLaboratoire` | `PK id`, `FK participation_id`, `FK saisi_par` | Dépistages sérologiques, groupe confirmé et date du prochain don |
+| `alertes_sos` | `AlerteSos` | `PK id`, `FK etablissement_id → etablissements_sante` *(opt.)* | Alertes urgentes SOS Sang valables 2 heures |
+| `parametres_responsable` | `ParametreResponsable` | `PK id`, `FK responsable_id → utilisateurs` | Configuration du centre du responsable |
 
-### 3. Diagramme de Classes (9 Entités)
-
-```mermaid
-classDiagram
-    Utilisateur "1" -- "0..1" ParametreResponsable : configure
-    Utilisateur "1" -- "0..*" CollecteSang : organise
-    Utilisateur "1" -- "0..*" ParticipationCollecte : participe
-    Utilisateur "0..1" ..> "0..*" AlerteSos : modere
-    CollecteSang "1" *-- "1..*" CreneauCollecte : contient
-    CollecteSang "1" -- "0..*" ParticipationCollecte : accueille
-    CreneauCollecte "0..1" -- "0..*" ParticipationCollecte : reserve
-    ParticipationCollecte "1" -- "0..1" ExamenPreDon : examen
-    ParticipationCollecte "1" -- "0..1" DonSang : prelevement
-    ParticipationCollecte "1" -- "0..1" ResultatLaboratoire : laboratoire
-```
-
-### 4. Diagramme de Classes Fusionné (4 Entités + 1 `Utilisateur`)
+### Schéma relationnel (9 entités)
 
 ```mermaid
 classDiagram
-    Utilisateur "1" -- "0..*" CollecteSang : organise
-    Utilisateur "1" -- "0..*" ParticipationCollecte : participe
-    Utilisateur "0..1" ..> "0..*" AlerteSos : modere
-    CollecteSang "1" *-- "1..*" CreneauCollecte : contient
-    CollecteSang "1" -- "0..*" ParticipationCollecte : accueille
-    CreneauCollecte "0..1" -- "0..*" ParticipationCollecte : reserve
+    Utilisateur "1" --> "0..*" CollecteSang : organise
+    Utilisateur "1" --> "0..1" ParametreResponsable : configure
+    Utilisateur "1" --> "0..*" ParticipationCollecte : participe
+    Utilisateur "0..1" ..> "0..*" AlerteSos : publie_ou_modere
+    CollecteSang "1" --> "1..*" CreneauCollecte : contient
+    CollecteSang "1" --> "0..*" ParticipationCollecte : accueille
+    CreneauCollecte "0..1" --> "0..*" ParticipationCollecte : reserve
+    ParticipationCollecte "1" --> "0..1" ExamenPreDon : evalue
+    ParticipationCollecte "1" --> "0..1" DonSang : confirme
+    ParticipationCollecte "1" --> "0..1" ResultatLaboratoire : qualifie
 ```
