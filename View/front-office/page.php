@@ -28,7 +28,7 @@ $horaires24h[] = '21:00';
   <section class="hero-card panel" style="margin-top:0">
     <span class="eyebrow">BLOODLINK · MODULE RENDEZ-VOUS MÉDICAUX</span>
     <h1>Trouvez un praticien et réservez votre consultation en ligne</h1>
-    <p class="muted">Consultez les médecins rattachés aux établissements partenaires, filtrez par spécialité et réservez un horaire exact en format 24h avec vérification instantanée de disponibilité.</p>
+    <p class="muted">Consultez les médecins rattachés aux établissements partenaires, filtrez par spécialité et réservez un horaire exact avec vérification instantanée de disponibilité.</p>
     <div class="hero-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
       <a class="button button-primary" href="index.php?page=rendez-vous">Prendre un rendez-vous</a>
       <?php if ($current): ?>
@@ -82,7 +82,7 @@ $horaires24h[] = '21:00';
     <div>
       <span class="eyebrow">PRATICIENS & RENDEZ-VOUS MÉDICAUX</span>
       <h1>Prendre un rendez-vous médical</h1>
-      <p>Filtrez les praticiens par spécialité ou par nom, puis choisissez un créneau en format 24h (07:00 – 21:00).</p>
+      <p>Filtrez les praticiens par spécialité ou par nom, puis choisissez un créneau (07:00 – 21:00).</p>
     </div>
     <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_RDV'], true)): ?>
       <a class="button button-primary" href="index.php?page=admin-rendez-vous">Gérer les RDV</a>
@@ -157,7 +157,7 @@ $horaires24h[] = '21:00';
               <input id="rdv-date" name="date_rendezvous" type="date" min="<?= date('Y-m-d') ?>" value="<?= e((string)($_POST['date_rendezvous'] ?? date('Y-m-d', strtotime('+1 day')))) ?>">
             </div>
             <div class="field">
-              <label for="rdv-heure">Horaire (format 24h)</label>
+              <label for="rdv-heure">Horaire</label>
               <select id="rdv-heure" name="heure_rendezvous">
                 <?php foreach ($horaires24h as $hm): ?>
                   <option value="<?= e($hm) ?>" <?= $selectedHeure === $hm ? 'selected' : '' ?>><?= e($hm) ?></option>

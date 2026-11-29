@@ -282,7 +282,7 @@ $horaires24h[] = '21:00';
       </div>
 
       <div class="table-wrap"><table class="data-table" id="rdv-table">
-        <thead><tr><th>Date & Heure (24h)</th><th>Patient</th><th>Praticien & Établissement</th><th>Motif</th><th>Statut & Actions</th></tr></thead>
+        <thead><tr><th>Date & Heure</th><th>Patient</th><th>Praticien & Établissement</th><th>Motif</th><th>Statut & Actions</th></tr></thead>
         <tbody>
           <?php foreach ($rdvs as $r): ?>
             <tr data-search-row>
@@ -349,7 +349,7 @@ $horaires24h[] = '21:00';
               </div>
               <div class="field"><label>Date</label><input name="date_rendezvous" type="date" value="<?= e(substr((string)$r['date_rendezvous'], 0, 10)) ?>"></div>
               <div class="field">
-                <label>Horaire (24h)</label>
+                <label>Horaire</label>
                 <select name="heure_rendezvous">
                   <?php if (!in_array($rHeure, $horaires24h, true)): ?><option value="<?= e($rHeure) ?>" selected><?= e($rHeure) ?></option><?php endif; ?>
                   <?php foreach ($horaires24h as $hm): ?><option value="<?= e($hm) ?>" <?= $rHeure === $hm ? 'selected' : '' ?>><?= e($hm) ?></option><?php endforeach; ?>
@@ -489,7 +489,7 @@ $horaires24h[] = '21:00';
           </div>
           <div class="field"><label>Date</label><input name="date_rendezvous" type="date" min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d', strtotime('+1 day')) ?>"></div>
           <div class="field">
-            <label>Horaire (24h)</label>
+            <label>Horaire</label>
             <select name="heure_rendezvous">
               <?php foreach ($horaires24h as $hm): ?><option value="<?= e($hm) ?>" <?= $hm === '09:00' ? 'selected' : '' ?>><?= e($hm) ?></option><?php endforeach; ?>
             </select>
