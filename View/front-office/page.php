@@ -1,14 +1,28 @@
 <?php if ($page==='accueil'): ?>
 <section class="clinical-home-hero">
-  <div class="clinical-hero-ambient" aria-hidden="true"></div>
+  <div class="clinical-hero-ambient" data-parallax="0.08" aria-hidden="true"></div>
+  <svg class="hero-geo-svg" viewBox="0 0 1440 620" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ecgGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+        <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.75"/>
+        <stop offset="65%" stop-color="#fb7185" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <circle cx="1220" cy="120" r="240" stroke="rgba(125,211,252,0.16)" stroke-width="1.2"/>
+    <circle cx="1220" cy="120" r="340" stroke="rgba(251,113,133,0.12)" stroke-width="1" stroke-dasharray="6 10"/>
+    <circle cx="160" cy="520" r="220" stroke="rgba(99,102,241,0.16)" stroke-width="1.2"/>
+    <path class="hero-ecg-path" d="M0 440 L310 440 L345 440 L368 380 L392 492 L416 335 L442 468 L466 440 L840 440 L875 440 L896 396 L916 480 L940 355 L964 462 L986 440 L1440 440" stroke="url(#ecgGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
   <div class="clinical-hero-layout">
     <div class="clinical-hero-copy" data-reveal>
-      <span class="clinical-eyebrow"><span class="clinical-pulse-dot" aria-hidden="true"></span>Portail Santé BloodLink · Tunisie</span>
+      <span class="clinical-eyebrow clinical-eyebrow-dark"><span class="clinical-pulse-dot" aria-hidden="true"></span>Portail Santé BloodLink · Réseau Tunisie</span>
       <h1>Un don de sang.<br><span class="clinical-gradient-text">Des vies sauvées.</span></h1>
       <p><?= e($settings['message_accueil'] ?? 'Réservez votre créneau de don, répondez aux alertes SOS et accédez à l’annuaire médical, vos rendez-vous, pharmacies de garde et laboratoires d’analyses.') ?></p>
       <div class="clinical-hero-cta-row">
         <a class="button button-primary" href="index.php?page=collectes">Trouver une collecte <span class="clinical-arrow" aria-hidden="true">→</span></a>
-        <a class="button button-outline" href="index.php?page=sos">Alertes SOS sang</a>
+        <a class="button button-glass-dark" href="index.php?page=sos">Alertes SOS sang</a>
       </div>
       <div class="clinical-trust-strip" aria-label="Services garantis">
         <span class="clinical-trust-item">
@@ -17,7 +31,7 @@
         </span>
         <span class="clinical-trust-item">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
-          Carte QR & suivi des dons
+          Carte QR & suivi 12 semaines
         </span>
         <span class="clinical-trust-item">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
@@ -29,6 +43,7 @@
     <div class="clinical-hero-media" data-reveal style="--reveal-delay:110ms">
       <div class="clinical-hero-photo-frame">
         <img class="clinical-hero-photo" src="View/assets/img/lab-reception.webp" alt="Accueil médical et prélèvement au centre de santé BloodLink">
+        <span class="clinical-media-chip-top"><span class="clinical-pulse-dot" aria-hidden="true"></span>Réseau actif 24h/24</span>
       </div>
       <div class="clinical-media-badge">
         <span class="clinical-media-badge-icon" aria-hidden="true">
@@ -74,6 +89,47 @@
   </div>
 </section>
 
+<section class="clinical-stats-ribbon" aria-label="Repères médicaux BloodLink">
+  <div class="clinical-band-inner clinical-stats-grid">
+    <div class="clinical-stat-pill" data-reveal>
+      <span class="clinical-stat-ico ico-crimson" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.7 6 11a6 6 0 1 1-12 0c0-4.3 6-11 6-11Z"/></svg>
+      </span>
+      <div>
+        <strong>450 ml / poche</strong>
+        <span>1 don peut sauver jusqu’à 3 vies</span>
+      </div>
+    </div>
+    <div class="clinical-stat-pill" data-reveal>
+      <span class="clinical-stat-ico ico-cyan" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </span>
+      <div>
+        <strong>Horloge 24h</strong>
+        <span>Créneaux précis sans attente</span>
+      </div>
+    </div>
+    <div class="clinical-stat-pill" data-reveal>
+      <span class="clinical-stat-ico ico-indigo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+      </span>
+      <div>
+        <strong>Suivi 12 semaines</strong>
+        <span>Dépistage & éligibilité automatiques</span>
+      </div>
+    </div>
+    <div class="clinical-stat-pill" data-reveal>
+      <span class="clinical-stat-ico ico-emerald" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+      </span>
+      <div>
+        <strong>5 pôles connectés</strong>
+        <span>Dons, SOS, Annuaire, RDV, Labo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="clinical-surface-band">
   <section class="clinical-band-inner">
     <div class="clinical-section-heading" data-reveal>
@@ -83,8 +139,9 @@
       </div>
       <a class="button button-outline button-small" href="index.php?page=collectes">Filtrer toutes les collectes <span class="clinical-arrow" aria-hidden="true">→</span></a>
     </div>
-    <div class="collectes-showcase-grid">
-      <?php foreach (array_slice($items,0,3) as $c):
+    <?php $homeCollectes = array_slice($items, 0, 3); $isSingleHome = (count($homeCollectes) === 1); ?>
+    <div class="collectes-showcase-grid <?= $isSingleHome ? 'has-featured-duo' : '' ?>">
+      <?php foreach ($homeCollectes as $c):
         $aDonneIci = !empty($eligibilite['collectes_donnees'][(int)$c['id']]);
         $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'View/assets/img/collecte-centre.svg';
         $nbCreneaux = (int)($c['nb_creneaux'] ?? 0);
@@ -135,55 +192,101 @@
         </div>
       </article>
       <?php endforeach; ?>
+      <?php if ($isSingleHome): ?>
+      <aside class="donor-prep-bento" data-reveal>
+        <div>
+          <span class="clinical-eyebrow clinical-eyebrow-dark" style="margin-bottom:10px"><span class="clinical-pulse-dot" aria-hidden="true"></span>Guide rapide donneur</span>
+          <h3>Prêt(e) pour votre prochain don ?</h3>
+          <p>En 30 minutes, un prélèvement de 450 ml aide jusqu’à trois patients hospitalisés.</p>
+        </div>
+        <ul class="donor-prep-list">
+          <li><span class="donor-prep-dot" aria-hidden="true"></span>Avoir au moins 18 ans et peser 50 kg minimum</li>
+          <li><span class="donor-prep-dot" aria-hidden="true"></span>Bien s’hydrater et prendre un repas léger avant la venue</li>
+          <li><span class="donor-prep-dot" aria-hidden="true"></span>Présenter votre carte QR BloodLink sur place</li>
+        </ul>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="button button-glass-dark button-small" href="index.php?page=inscription">Créer mon espace donneur →</a>
+        </div>
+      </aside>
+      <?php endif; ?>
     </div>
 
     <div class="clinical-modules-band" data-reveal>
       <div class="clinical-section-heading">
         <div>
           <span class="clinical-section-kicker">Écosystème Santé Intégré</span>
-          <h2>Tous vos services au même endroit</h2>
+          <h2>Tous vos services en un seul portail</h2>
         </div>
       </div>
-      <div class="clinical-services-grid">
-        <a class="clinical-service-tile tile-crimson" href="index.php?page=sos">
-          <span class="clinical-service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-          </span>
-          <h3>Alertes SOS Sang</h3>
-          <p>Appels urgents géolocalisés avec compatibilité automatique des groupes sanguins (2h).</p>
-          <span class="clinical-service-go">Consulter →</span>
+      <div class="bento-ecosystem-grid">
+        <a class="bento-card bento-span-5 bento-sos" href="index.php?page=sos">
+          <div class="bento-top-row">
+            <span class="bento-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            </span>
+            <span class="bento-tag">Urgence · 2 heures</span>
+          </div>
+          <div>
+            <h3>Alertes SOS Sang</h3>
+            <p>Diffusez ou répondez à un appel transfusionnel géolocalisé avec calcul automatique des groupes sanguins compatibles.</p>
+          </div>
+          <span class="bento-cta">Consulter les urgences <span aria-hidden="true">→</span></span>
         </a>
-        <a class="clinical-service-tile" href="index.php?page=annuaire">
-          <span class="clinical-service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-          </span>
-          <h3>Annuaire Médical</h3>
-          <p>Hôpitaux, cliniques, services d’urgences et établissements partenaires reliés en direct.</p>
-          <span class="clinical-service-go">Explorer →</span>
+
+        <a class="bento-card bento-span-7 bento-annuaire" href="index.php?page=annuaire">
+          <div class="bento-top-row">
+            <span class="bento-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01M9 13h.01M9 17h.01"/></svg>
+            </span>
+            <span class="bento-tag">Hôpitaux · Cliniques · Services 24/7</span>
+          </div>
+          <div>
+            <h3>Annuaire Médical & Établissements reliés</h3>
+            <p>Explorez les hôpitaux, cliniques, services d’urgences, pharmacies et laboratoires partenaires avec leurs praticiens, stocks et analyses en temps réel.</p>
+          </div>
+          <span class="bento-cta">Explorer l’annuaire <span aria-hidden="true">→</span></span>
         </a>
-        <a class="clinical-service-tile" href="index.php?page=rendez-vous">
-          <span class="clinical-service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          </span>
-          <h3>Rendez-vous</h3>
-          <p>Choisissez un praticien par spécialité et réservez votre consultation en horaire 24h.</p>
-          <span class="clinical-service-go">Réserver →</span>
+
+        <a class="bento-card bento-span-4 bento-rdv" href="index.php?page=rendez-vous">
+          <div class="bento-top-row">
+            <span class="bento-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </span>
+            <span class="bento-tag">Horloge 24h</span>
+          </div>
+          <div>
+            <h3>Rendez-vous Médicaux</h3>
+            <p>Sélectionnez un spécialiste par établissement et réservez un créneau en ligne.</p>
+          </div>
+          <span class="bento-cta">Prendre rendez-vous <span aria-hidden="true">→</span></span>
         </a>
-        <a class="clinical-service-tile" href="index.php?page=pharmacies">
-          <span class="clinical-service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-          <h3>Pharmacies & Stock</h3>
-          <p>Repérez les pharmacies de garde aujourd’hui et la disponibilité des médicaments par DCI.</p>
-          <span class="clinical-service-go">Rechercher →</span>
+
+        <a class="bento-card bento-span-4 bento-pharmacies" href="index.php?page=pharmacies">
+          <div class="bento-top-row">
+            <span class="bento-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+            <span class="bento-tag">De garde aujourd’hui</span>
+          </div>
+          <div>
+            <h3>Pharmacies & Stocks</h3>
+            <p>Localisez les officines de garde et vérifiez la disponibilité par médicament ou DCI.</p>
+          </div>
+          <span class="bento-cta">Vérifier les stocks <span aria-hidden="true">→</span></span>
         </a>
-        <a class="clinical-service-tile" href="index.php?page=laboratoires">
-          <span class="clinical-service-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
-          </span>
-          <h3>Laboratoires</h3>
-          <p>Catalogue d’analyses, prélèvement au labo ou à domicile et comptes rendus sécurisés.</p>
-          <span class="clinical-service-go">Découvrir →</span>
+
+        <a class="bento-card bento-span-4 bento-labo" href="index.php?page=laboratoires">
+          <div class="bento-top-row">
+            <span class="bento-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
+            </span>
+            <span class="bento-tag">Labo & Domicile</span>
+          </div>
+          <div>
+            <h3>Laboratoires d’Analyses</h3>
+            <p>Catalogue biologique, prélèvements à domicile et comptes rendus confidentiels.</p>
+          </div>
+          <span class="bento-cta">Voir les analyses <span aria-hidden="true">→</span></span>
         </a>
       </div>
     </div>
@@ -192,11 +295,21 @@
 
 <?php elseif ($page==='collectes'): ?>
 <div class="page-wrap">
-  <div class="page-intro">
+  <div class="page-intro banner-collectes">
     <div>
       <span class="eyebrow">CALENDRIER DES CAMPAGNES DE DON (HORLOGE 24H)</span>
       <h1>Collectes de sang en cours et à venir</h1>
       <p>Filtrez les collectes longue durée ou programmées dans le futur selon vos dates et votre tranche horaire (ex. entre 10:00 et 12:00).</p>
+    </div>
+    <div class="banner-stat-cluster">
+      <div class="banner-metric-pill">
+        <strong data-count><?= count($items) ?></strong>
+        <span>Collecte(s) ouverte(s)</span>
+      </div>
+      <div class="banner-metric-pill">
+        <strong>24h</strong>
+        <span>Réservation en ligne</span>
+      </div>
     </div>
   </div>
   <?php if (!empty($eligibilite['en_delai_12_semaines'])): ?>
@@ -253,7 +366,8 @@
     </div>
   </section>
 
-  <div class="collectes-showcase-grid" id="public-collectes-grid">
+  <?php $isSingleCol = (count($items) === 1); ?>
+  <div class="collectes-showcase-grid <?= $isSingleCol ? 'has-featured-duo' : '' ?>" id="public-collectes-grid">
     <?php foreach ($items as $c):
       $aDonneIci = !empty($eligibilite['collectes_donnees'][(int)$c['id']]);
       $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'View/assets/img/collecte-centre.svg';
@@ -317,6 +431,23 @@
       </div>
     </article>
     <?php endforeach; ?>
+    <?php if ($isSingleCol): ?>
+    <aside class="donor-prep-bento" data-reveal>
+      <div>
+        <span class="clinical-eyebrow clinical-eyebrow-dark" style="margin-bottom:10px"><span class="clinical-pulse-dot" aria-hidden="true"></span>Avant de réserver</span>
+        <h3>Conditions & déroulement</h3>
+        <p>Chaque collecte est encadrée par une équipe médicale agréée avec examen pré-don inclus.</p>
+      </div>
+      <ul class="donor-prep-list">
+        <li><span class="donor-prep-dot" aria-hidden="true"></span>Délai légal : 12 semaines entre deux dons</li>
+        <li><span class="donor-prep-dot" aria-hidden="true"></span>Confirmation immédiate & code de réservation personnel</li>
+        <li><span class="donor-prep-dot" aria-hidden="true"></span>Dépistages biologiques consultables dans votre espace</li>
+      </ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="button button-glass-dark button-small" href="index.php?page=sos">Voir les alertes SOS urgentes →</a>
+      </div>
+    </aside>
+    <?php endif; ?>
   </div>
   <?php if (!$items): ?><div class="empty-state"><h2>Aucune collecte à venir</h2><p>Revenez bientôt.</p></div><?php endif; ?>
 </div>

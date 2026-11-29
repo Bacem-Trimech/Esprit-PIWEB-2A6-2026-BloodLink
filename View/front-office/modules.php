@@ -12,15 +12,25 @@
   <?php if ($message): ?><p class="notice"><?= e($message) ?></p><?php endif; ?>
 
 <?php if ($page === 'annuaire'): ?>
-  <div class="page-intro">
+  <div class="page-intro banner-annuaire">
     <div>
       <span class="eyebrow">MODULE 1 · ANNUAIRE MÉDICAL & SERVICES DE SANTÉ</span>
       <h1>Établissements de santé</h1>
       <p>Consultez les hôpitaux, cliniques, pharmacies et laboratoires reliés à leurs services, praticiens et stocks en temps réel.</p>
     </div>
-    <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_ANNUAIRE'], true)): ?>
-      <a class="button button-primary" href="index.php?page=admin-annuaire">Gérer l’annuaire</a>
-    <?php endif; ?>
+    <div class="banner-stat-cluster">
+      <div class="banner-metric-pill">
+        <strong data-count><?= count($moduleData['etablissements'] ?? []) ?></strong>
+        <span>Établissements</span>
+      </div>
+      <div class="banner-metric-pill">
+        <strong data-count><?= count($moduleData['villes'] ?? []) ?></strong>
+        <span>Villes reliées</span>
+      </div>
+      <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_ANNUAIRE'], true)): ?>
+        <a class="button button-primary" href="index.php?page=admin-annuaire">Gérer l’annuaire</a>
+      <?php endif; ?>
+    </div>
   </div>
 
   <section class="filter-bar-panel">
@@ -59,7 +69,7 @@
     <?php foreach ($moduleData['etablissements'] ?? [] as $et):
       $typeLabel = EtablissementSante::TYPES[$et['type']] ?? $et['type'];
     ?>
-    <article class="panel module-card">
+    <article class="panel module-card type-<?= e((string)$et['type']) ?>">
       <div class="card-badges">
         <span class="pill <?= $et['type'] === 'pharmacie' ? '' : ($et['type'] === 'laboratoire' ? 'draft' : 'closed') ?>"><?= e($typeLabel) ?></span>
         <span class="badge-inline badge-neutral">📍 <?= e($et['ville']) ?></span>
@@ -381,7 +391,7 @@
 
   <div class="card-grid" style="margin-top:18px">
     <?php foreach ($moduleData['pharmacies'] ?? [] as $ph): ?>
-    <article class="panel module-card">
+    <article class="panel module-card type-pharmacie">
       <div class="card-badges">
         <span class="badge-inline badge-neutral">📍 <?= e($ph['ville']) ?></span>
         <?php if (!empty($ph['duty_until'])): ?>
@@ -401,15 +411,25 @@
   </div>
 
 <?php elseif ($page === 'laboratoires'): ?>
-  <div class="page-intro">
+  <div class="page-intro banner-laboratoires">
     <div>
       <span class="eyebrow">MODULE 4 · LABORATOIRES & ANALYSES MÉDICALES</span>
       <h1>Analyses biologiques & Comptes rendus</h1>
       <p>Consultez le catalogue des analyses médicales (tarifs, délais, conditions à jeun) et accédez à vos comptes rendus validés.</p>
     </div>
-    <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_LABO'], true)): ?>
-      <a class="button button-primary" href="index.php?page=admin-laboratoires">Gérer le laboratoire</a>
-    <?php endif; ?>
+    <div class="banner-stat-cluster">
+      <div class="banner-metric-pill">
+        <strong data-count><?= count($moduleData['analyses'] ?? []) ?></strong>
+        <span>Analyses au catalogue</span>
+      </div>
+      <div class="banner-metric-pill">
+        <strong>Labo & Domicile</strong>
+        <span>Prélèvement 24h</span>
+      </div>
+      <?php if ($current && in_array($current['role'], ['ADMIN', 'RESPONSABLE_LABO'], true)): ?>
+        <a class="button button-primary" href="index.php?page=admin-laboratoires">Gérer le laboratoire</a>
+      <?php endif; ?>
+    </div>
   </div>
 
   <section class="panel" style="margin-top:0">
@@ -476,6 +496,7 @@
     <?php endif; ?>
   </section>
 
+  <?php if (!$current): ?><div class="labo-bottom-bento"><?php endif; ?>
   <section class="panel" id="reserver-analyse">
     <div class="panel-heading">
       <div>
@@ -484,8 +505,8 @@
       </div>
     </div>
     <?php if (!$current): ?>
-      <p class="muted">Connectez-vous pour réserver une analyse biologique au laboratoire ou à domicile.</p>
-      <a class="button button-primary" href="index.php?page=connexion">Se connecter pour réserver</a>
+      <p class="muted" style="margin-bottom:16px">Connectez-vous pour réserver une analyse biologique au laboratoire ou planifier un passage infirmier à domicile.</p>
+      <div><a class="button button-primary" href="index.php?page=connexion">Se connecter pour réserver →</a></div>
     <?php else: ?>
       <form method="post" action="index.php?page=labo-reserver" data-validate="demande-analyse" class="compact-form">
         <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
@@ -560,7 +581,7 @@
   </section>
   <?php endif; ?>
 
-  <section class="panel">
+  <section class="panel <?= !$current ? 'labo-dark-cta' : '' ?>">
     <div class="panel-heading">
       <div>
         <h2><?= $current ? 'Mes comptes rendus d’analyses' : 'Consulter vos comptes rendus' ?></h2>
@@ -568,8 +589,8 @@
       </div>
     </div>
     <?php if (!$current): ?>
-      <p class="muted">Connectez-vous pour consulter vos comptes rendus d’analyses médicales en toute confidentialité.</p>
-      <a class="button button-primary" href="index.php?page=connexion">Se connecter</a>
+      <p class="muted" style="margin-bottom:16px">Accédez à vos résultats validés, interprétations et notes du biologiste en toute confidentialité.</p>
+      <div><a class="button button-glass-dark" href="index.php?page=connexion">Accéder à mes comptes rendus →</a></div>
     <?php elseif (!empty($moduleData['mesComptesRendus'])): ?>
       <div class="clinical-list">
         <?php foreach ($moduleData['mesComptesRendus'] as $cr): ?>
@@ -591,5 +612,6 @@
       <div class="empty-state">Aucun compte rendu d’analyse n’est encore associé à votre compte.</div>
     <?php endif; ?>
   </section>
+  <?php if (!$current): ?></div><?php endif; ?>
 <?php endif; ?>
 </div>
