@@ -68,8 +68,10 @@
 <?php elseif ($page === 'reserver-analyse'):
     $choix = $_POST['id_analyse'] ?? $_GET['id'] ?? '';
 ?>
-  <section class="panel form-panel" style="max-width:680px;margin:0 auto">
-    <h1>Demander un prélèvement</h1>
+  <section class="panel form-panel" style="max-width:680px;margin:24px auto">
+    <span class="eyebrow">PRÉLÈVEMENT AU LABORATOIRE OU À DOMICILE</span>
+    <h1 style="margin:6px 0 8px">Demander un prélèvement</h1>
+    <p class="muted" style="margin:0 0 18px">Choisissez votre analyse, la date et l’horaire souhaités en format 24h.</p>
     <?php if (!$viewData['analyses']): ?>
       <p class="muted">Aucune analyse n’est actuellement disponible.</p>
     <?php else: ?>
@@ -95,12 +97,14 @@
             <small id="reservation-heure-exemple" class="muted">Par exemple, 14:30.</small>
           </div>
         </div>
-        <label class="checkbox-line"><input type="checkbox" name="a_domicile" value="1"> Prélèvement à domicile</label>
+        <label class="checkbox-line"><input type="checkbox" name="a_domicile" value="1"> <span>Prélèvement à domicile</span></label>
         <div class="field">
           <label for="reservation-adresse">Adresse de prélèvement à domicile</label>
           <input id="reservation-adresse" name="adresse_domicile" maxlength="255" autocomplete="street-address">
         </div>
-        <button class="button button-primary" type="submit">Envoyer ma demande</button>
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">Envoyer ma demande</button>
+        </div>
       </form>
     <?php endif; ?>
   </section>
@@ -160,8 +164,10 @@
   </section>
 
 <?php elseif ($page === 'connexion'): ?>
-  <section class="panel form-panel" style="max-width:460px;margin:0 auto">
-    <h1>Connexion</h1>
+  <section class="panel form-panel" style="max-width:480px;margin:28px auto">
+    <span class="eyebrow">ACCÈS SÉCURISÉ</span>
+    <h1 style="margin:6px 0 8px">Connexion</h1>
+    <p class="muted" style="margin:0 0 18px">Connectez-vous à votre espace patient ou responsable laboratoire.</p>
     <form method="post" action="index.php?page=connexion" data-validate="auth" class="lab-form" novalidate>
       <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
       <div class="field">
@@ -172,7 +178,9 @@
         <label for="connexion-passe">Mot de passe</label>
         <input type="password" id="connexion-passe" name="mot_de_passe" autocomplete="current-password">
       </div>
-      <button class="button button-primary" type="submit">Se connecter</button>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Se connecter</button>
+      </div>
     </form>
   </section>
 
@@ -180,9 +188,10 @@
     $invite = $viewData['invite'];
     $aujourdhui = new DateTimeImmutable('today');
 ?>
-  <section class="panel form-panel" style="max-width:620px;margin:0 auto">
-    <h1>Activer mon compte</h1>
-    <p><?= e($invite['nom']) ?> · <?= e($invite['email']) ?> · <?= e(Utilisateur::labelForRole($invite['role'])) ?></p>
+  <section class="panel form-panel" style="max-width:620px;margin:28px auto">
+    <span class="eyebrow">INVITATION PERSONNELLE</span>
+    <h1 style="margin:6px 0 8px">Activer mon compte</h1>
+    <p class="muted" style="margin:0 0 18px"><?= e($invite['nom']) ?> · <?= e($invite['email']) ?> · <?= e(Utilisateur::labelForRole($invite['role'])) ?></p>
     <form method="post" action="index.php?page=invitation" data-validate="activation" class="lab-form" novalidate>
       <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
       <input type="hidden" name="token" value="<?= e($token) ?>">
@@ -208,7 +217,9 @@
         <label for="activation-confirmation">Confirmer le mot de passe</label>
         <input type="password" id="activation-confirmation" name="confirmation" autocomplete="new-password">
       </div>
-      <button class="button button-primary" type="submit">Activer mon compte</button>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Activer mon compte</button>
+      </div>
     </form>
   </section>
 
