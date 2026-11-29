@@ -105,11 +105,11 @@ $pageErrors = $errors ?? [];
   </div>
 
   <div class="workspace-tabs" role="tablist" data-workspace-tabs>
-    <button type="button" class="wtab active" role="tab" data-tab-target="tab-etabs" aria-selected="true"><span>1 · Établissements de santé</span><b class="wtab-count"><?= count($etabs) ?></b></button>
-    <button type="button" class="wtab" role="tab" data-tab-target="tab-services" aria-selected="false"><span>2 · Services médicaux</span><b class="wtab-count"><?= count($services) ?></b></button>
+    <button type="button" class="wtab <?= $etabFilter === 0 ? 'active' : '' ?>" role="tab" data-tab-target="tab-etabs" aria-selected="<?= $etabFilter === 0 ? 'true' : 'false' ?>"><span>1 · Établissements de santé</span><b class="wtab-count"><?= count($etabs) ?></b></button>
+    <button type="button" class="wtab <?= $etabFilter > 0 ? 'active' : '' ?>" role="tab" data-tab-target="tab-services" aria-selected="<?= $etabFilter > 0 ? 'true' : 'false' ?>"><span>2 · Services médicaux</span><b class="wtab-count"><?= count($services) ?></b></button>
   </div>
 
-  <section id="tab-etabs" class="wtab-panel active" role="tabpanel">
+  <section id="tab-etabs" class="wtab-panel <?= $etabFilter === 0 ? 'active' : '' ?>" role="tabpanel"<?= $etabFilter > 0 ? ' hidden' : '' ?>>
     <div class="panel" style="margin-top:0">
       <div class="panel-heading"><h2>Ajouter un établissement</h2></div>
       <form method="post" action="index.php?page=admin-etab-sauver" data-validate="etablissement" class="compact-form">
@@ -196,7 +196,7 @@ $pageErrors = $errors ?? [];
     <?php endforeach; ?>
   </section>
 
-  <section id="tab-services" class="wtab-panel" role="tabpanel" hidden>
+  <section id="tab-services" class="wtab-panel <?= $etabFilter > 0 ? 'active' : '' ?>" role="tabpanel"<?= $etabFilter === 0 ? ' hidden' : '' ?>>
     <div class="panel" style="margin-top:0">
       <div class="panel-heading"><h2>Ajouter un service médical</h2></div>
       <form method="post" action="index.php?page=admin-service-sauver" data-validate="service-medical" class="compact-form">

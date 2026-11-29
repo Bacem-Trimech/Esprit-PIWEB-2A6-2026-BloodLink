@@ -462,3 +462,6 @@ html,body{overflow-x:clip}
   .schedule-table td:before{content:attr(data-label);display:block;color:#7d899b;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.notice.notice-success{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.notice.notice-error{background:#fef2f2;border-color:#fecaca;color:#991b1b}
