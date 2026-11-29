@@ -1,7 +1,10 @@
 <footer class="site-footer">
   <div class="footer-info">
-    <strong>BloodLink — Portail Santé Intégré</strong>
-    <span>Collectes de sang (18 ans min., 1 poche = 450 ml, délai 12 semaines) · Annuaire médical · Rendez-vous · Pharmacies de garde · Laboratoires d’analyses.</span>
+    <span class="footer-brand-dot" aria-hidden="true"></span>
+    <div class="footer-info-text">
+      <strong>BloodLink — Portail Santé Intégré</strong>
+      <span>Collectes de sang (18 ans min., 1 poche = 450 ml, délai 12 semaines) · Annuaire · Rendez-vous · Pharmacies · Laboratoires.</span>
+    </div>
   </div>
   <div class="footer-links">
     <a href="index.php?page=collectes">Collectes</a>

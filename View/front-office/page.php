@@ -1,61 +1,194 @@
 <?php if ($page==='accueil'): ?>
-<section class="hero"><div class="hero-copy"><span class="eyebrow">LE LIEN QUI SAUVE</span><h1>Un don de sang.<br><em>Des vies sauvées.</em></h1><p><?= e($settings['message_accueil']??'Découvrez les collectes à venir, réservez votre créneau et retrouvez vos dons confirmés.') ?></p><div class="hero-actions"><a class="button button-primary" href="index.php?page=collectes">Trouver une collecte →</a><a class="button button-outline" href="index.php?page=sos">Alertes SOS</a></div><div class="trust-row"><span>Réservation en ligne</span><span>Accueil sur place</span><span>Historique des dons</span></div></div><div class="hero-art"><div class="hero-glow"><div class="blood-drop">♥</div></div><div class="drop-card left"><span class="mini-icon">♡</span><b>Chaque don compte</b><span>Un geste simple pour aider.</span></div><div class="drop-card right"><span class="mini-icon">◷</span><b>Choisissez un créneau</b><span>Selon les places disponibles.</span></div></div></section>
-<section class="section">
-  <div class="section-heading"><div><span class="eyebrow">PROCHAINEMENT</span><h2>Collectes en cours et à venir</h2></div><a class="text-link" href="index.php?page=collectes">Filtrer toutes les collectes →</a></div>
-  <div class="collectes-showcase-grid">
-    <?php foreach (array_slice($items,0,3) as $c):
-      $aDonneIci = !empty($eligibilite['collectes_donnees'][(int)$c['id']]);
-      $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'View/assets/img/collecte-centre.svg';
-      $nbCreneaux = (int)($c['nb_creneaux'] ?? 0);
-      $placesLibres = (int)($c['places_libres'] ?? 0);
-      $dStart = date('Y-m-d', strtotime($c['debut']));
-      $dEnd = date('Y-m-d', strtotime($c['fin']));
-      $enCours = strtotime($c['debut']) <= time() && strtotime($c['fin']) >= time();
-    ?>
-    <article class="collecte-showcase-card">
-      <a class="collecte-media-link" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">
-        <img class="collecte-cover-img" src="<?= e($imgSrc) ?>" alt="<?= e($c['titre']) ?>">
-        <div class="collecte-media-overlay">
-          <div class="collecte-overlay-top">
-            <span class="collecte-city-pill">📍 <?= e($c['ville']) ?></span>
-            <?php if ($aDonneIci): ?>
-              <span class="badge-inline badge-ok">✓ Vous avez donné ici</span>
-            <?php elseif ($enCours): ?>
-              <span class="collecte-status-pill">● En cours</span>
-            <?php else: ?>
-              <span class="collecte-status-pill">📅 Programmée</span>
-            <?php endif; ?>
-          </div>
-          <div class="collecte-date-chip">
-            <?php if ($dStart !== $dEnd): ?>
-              📅 Du <?= e(date('d/m/Y', strtotime($c['debut']))) ?> au <?= e(date('d/m/Y', strtotime($c['fin']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?>–<?= e(date('H:i', strtotime($c['fin']))) ?>
-            <?php else: ?>
-              📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?> (24h)
-            <?php endif; ?>
-          </div>
-        </div>
-      </a>
-      <div class="collecte-showcase-body">
-        <span class="collecte-org-tag"><?= e($c['nom_organisation'] ?: 'Centre BloodLink') ?></span>
-        <h3><a href="index.php?page=collecte&id=<?= (int)$c['id'] ?>"><?= e($c['titre']) ?></a></h3>
-        <p class="collecte-address-line"><?= e($c['adresse']) ?>, <?= e($c['ville']) ?></p>
-        <div class="collecte-showcase-footer">
-          <div class="collecte-slots-meta">
-            <?php if ($nbCreneaux > 0): ?>
-              <strong><?= $placesLibres ?> place(s) libre(s)</strong>
-              <small><?= $nbCreneaux ?> créneau(x) horaire(s)</small>
-            <?php else: ?>
-              <strong>Accueil sur place</strong>
-              <small>Horaires 24h : <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?></small>
-            <?php endif; ?>
-          </div>
-          <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Voir & Réserver →</a>
+<section class="clinical-home-hero">
+  <div class="clinical-hero-ambient" aria-hidden="true"></div>
+  <div class="clinical-hero-layout">
+    <div class="clinical-hero-copy" data-reveal>
+      <span class="clinical-eyebrow"><span class="clinical-pulse-dot" aria-hidden="true"></span>Portail Santé BloodLink · Tunisie</span>
+      <h1>Un don de sang.<br><span class="clinical-gradient-text">Des vies sauvées.</span></h1>
+      <p><?= e($settings['message_accueil'] ?? 'Réservez votre créneau de don, répondez aux alertes SOS et accédez à l’annuaire médical, vos rendez-vous, pharmacies de garde et laboratoires d’analyses.') ?></p>
+      <div class="clinical-hero-cta-row">
+        <a class="button button-primary" href="index.php?page=collectes">Trouver une collecte <span class="clinical-arrow" aria-hidden="true">→</span></a>
+        <a class="button button-outline" href="index.php?page=sos">Alertes SOS sang</a>
+      </div>
+      <div class="clinical-trust-strip" aria-label="Services garantis">
+        <span class="clinical-trust-item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+          Réservation horaire 24h
+        </span>
+        <span class="clinical-trust-item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+          Carte QR & suivi des dons
+        </span>
+        <span class="clinical-trust-item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+          5 modules santé reliés
+        </span>
+      </div>
+    </div>
+
+    <div class="clinical-hero-media" data-reveal style="--reveal-delay:110ms">
+      <div class="clinical-hero-photo-frame">
+        <img class="clinical-hero-photo" src="View/assets/img/lab-reception.webp" alt="Accueil médical et prélèvement au centre de santé BloodLink">
+      </div>
+      <div class="clinical-media-badge">
+        <span class="clinical-media-badge-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 20.6c-2.2-2.2-9-7.1-9-12.2C3 4.8 7.5 2.7 12 6.8c4.5-4.1 9-2 9 1.6 0 5.1-6.8 10-9 12.2Z"/></svg>
+        </span>
+        <div>
+          <strong><?= count($items) ?> collecte(s) active(s)</strong>
+          <span>Accueil sur place & créneaux 24h</span>
         </div>
       </div>
-    </article>
-    <?php endforeach; ?>
+    </div>
+
+    <form class="clinical-search clinical-search-inline" method="get" action="index.php" data-reveal style="--reveal-delay:180ms">
+      <input type="hidden" name="page" value="annuaire">
+      <div class="clinical-control">
+        <label for="home-q">
+          <svg class="clinical-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Établissement ou service
+        </label>
+        <input id="home-q" type="search" name="q" placeholder="Hôpital, clinique, pharmacie, laboratoire…">
+      </div>
+      <div class="clinical-control">
+        <label for="home-type">
+          <svg class="clinical-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+          Catégorie
+        </label>
+        <select id="home-type" name="type">
+          <option value="">Tous les établissements</option>
+          <?php foreach (EtablissementSante::TYPES as $tKey => $tLabel): ?>
+            <option value="<?= e($tKey) ?>"><?= e($tLabel) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="clinical-control">
+        <label for="home-ville">
+          <svg class="clinical-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          Ville
+        </label>
+        <input id="home-ville" type="search" name="ville" placeholder="Tunis, Ariana, Sousse…">
+      </div>
+      <button class="button button-primary" type="submit">Rechercher <span class="clinical-arrow" aria-hidden="true">→</span></button>
+    </form>
   </div>
 </section>
+
+<div class="clinical-surface-band">
+  <section class="clinical-band-inner">
+    <div class="clinical-section-heading" data-reveal>
+      <div>
+        <span class="clinical-section-kicker">Campagnes BloodLink</span>
+        <h2>Collectes en cours et à venir</h2>
+      </div>
+      <a class="button button-outline button-small" href="index.php?page=collectes">Filtrer toutes les collectes <span class="clinical-arrow" aria-hidden="true">→</span></a>
+    </div>
+    <div class="collectes-showcase-grid">
+      <?php foreach (array_slice($items,0,3) as $c):
+        $aDonneIci = !empty($eligibilite['collectes_donnees'][(int)$c['id']]);
+        $imgSrc = !empty($c['image_url']) ? (string)$c['image_url'] : 'View/assets/img/collecte-centre.svg';
+        $nbCreneaux = (int)($c['nb_creneaux'] ?? 0);
+        $placesLibres = (int)($c['places_libres'] ?? 0);
+        $dStart = date('Y-m-d', strtotime($c['debut']));
+        $dEnd = date('Y-m-d', strtotime($c['fin']));
+        $enCours = strtotime($c['debut']) <= time() && strtotime($c['fin']) >= time();
+      ?>
+      <article class="collecte-showcase-card" data-reveal>
+        <a class="collecte-media-link" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">
+          <img class="collecte-cover-img" src="<?= e($imgSrc) ?>" alt="<?= e($c['titre']) ?>">
+          <div class="collecte-media-overlay">
+            <div class="collecte-overlay-top">
+              <span class="collecte-city-pill">📍 <?= e($c['ville']) ?></span>
+              <?php if ($aDonneIci): ?>
+                <span class="badge-inline badge-ok">✓ Vous avez donné ici</span>
+              <?php elseif ($enCours): ?>
+                <span class="collecte-status-pill">● En cours</span>
+              <?php else: ?>
+                <span class="collecte-status-pill">📅 Programmée</span>
+              <?php endif; ?>
+            </div>
+            <div class="collecte-date-chip">
+              <?php if ($dStart !== $dEnd): ?>
+                📅 Du <?= e(date('d/m/Y', strtotime($c['debut']))) ?> au <?= e(date('d/m/Y', strtotime($c['fin']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?>–<?= e(date('H:i', strtotime($c['fin']))) ?>
+              <?php else: ?>
+                📅 <?= e(date('d/m/Y', strtotime($c['debut']))) ?> · <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?> (24h)
+              <?php endif; ?>
+            </div>
+          </div>
+        </a>
+        <div class="collecte-showcase-body">
+          <span class="collecte-org-tag"><?= e($c['nom_organisation'] ?: 'Centre BloodLink') ?></span>
+          <h3><a href="index.php?page=collecte&id=<?= (int)$c['id'] ?>"><?= e($c['titre']) ?></a></h3>
+          <p class="collecte-address-line"><?= e($c['adresse']) ?>, <?= e($c['ville']) ?></p>
+          <div class="collecte-showcase-footer">
+            <div class="collecte-slots-meta">
+              <?php if ($nbCreneaux > 0): ?>
+                <strong><?= $placesLibres ?> place(s) libre(s)</strong>
+                <small><?= $nbCreneaux ?> créneau(x) horaire(s)</small>
+              <?php else: ?>
+                <strong>Accueil sur place</strong>
+                <small>Horaires 24h : <?= e(date('H:i', strtotime($c['debut']))) ?> – <?= e(date('H:i', strtotime($c['fin']))) ?></small>
+              <?php endif; ?>
+            </div>
+            <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Voir & Réserver →</a>
+          </div>
+        </div>
+      </article>
+      <?php endforeach; ?>
+    </div>
+
+    <div class="clinical-modules-band" data-reveal>
+      <div class="clinical-section-heading">
+        <div>
+          <span class="clinical-section-kicker">Écosystème Santé Intégré</span>
+          <h2>Tous vos services au même endroit</h2>
+        </div>
+      </div>
+      <div class="clinical-services-grid">
+        <a class="clinical-service-tile tile-crimson" href="index.php?page=sos">
+          <span class="clinical-service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </span>
+          <h3>Alertes SOS Sang</h3>
+          <p>Appels urgents géolocalisés avec compatibilité automatique des groupes sanguins (2h).</p>
+          <span class="clinical-service-go">Consulter →</span>
+        </a>
+        <a class="clinical-service-tile" href="index.php?page=annuaire">
+          <span class="clinical-service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+          </span>
+          <h3>Annuaire Médical</h3>
+          <p>Hôpitaux, cliniques, services d’urgences et établissements partenaires reliés en direct.</p>
+          <span class="clinical-service-go">Explorer →</span>
+        </a>
+        <a class="clinical-service-tile" href="index.php?page=rendez-vous">
+          <span class="clinical-service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </span>
+          <h3>Rendez-vous</h3>
+          <p>Choisissez un praticien par spécialité et réservez votre consultation en horaire 24h.</p>
+          <span class="clinical-service-go">Réserver →</span>
+        </a>
+        <a class="clinical-service-tile" href="index.php?page=pharmacies">
+          <span class="clinical-service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <h3>Pharmacies & Stock</h3>
+          <p>Repérez les pharmacies de garde aujourd’hui et la disponibilité des médicaments par DCI.</p>
+          <span class="clinical-service-go">Rechercher →</span>
+        </a>
+        <a class="clinical-service-tile" href="index.php?page=laboratoires">
+          <span class="clinical-service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
+          </span>
+          <h3>Laboratoires</h3>
+          <p>Catalogue d’analyses, prélèvement au labo ou à domicile et comptes rendus sécurisés.</p>
+          <span class="clinical-service-go">Découvrir →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
 
 <?php elseif ($page==='collectes'): ?>
 <div class="page-wrap">
@@ -483,7 +616,89 @@
 <div class="page-wrap"><div class="form-panel"><span class="eyebrow">INVITATION</span><h2>Finaliser mon compte</h2><?php if ($message): ?><p class="notice"><?= e($message) ?></p><?php endif; ?><p>Ce lien est personnel, utilisable une seule fois et expire après 30 jours.</p><form method="post" action="index.php?page=activer" data-validate="activation"><input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>"><input type="hidden" name="jeton" value="<?= e((string)($_GET['jeton'] ?? $_POST['jeton'] ?? '')) ?>"><div class="form-grid"><div class="field"><label for="telephone">Téléphone</label><input id="telephone" name="telephone" value="<?= e($_POST['telephone'] ?? '') ?>"></div><div class="field"><label for="ville">Ville</label><input id="ville" name="ville" value="<?= e($_POST['ville'] ?? '') ?>"></div><div class="field"><label for="date_naissance">Date de naissance</label><input id="date_naissance" name="date_naissance" type="date" value="<?= e($_POST['date_naissance'] ?? '') ?>"></div><div class="field"><label for="mot_de_passe">Mot de passe (12 caractères minimum)</label><input id="mot_de_passe" name="mot_de_passe" type="password"></div><div class="field"><label for="confirmation">Confirmer</label><input id="confirmation" name="confirmation" type="password"></div></div><div class="form-actions"><button class="button button-primary">Activer mon compte</button></div></form></div></div>
 
 <?php elseif ($page==='connexion' || $page==='inscription'): ?>
-<div class="page-wrap"><div class="form-panel"><span class="eyebrow">MON COMPTE</span><h2><?= $page==='connexion' ? 'Connexion' : 'Créer un compte donneur' ?></h2><?php if (!empty($_SESSION['inscription_reussie'])): unset($_SESSION['inscription_reussie']); ?><p class="notice" role="alert">Compte créé ! Connectez-vous pour continuer la configuration de votre profil.</p><?php endif; ?><?php if (!empty($_SESSION['activation_reussie'])): unset($_SESSION['activation_reussie']); ?><p class="notice" role="status">Compte activé. Vous pouvez vous connecter.</p><?php endif; ?><?php foreach ($errors as $err): ?><p class="notice"><?= e($err) ?></p><?php endforeach; ?><?php if ($message): ?><p class="notice"><?= e($message) ?></p><?php endif; ?><form method="post" action="index.php?page=<?= e($page) ?>" data-validate="auth"><input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>"><div class="form-grid"><?php if ($page==='inscription'): ?><div class="field full"><label for="nom">Nom complet</label><input id="nom" name="nom" value="<?= e($_POST['nom'] ?? '') ?>"></div><?php endif; ?><div class="field full"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" value="<?= e($_POST['email'] ?? '') ?>"></div><div class="field full"><label for="mot_de_passe">Mot de passe</label><input id="mot_de_passe" name="mot_de_passe" type="password"></div><?php if ($page==='inscription'): ?><div class="field full"><label for="confirmation">Confirmer le mot de passe</label><input id="confirmation" name="confirmation" type="password"></div><?php endif; ?></div><div class="form-actions"><button class="button button-primary"><?= $page==='connexion' ? 'Se connecter' : 'Créer mon compte' ?></button></div></form><p class="form-note"><?= $page==='connexion' ? '<a href="index.php?page=inscription">Créer un compte</a>' : '<a href="index.php?page=connexion">Déjà inscrit ? Se connecter</a>' ?></p></div></div>
+<section class="clinical-login-layout">
+  <div class="clinical-login-main" data-reveal>
+    <header>
+      <span class="clinical-eyebrow clinical-eyebrow-compact"><span class="clinical-pulse-dot" aria-hidden="true"></span>Espace sécurisé BloodLink</span>
+      <h1><?= $page==='connexion' ? 'Connexion' : 'Créer un compte' ?></h1>
+      <p><?= $page==='connexion' ? 'Accédez à vos dons, rendez-vous, analyses et espaces de gestion.' : 'Créez votre profil donneur & patient en quelques secondes.' ?></p>
+    </header>
+    <?php if (!empty($_SESSION['inscription_reussie'])): unset($_SESSION['inscription_reussie']); ?>
+      <p class="notice" role="alert">Compte créé ! Connectez-vous pour continuer la configuration de votre profil.</p>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['activation_reussie'])): unset($_SESSION['activation_reussie']); ?>
+      <p class="notice" role="status">Compte activé. Vous pouvez vous connecter.</p>
+    <?php endif; ?>
+    <?php foreach ($errors as $err): ?><p class="notice"><?= e($err) ?></p><?php endforeach; ?>
+    <?php if ($message): ?><p class="notice"><?= e($message) ?></p><?php endif; ?>
+
+    <form class="clinical-login-form" method="post" action="index.php?page=<?= e($page) ?>" data-validate="auth">
+      <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+      <?php if ($page==='inscription'): ?>
+        <div class="field">
+          <label for="nom">Nom complet</label>
+          <input id="nom" name="nom" placeholder="Ex. Amira Ben Salem" value="<?= e($_POST['nom'] ?? '') ?>">
+        </div>
+      <?php endif; ?>
+      <div class="field">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" type="email" placeholder="nom@exemple.tn" value="<?= e($_POST['email'] ?? '') ?>">
+      </div>
+      <div class="field">
+        <label for="mot_de_passe">Mot de passe<?= $page==='inscription' ? ' (12 caractères min.)' : '' ?></label>
+        <input id="mot_de_passe" name="mot_de_passe" type="password" placeholder="••••••••••••">
+      </div>
+      <?php if ($page==='inscription'): ?>
+        <div class="field">
+          <label for="confirmation">Confirmer le mot de passe</label>
+          <input id="confirmation" name="confirmation" type="password" placeholder="••••••••••••">
+        </div>
+      <?php endif; ?>
+      <button class="button button-primary clinical-login-submit">
+        <?= $page==='connexion' ? 'Se connecter' : 'Créer mon compte' ?> <span class="clinical-arrow" aria-hidden="true">→</span>
+      </button>
+    </form>
+    <p class="clinical-login-switch">
+      <?= $page==='connexion'
+        ? 'Pas encore de compte ? <a href="index.php?page=inscription">Créer un compte donneur</a>'
+        : 'Déjà inscrit ? <a href="index.php?page=connexion">Se connecter</a>' ?>
+    </p>
+  </div>
+
+  <aside class="clinical-login-support" data-reveal style="--reveal-delay:120ms">
+    <h2>Vos services santé au même endroit</h2>
+    <p>Un seul compte sécurisé pour suivre vos collectes de sang, réserver vos consultations et accéder à vos résultats biologiques.</p>
+    <ul class="clinical-support-list">
+      <li>
+        <span class="clinical-support-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.7 6 11a6 6 0 1 1-12 0c0-4.3 6-11 6-11Z"/></svg>
+        </span>
+        <div>
+          <strong>Collectes & carte QR donneur</strong>
+          <span>Réservez un créneau 24h et suivez votre délai de récupération de 12 semaines.</span>
+        </div>
+      </li>
+      <li>
+        <span class="clinical-support-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </span>
+        <div>
+          <strong>Rendez-vous & prélèvements</strong>
+          <span>Prenez rendez-vous avec un praticien ou demandez une analyse au labo / à domicile.</span>
+        </div>
+      </li>
+      <li>
+        <span class="clinical-support-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        </span>
+        <div>
+          <strong>Comptes rendus confidentiels</strong>
+          <span>Consultez vos bilans validés par les centres et laboratoires partenaires.</span>
+        </div>
+      </li>
+    </ul>
+  </aside>
+</section>
 
 <?php elseif (in_array($page,['profil','mon-qr','mes-examens','sos','sos-nouveau'],true)): require __DIR__.'/extra.php'; ?>
 <?php elseif (in_array($page,['annuaire','annuaire-detail','rendez-vous','pharmacies','laboratoires'],true)): require __DIR__.'/modules.php'; ?>

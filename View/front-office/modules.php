@@ -414,10 +414,13 @@
 
   <section class="panel" style="margin-top:0">
     <div class="panel-heading">
-      <h2>Catalogue des analyses médicales</h2>
+      <div>
+        <h2>Catalogue des analyses médicales</h2>
+        <span class="muted"><?= count($moduleData['analyses'] ?? []) ?> analyse(s) disponible(s)</span>
+      </div>
       <form method="get" action="index.php" class="inline-role-form">
         <input type="hidden" name="page" value="laboratoires">
-        <select name="type" onchange="this.form.submit()">
+        <select name="type" onchange="this.form.submit()" aria-label="Filtrer par type d’échantillon">
           <option value="">Tous les échantillons</option>
           <?php foreach (AnalyseMedicale::TYPES_ECHANTILLON as $te): ?>
             <option value="<?= e($te) ?>" <?= ($_GET['type'] ?? '') === $te ? 'selected' : '' ?>><?= e($te) ?></option>
@@ -425,28 +428,52 @@
         </select>
       </form>
     </div>
-    <div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Analyse</th><th>Laboratoire</th><th>Échantillon</th><th>À jeun</th><th>Délai</th><th>Prix</th></tr></thead>
-      <tbody>
-      <?php foreach ($moduleData['analyses'] ?? [] as $an): ?>
-        <tr>
-          <td><strong><?= e($an['nom']) ?></strong><small><?= e($an['description']) ?></small></td>
-          <td>
-            <?php if (!empty($an['laboratoire_nom'])): ?>
-              <a class="text-link" href="index.php?page=annuaire-detail&id=<?= (int)$an['etablissement_id'] ?>"><?= e($an['laboratoire_nom']) ?></a>
-              <small><?= e($an['laboratoire_ville'] ?? '') ?></small>
-            <?php else: ?>
-              <span class="muted">Laboratoire partenaire</span>
+    <?php if (!empty($moduleData['analyses'])): ?>
+    <ul class="clinical-result-list">
+      <?php foreach ($moduleData['analyses'] as $an): ?>
+      <li class="clinical-result">
+        <div class="clinical-result-analysis">
+          <div class="clinical-result-title-row">
+            <h3><?= e($an['nom']) ?></h3>
+            <div class="clinical-result-tags">
+              <span class="clinical-pill clinical-pill-sample"><span class="clinical-pill-dot" aria-hidden="true"></span><?= e($an['type_echantillon']) ?></span>
+              <?php if ((int)$an['a_jeun']): ?>
+                <span class="clinical-pill clinical-pill-fasting">À jeun requis</span>
+              <?php else: ?>
+                <span class="clinical-pill clinical-pill-ok">Sans jeûne</span>
+              <?php endif; ?>
+              <span class="clinical-pill clinical-pill-delay"><?= (int)$an['delai_heures'] ?> h</span>
+            </div>
+          </div>
+          <?php if (!empty($an['description'])): ?><p><?= e($an['description']) ?></p><?php endif; ?>
+        </div>
+        <div class="clinical-result-lab">
+          <?php if (!empty($an['laboratoire_nom'])): ?>
+            <a href="index.php?page=annuaire-detail&id=<?= (int)$an['etablissement_id'] ?>"><?= e($an['laboratoire_nom']) ?></a>
+            <?php if (!empty($an['laboratoire_ville'])): ?>
+              <span class="clinical-lab-city">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <?= e($an['laboratoire_ville']) ?>
+              </span>
             <?php endif; ?>
-          </td>
-          <td><span class="pill"><?= e($an['type_echantillon']) ?></span></td>
-          <td><?= (int)$an['a_jeun'] ? '<span class="badge-inline badge-warn">À jeun requis</span>' : '<span class="badge-inline badge-ok">Non requis</span>' ?></td>
-          <td><?= (int)$an['delai_heures'] ?> h</td>
-          <td><strong><?= number_format((float)$an['prix'], 2, ',', ' ') ?> DT</strong></td>
-        </tr>
+          <?php else: ?>
+            <strong>Laboratoire partenaire</strong>
+          <?php endif; ?>
+        </div>
+        <div class="clinical-result-action">
+          <div class="clinical-result-price">
+            <strong><?= number_format((float)$an['prix'], 2, ',', ' ') ?> DT</strong>
+          </div>
+          <a class="clinical-booking-link" href="#reserver-analyse" data-select-analyse="<?= (int)$an['id'] ?>">
+            Réserver <span class="clinical-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </li>
       <?php endforeach; ?>
-      </tbody>
-    </table></div>
+    </ul>
+    <?php else: ?>
+      <div class="empty-state"><h2>Aucune analyse trouvée</h2><p>Essayez un autre type d’échantillon.</p></div>
+    <?php endif; ?>
   </section>
 
   <section class="panel" id="reserver-analyse">
