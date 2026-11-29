@@ -1,7 +1,7 @@
 <aside class="sidebar" id="backoffice-sidebar">
   <div class="sidebar-brand-row">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 20.6c-2.2-2.2-9-7.1-9-12.2C3 4.8 7.5 2.7 12 6.8c4.5-4.1 9-2 9 1.6 0 5.1-6.8 10-9 12.2Z"/></svg></span>
       <span><strong>BloodLink</strong><small>Laboratoires & Analyses</small></span>
     </div>
     <button type="button" class="sidebar-collapse-mini" data-toggle-sidebar aria-label="Replier le menu latéral" title="Replier le menu">«</button>

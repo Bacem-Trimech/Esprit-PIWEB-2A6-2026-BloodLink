@@ -71,7 +71,7 @@
   <section class="panel form-panel" style="max-width:680px;margin:24px auto">
     <span class="eyebrow">PRÉLÈVEMENT AU LABORATOIRE OU À DOMICILE</span>
     <h1 style="margin:6px 0 8px">Demander un prélèvement</h1>
-    <p class="muted" style="margin:0 0 18px">Choisissez votre analyse, la date et l’horaire souhaités en format 24h.</p>
+    <p class="muted" style="margin:0 0 18px">Choisissez votre analyse, la date et l’horaire souhaités.</p>
     <?php if (!$viewData['analyses']): ?>
       <p class="muted">Aucune analyse n’est actuellement disponible.</p>
     <?php else: ?>
