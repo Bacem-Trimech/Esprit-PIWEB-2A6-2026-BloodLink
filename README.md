@@ -1,73 +1,119 @@
-# Esprit-PIWEB-2A6-2026-BloodLink — Module Annuaire Médical & Authentification
+# Esprit-PIWEB-2A6-2026-BloodLink — Module Annuaire Médical
 
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-PDO-4479A1?style=flat-square&logo=mysql&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-MVC-D92735?style=flat-square)
 ![Esprit](https://img.shields.io/badge/Esprit%20School%20of%20Engineering-2A6%20PIWEB-B91C1C?style=flat-square)
 
+Module **Annuaire Médical (Établissements de santé & Services médicaux)** et **Authentification / Connexion & Redirection par Rôle** développé à **Esprit School of Engineering** (PIWEB – 2A6, année universitaire 2026–2027) dans le cadre de la plateforme **BloodLink**.
+
+---
+
+## Table des Matières
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting Started](#getting-started)
+- [Academic Context](#academic-context)
+- [Contributors](#contributors)
+- [Acknowledgments](#acknowledgments)
+- [Licence](#licence)
+- [Base de Données & Schéma](#base-de-données--schéma)
+
+---
+
 ## Overview
 
-Module **Annuaire Médical & Services de Santé** + **Authentification (Connexion / Déconnexion / Redirection par rôle)** développé à **Esprit School of Engineering – Tunisia** dans le cadre du module **PIWEB – 2A6 (2026–2027)** pour la plateforme **BloodLink**.
+| Espace | Actions principales |
+| :--- | :--- |
+| **Visiteur / Patient (`DONNEUR`)** | Recherche et filtrage des établissements (hôpital, clinique, polyclinique, pharmacie, laboratoire) par type, ville et mot-clé, et consultation de chaque fiche établissement détaillée avec ses services médicaux. |
+| **Responsable Annuaire (`RESPONSABLE_ANNUAIRE`)** | Gestion complète Back-Office (CRUD avec modales d’édition et onglets dédiés) des établissements de santé et des services médicaux internes. |
+| **Administrateur (`ADMIN`)** | Tableau de bord synthétique de l’annuaire et accès complet à la gestion des établissements et services. |
+
+---
 
 ## Features
 
-- **Établissements de santé (`EtablissementSante`)** — Répertoire des hôpitaux, cliniques, polycliniques, pharmacies et laboratoires avec filtres (type, ville, urgences 24/7, mot-clé), fiche détaillée, ajout, modification par modale et suppression sécurisée (refusée tant que des services y sont rattachés).
-- **Services médicaux (`ServiceMedical`)** — Services internes par établissement (spécialité, horaires, téléphone direct, urgences 24/7) avec détection des doublons par établissement.
-- **Authentification (Membre 3 — User)** — Connexion avec `password_verify`, blocage des comptes désactivés, `session_regenerate_id(true)`, message neutre anti-énumération, déconnexion complète (session + cookie), inscription `DONNEUR` et redirection automatique selon le rôle (`ADMIN`, `RESPONSABLE_ANNUAIRE`, `DONNEUR`).
-- **Sécurité & Sessions (Workshop Sécurité)** — Session `BLOODLINKSESSID` (`HttpOnly`, `SameSite=Lax`, expiration 30 min), CSRF (`hash_equals`), XSS (`e()`), en-têtes CSP, PDO préparé et erreurs SQL masquées.
-- **Validation Client + Serveur** — Contrôles PHP (`Controller/*.php`) et JavaScript (`View/assets/js/validation.js`), modales réinitialisées à la fermeture sans sauvegarde.
+- **Établissements de santé (`EtablissementSante`)** — Répertoire unifié MySQL (hôpitaux, cliniques, polycliniques, pharmacies, laboratoires) avec détection des doublons, coordonnées téléphoniques `+216`, horaires, statut d’ouverture et fiche détaillée.
+- **Services médicaux (`ServiceMedical`)** — Départements internes rattachés à chaque établissement (urgences, cardiologie, pédiatrie, imagerie, etc.) avec filtrage par établissement, ajout, modification par modale et suppression.
+- **Authentification & Redirection par Rôle (`AuthController`)** — Connexion sécurisée (`password_verify`, régénération d’ID de session, message d’erreur neutre), inscription, déconnexion avec destruction complète de session et redirection automatique selon le rôle (`DONNEUR`, `RESPONSABLE_ANNUAIRE`, `ADMIN`).
+- **Sécurité, Validation & Interface** — Sessions sécurisées (`Service/Securite.php`), CSRF/XSS, validation double PHP + JavaScript, préfixe téléphonique `+216` (8 chiffres), avatar Identicon SVG 5×5, réinitialisation automatique des modales non enregistrées et thème **Light Luminous Aurora & Frosted Glass**.
+
+---
 
 ## Tech Stack
 
 ### Frontend
-- **HTML5 / CSS3** — `View/assets/css/bloodlink.css`, `View/assets/css/app.css`
-- **JavaScript ES6** — `validation.js`, `experience.js`, `forms.js`
+- **HTML5 / CSS3** — `View/assets/css/bloodlink.css`, `View/assets/css/app.css`, `View/assets/css/theme.css` (polices locales `Plus Jakarta Sans` & `Inter`)
+- **JavaScript ES6** — `View/assets/js/validation.js`, `forms.js`, `experience.js`, `design.js`
 
 ### Backend
-- **PHP 8.2+** — MVC strict (zéro SQL hors `Controller/`), Singleton PDO
+- **PHP 8.2+** — Architecture MVC stricte (zéro SQL hors `Controller/`), Singleton PDO (`Database::getConnexion()`)
 - **MySQL / MariaDB** — Base unifiée `bloodlink_piweb_2a6` (`database/database.sql`)
+
+---
 
 ## Architecture
 
 ```text
 Esprit-PIWEB-2A6-2026-BloodLink/ (branche AnnuaireMedicale)
-├── config/config.php
-├── database/database.sql
+├── config/config.php            # Connexion PDO Singleton
 ├── Model/
-│   ├── EtablissementSante.php
-│   ├── ServiceMedical.php
-│   └── Utilisateur.php
+│   ├── EtablissementSante.php   # Entité établissement de santé
+│   ├── ServiceMedical.php       # Entité service médical interne
+│   └── Utilisateur.php          # Entité utilisateur partagée (7 rôles)
 ├── Controller/
-│   ├── AnnuaireController.php   # CRUD établissements & services, filtres, stats
-│   └── AuthController.php       # Connexion, déconnexion, inscription, redirection par rôle
-├── Service/Securite.php         # Sessions, CSRF, XSS, en-têtes HTTP, RBAC
+│   ├── AnnuaireController.php   # CRUD Établissements & Services + recherche
+│   └── AuthController.php       # Connexion, déconnexion, inscription & redirection par rôle
+├── Service/Securite.php         # Sessions, CSRF, XSS, en-têtes HTTP & RBAC
 ├── View/
-│   ├── assets/                  # CSS, JS, images
-│   ├── uploads/
-│   ├── front-office/            # layout.php, page.php, includes/
-│   └── back-office/             # layout.php, page.php, partials/
-└── index.php                    # Routeur frontal sécurisé
+│   ├── front-office/            # includes/ + annuaire public & fiche établissement
+│   ├── back-office/             # partials/ + administration établissements & services
+│   ├── assets/                  # CSS (bloodlink.css, app.css, theme.css), JS, polices & images
+│   └── uploads/
+├── database/database.sql        # Script SQL complet de la base unifiée
+└── index.php                    # Routeur frontal
 ```
 
-## Contributors
-
-- **Khalil Talbi** — Module `AnnuaireMedicale` (`EtablissementSante`, `ServiceMedical`) & Authentification (`AuthController`)
-
-## Academic Context
-
-Developed at **Esprit School of Engineering – Tunisia** — **PIWEB · 2A6 · 2026–2027**.
+---
 
 ## Getting Started
 
-1. Cloner le dépôt dans `C:\xampp\htdocs` et basculer sur la branche :
+### Installation
+
+1. **Cloner la branche `AnnuaireMedicale`** dans `C:\xampp\htdocs` :
    ```bash
-   git clone https://github.com/Bacem-Trimech/Esprit-PIWEB-2A6-2026-BloodLink.git
+   git clone -b AnnuaireMedicale https://github.com/Bacem-Trimech/Esprit-PIWEB-2A6-2026-BloodLink.git
    cd Esprit-PIWEB-2A6-2026-BloodLink
-   git checkout AnnuaireMedicale
    ```
-2. Démarrer **Apache** et **MySQL** dans XAMPP.
-3. Importer `database/database.sql` dans `http://localhost/phpmyadmin`.
-4. Ouvrir `http://localhost/Esprit-PIWEB-2A6-2026-BloodLink/index.php`.
+2. **Démarrer Apache et MySQL** dans XAMPP.
+3. **Importer `database/database.sql`** dans `http://localhost/phpmyadmin`.
+4. **Ouvrir l’application** :
+   ```text
+   http://localhost/Esprit-PIWEB-2A6-2026-BloodLink/
+   ```
+
+### Utilisation
+
+- Vérifier PHP : `php -v` (PHP 8.2+ recommandé).
+- Parcourir librement l’annuaire public ou se connecter en tant que **`RESPONSABLE_ANNUAIRE`** / **`ADMIN`** pour administrer les établissements et services.
+
+---
+
+## Academic Context
+
+Developed at **Esprit School of Engineering – Tunisia**  
+**PIWEB – 2A6 | Academic Year 2026–2027**
+
+---
+
+## Contributors
+
+- **Khalil Talbi** — Module `AnnuaireMedicale` (`EtablissementSante`, `ServiceMedical`) & Authentification / Redirection par Rôle (`AuthController`)
+
+---
 
 ## Acknowledgments
 
@@ -75,40 +121,26 @@ Developed at **Esprit School of Engineering – Tunisia** — **PIWEB · 2A6 · 
 
 ---
 
-## Entités & Diagramme de Classes
+## Licence
 
-| Entité | Table SQL | Rôle principal |
-| :--- | :--- | :--- |
-| **`EtablissementSante`** | `etablissements_sante` | Hôpital, clinique, polyclinique, pharmacie ou laboratoire du répertoire. |
-| **`ServiceMedical`** | `services_medicaux` | Service interne d’un établissement (spécialité, horaires, urgences 24/7). |
-| **`Utilisateur`** | `utilisateurs` | Compte unifié (7 rôles) authentifié via `AuthController`. |
+Projet académique réalisé à **Esprit School of Engineering** (année universitaire 2026–2027).
+
+---
+
+## Base de Données & Schéma
+
+### Tables utilisées par le module `AnnuaireMedicale`
+
+| Table SQL | Entité MVC | Clés (PK / FK) | Rôle |
+| :--- | :--- | :--- | :--- |
+| `etablissements_sante` | `EtablissementSante` | `PK id` | Répertoire central des hôpitaux, cliniques, pharmacies et laboratoires |
+| `services_medicaux` | `ServiceMedical` | `PK id`, `FK etablissement_id → etablissements_sante` | Services médicaux rattachés à chaque établissement |
+| `utilisateurs` | `Utilisateur` | `PK id` | Comptes utilisateurs et rôles pour l’authentification |
+
+### Schéma relationnel
 
 ```mermaid
 classDiagram
-    class EtablissementSante {
-        +int id
-        +string nom
-        +string type
-        +string ville
-        +string adresse
-        +string telephone
-        +string email
-    }
-    class ServiceMedical {
-        +int id
-        +int etablissement_id
-        +string nom
-        +string specialite
-        +string horaires
-        +bool est_urgence
-    }
-    class Utilisateur {
-        +int id
-        +string nom
-        +string email
-        +string role
-        +bool actif
-    }
-    EtablissementSante "1" --> "*" ServiceMedical : contient
-    Utilisateur ..> EtablissementSante : consulte / gère
+    EtablissementSante "1" --> "0..*" ServiceMedical : propose
+    Utilisateur "0..1" ..> "0..*" EtablissementSante : administre
 ```
