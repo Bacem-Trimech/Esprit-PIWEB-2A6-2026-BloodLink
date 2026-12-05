@@ -141,11 +141,11 @@ window.bloodlinkInitValidation=()=>{
         const isNew=kind==='rendez-vous'||!value('id')||Number(value('id'))===0;
         if(!value('id_praticien')) add('id_praticien','Sélectionnez un praticien.');
         const dt=value('date_rendezvous');
-        const today=new Date().toISOString().slice(0,10);
+        const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
         if(!dt) add('date_rendezvous','Choisissez une date de rendez-vous.');
         else if(isNew&&dt<today) add('date_rendezvous','La date ne peut pas être dans le passé.');
         const hm=value('heure_rendezvous').slice(0,5);
-        if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hm)||hm<'07:00'||hm>'21:00') add('heure_rendezvous','Choisissez un horaire valide en 24h (07:00 à 21:00).');
+        if(!/^(?:[01]\d|2[0-3]):(?:00|30)$/.test(hm)||hm<'07:00'||hm>'21:00') add('heure_rendezvous','Choisissez un créneau proposé toutes les 30 minutes (07:00 à 21:00).');
         if(value('motif').length<4||value('motif').length>500) add('motif','Précisez le motif (4 à 500 caractères).');
         if(value('patient_telephone')&&!/^[+0-9 ()-]{8,30}$/.test(value('patient_telephone'))) add('patient_telephone','Numéro de téléphone invalide.');
         if(kind==='rendez-vous-admin'&&!value('utilisateur_id')&&value('patient_nom').length<2) add('patient_nom','Saisissez le nom du patient ou sélectionnez un compte.');

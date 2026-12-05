@@ -154,7 +154,7 @@ $horaires24h[] = '21:00';
             </div>
             <div class="field">
               <label for="rdv-date">Date souhaitée</label>
-              <input id="rdv-date" name="date_rendezvous" type="date" min="<?= date('Y-m-d') ?>" value="<?= e((string)($_POST['date_rendezvous'] ?? date('Y-m-d', strtotime('+1 day')))) ?>">
+              <input id="rdv-date" name="date_rendezvous" type="date" min="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d', strtotime('+1 year')) ?>" value="<?= e((string)($_POST['date_rendezvous'] ?? date('Y-m-d', strtotime('+1 day')))) ?>">
             </div>
             <div class="field">
               <label for="rdv-heure">Horaire</label>

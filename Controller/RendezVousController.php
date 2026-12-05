@@ -167,7 +167,24 @@ final class RendezVousController
         $userRaw = trim((string)($post['utilisateur_id'] ?? ''));
         $userId = ($userRaw !== '' && ctype_digit($userRaw) && (int)$userRaw > 0) ? (int)$userRaw : null;
 
-        $errors = $this->validerCreneau($idPraticien, $date, $heure, $motif, $telephone, $id === null || $id <= 0);
+        $dateHeureModifiee = true;
+        if ($id !== null && $id > 0) {
+            $ancien = connexion()->prepare('SELECT date_rendezvous, heure_rendezvous FROM rendez_vous WHERE id_rendezvous = ?');
+            $ancien->execute([$id]);
+            $ancienneLigne = $ancien->fetch();
+            if (!$ancienneLigne) return ['Rendez-vous introuvable.'];
+            $dateHeureModifiee = (string)$ancienneLigne['date_rendezvous'] !== $date
+                || substr((string)$ancienneLigne['heure_rendezvous'], 0, 5) !== substr($heure, 0, 5);
+        }
+
+        $errors = $this->validerCreneau(
+            $idPraticien,
+            $date,
+            $heure,
+            $motif,
+            $telephone,
+            $id === null || $id <= 0 || $dateHeureModifiee
+        );
         if (!in_array($statut, RendezVous::STATUTS, true)) {
             $errors[] = 'Statut de rendez-vous invalide.';
         }
@@ -188,8 +205,13 @@ final class RendezVousController
         if ($errors) return $errors;
 
         $heureSql = strlen($heure) === 5 ? $heure . ':00' : $heure;
-        if ($statut !== 'Annulé' && $this->creneauDejaPrisPraticien($idPraticien, $date, $heureSql, $id)) {
-            return ['Ce praticien a déjà un autre rendez-vous actif à cette date et cet horaire.'];
+        if ($statut !== 'Annulé') {
+            if ($this->creneauDejaPrisPraticien($idPraticien, $date, $heureSql, $id)) {
+                return ['Ce praticien a déjà un autre rendez-vous actif à cette date et cet horaire.'];
+            }
+            if ($userId !== null && $this->creneauDejaPrisPatient($userId, $date, $heureSql, $id)) {
+                return ['Ce patient a déjà un autre rendez-vous actif à cette date et cet horaire.'];
+            }
         }
 
         try {
@@ -307,12 +329,15 @@ final class RendezVousController
             }
         }
 
-        if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $heure)) {
+        if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heure)) {
             $errors[] = 'Horaire invalide (format 24h HH:MM attendu).';
         } else {
             $hm = substr($heure, 0, 5);
+            $minutes = (int)substr($hm, 3, 2);
             if ($hm < '07:00' || $hm > '21:00') {
                 $errors[] = 'Les consultations sont ouvertes entre 07:00 et 21:00 (format 24h).';
+            } elseif (!in_array($minutes, [0, 30], true) || ($hm === '21:00' && $minutes !== 0)) {
+                $errors[] = 'Choisissez un créneau proposé, toutes les 30 minutes.';
             } elseif ($exigerFutur && $dateObj && $dateObj->format('Y-m-d') === date('Y-m-d') && $hm <= date('H:i')) {
                 $errors[] = 'Cet horaire est déjà passé pour aujourd’hui.';
             }
@@ -343,13 +368,17 @@ final class RendezVousController
         return (bool)$q->fetch();
     }
 
-    private function creneauDejaPrisPatient(int $userId, string $date, string $heureSql): bool
+    private function creneauDejaPrisPatient(int $userId, string $date, string $heureSql, ?int $excludeId = null): bool
     {
-        $q = connexion()->prepare(
-            "SELECT id_rendezvous FROM rendez_vous
-             WHERE utilisateur_id = ? AND date_rendezvous = ? AND heure_rendezvous = ? AND statut <> 'Annulé'"
-        );
-        $q->execute([$userId, $date, $heureSql]);
+        $sql = "SELECT id_rendezvous FROM rendez_vous
+                WHERE utilisateur_id = ? AND date_rendezvous = ? AND heure_rendezvous = ? AND statut <> 'Annulé'";
+        $params = [$userId, $date, $heureSql];
+        if ($excludeId !== null && $excludeId > 0) {
+            $sql .= ' AND id_rendezvous <> ?';
+            $params[] = $excludeId;
+        }
+        $q = connexion()->prepare($sql);
+        $q->execute($params);
         return (bool)$q->fetch();
     }
 }

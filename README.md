@@ -148,3 +148,13 @@ classDiagram
     Praticien "1" --> "0..*" RendezVous : planifie
     Utilisateur "0..1" --> "0..*" RendezVous : prend
 ```
+
+## Correctifs de validation des rendez-vous
+
+- Les horaires acceptés côté serveur sont strictement les créneaux de 30 minutes proposés dans le formulaire, entre 07:00 et 21:00.
+- La date de réservation côté navigateur est limitée à aujourd'hui et à 12 mois à l'avance ; le serveur reste la validation de référence.
+- La gestion administrative empêche désormais de réserver le même créneau pour un patient déjà lié à un autre rendez-vous actif.
+- Lorsqu'un rendez-vous historique est uniquement modifié (sans changer sa date ni son heure), il reste possible de mettre à jour ses informations ou son statut. Si son créneau est déplacé, la nouvelle date doit être future.
+- La validation JavaScript calcule la date locale du navigateur, sans décalage UTC.
+
+Les fichiers PHP ont été vérifiés avec `php -l` et les fichiers JavaScript avec `node --check`.
