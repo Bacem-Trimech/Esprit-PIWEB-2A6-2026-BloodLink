@@ -192,6 +192,7 @@ CREATE TABLE IF NOT EXISTS praticiens (
   nom VARCHAR(100) NOT NULL,
   prenom VARCHAR(100) NOT NULL,
   specialite VARCHAR(100) NOT NULL,
+  jours_travail VARCHAR(100) NOT NULL DEFAULT '1,2,3,4,5',
   telephone VARCHAR(30) NULL,
   email VARCHAR(150) NULL,
   adresse VARCHAR(255) NULL,

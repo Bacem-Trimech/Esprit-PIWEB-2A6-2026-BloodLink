@@ -304,6 +304,65 @@ final class RendezVousController
         return [];
     }
 
+    public function creneauxDisponibles(int $idPraticien, string $date): array
+    {
+        if ($idPraticien <= 0) {
+            return ['ok' => false, 'message' => 'Sélectionnez un praticien.', 'creneaux' => []];
+        }
+
+        $dateObj = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        if (!$dateObj || $dateObj->format('Y-m-d') !== $date || $dateObj < new DateTimeImmutable('today')) {
+            return ['ok' => false, 'message' => 'Choisissez une date valide dans le futur.', 'creneaux' => []];
+        }
+
+        $q = connexion()->prepare('SELECT jours_travail FROM praticiens WHERE id_praticien = ?');
+        $q->execute([$idPraticien]);
+        $praticien = $q->fetch();
+        if (!$praticien) {
+            return ['ok' => false, 'message' => 'Praticien introuvable.', 'creneaux' => []];
+        }
+
+        $jours = array_filter(array_map('intval', explode(',', (string)$praticien['jours_travail'])));
+        if (!in_array((int)$dateObj->format('N'), $jours, true)) {
+            return ['ok' => true, 'message' => 'Ce praticien ne travaille pas ce jour-là.', 'creneaux' => []];
+        }
+
+        $q = connexion()->prepare(
+            "SELECT heure_rendezvous FROM rendez_vous
+             WHERE id_praticien = ? AND date_rendezvous = ? AND statut <> 'Annulé'"
+        );
+        $q->execute([$idPraticien, $date]);
+        $pris = array_map(static fn(array $row): string => substr((string)$row['heure_rendezvous'], 0, 5), $q->fetchAll());
+
+        $creneaux = [];
+        for ($minutes = 7 * 60; $minutes <= 21 * 60; $minutes += 30) {
+            $heure = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+            if ($date === date('Y-m-d') && $heure <= date('H:i')) {
+                continue;
+            }
+            if (!in_array($heure, $pris, true)) {
+                $creneaux[] = $heure;
+            }
+        }
+
+        return [
+            'ok' => true,
+            'message' => $creneaux ? 'Créneaux disponibles.' : 'Aucun créneau disponible pour cette date.',
+            'creneaux' => $creneaux,
+        ];
+    }
+
+    private function praticienTravailleLe(int $idPraticien, DateTimeImmutable $date): bool
+    {
+        $q = connexion()->prepare('SELECT jours_travail FROM praticiens WHERE id_praticien = ?');
+        $q->execute([$idPraticien]);
+        $jours = $q->fetchColumn();
+        if ($jours === false) return false;
+
+        $joursAutorises = array_filter(array_map('intval', explode(',', (string)$jours)));
+        return in_array((int)$date->format('N'), $joursAutorises, true);
+    }
+
     private function validerCreneau(int $idPraticien, string $date, string $heure, string $motif, string $telephone, bool $exigerFutur): array
     {
         $errors = [];
@@ -319,13 +378,18 @@ final class RendezVousController
         $dateObj = DateTimeImmutable::createFromFormat('Y-m-d', $date);
         if (!$dateObj || $dateObj->format('Y-m-d') !== $date) {
             $errors[] = 'Date de rendez-vous invalide (format AAAA-MM-JJ).';
-        } elseif ($exigerFutur) {
+        } else {
+            if ($idPraticien > 0 && !$this->praticienTravailleLe($idPraticien, $dateObj)) {
+                $errors[] = 'Ce praticien ne travaille pas le jour sélectionné. Choisissez une autre date.';
+            }
+            if ($exigerFutur) {
             $today = new DateTimeImmutable('today');
             $maxDate = $today->modify('+1 year');
             if ($dateObj < $today) {
                 $errors[] = 'La date du rendez-vous ne peut pas être dans le passé.';
             } elseif ($dateObj > $maxDate) {
                 $errors[] = 'La réservation est limitée à 12 mois à l’avance.';
+            }
             }
         }
 

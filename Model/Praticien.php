@@ -27,7 +27,8 @@ final class Praticien
         private ?int $etablissementId = null,
         private ?string $etablissementNom = null,
         private ?string $etablissementVille = null,
-        private int $nbRendezVous = 0
+        private int $nbRendezVous = 0,
+        private string $joursTravail = '1,2,3,4,5'
     ) {}
 
     public static function fromArray(array $row): self
@@ -43,7 +44,8 @@ final class Praticien
             isset($row['etablissement_id']) && $row['etablissement_id'] !== '' ? (int)$row['etablissement_id'] : null,
             isset($row['etablissement_nom']) && $row['etablissement_nom'] !== '' ? (string)$row['etablissement_nom'] : null,
             isset($row['etablissement_ville']) && $row['etablissement_ville'] !== '' ? (string)$row['etablissement_ville'] : null,
-            (int)($row['nb_rendezvous'] ?? 0)
+            (int)($row['nb_rendezvous'] ?? 0),
+            (string)($row['jours_travail'] ?? '1,2,3,4,5')
         );
     }
 
@@ -61,6 +63,7 @@ final class Praticien
             'etablissement_nom' => $this->etablissementNom,
             'etablissement_ville' => $this->etablissementVille,
             'nb_rendezvous' => $this->nbRendezVous,
+            'jours_travail' => $this->joursTravail,
         ];
     }
 
@@ -84,4 +87,6 @@ final class Praticien
     public function getEtablissementNom(): ?string { return $this->etablissementNom; }
     public function getEtablissementVille(): ?string { return $this->etablissementVille; }
     public function getNbRendezVous(): int { return $this->nbRendezVous; }
+    public function getJoursTravail(): string { return $this->joursTravail; }
+    public function setJoursTravail(string $jours): void { $this->joursTravail = $jours; }
 }

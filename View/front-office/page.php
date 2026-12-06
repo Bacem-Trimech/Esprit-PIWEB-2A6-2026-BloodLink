@@ -1,6 +1,16 @@
 <?php
 $flashNotice = $notice ?? '';
 $pageErrors = $errors ?? [];
+$rdvDans24h = static function (array $rdv): bool {
+    if (!in_array($rdv['statut'] ?? '', ['En attente', 'Confirmé'], true)) return false;
+    try {
+        $debut = new DateTimeImmutable((string)$rdv['date_rendezvous'] . ' ' . (string)$rdv['heure_rendezvous']);
+        $maintenant = new DateTimeImmutable();
+        return $debut > $maintenant && $debut <= $maintenant->modify('+24 hours');
+    } catch (Throwable) {
+        return false;
+    }
+};
 $horaires24h = [];
 for ($h = 7; $h <= 20; $h++) {
     $horaires24h[] = sprintf('%02d:00', $h);
@@ -158,11 +168,10 @@ $horaires24h[] = '21:00';
             </div>
             <div class="field">
               <label for="rdv-heure">Horaire</label>
-              <select id="rdv-heure" name="heure_rendezvous">
-                <?php foreach ($horaires24h as $hm): ?>
-                  <option value="<?= e($hm) ?>" <?= $selectedHeure === $hm ? 'selected' : '' ?>><?= e($hm) ?></option>
-                <?php endforeach; ?>
+              <select id="rdv-heure" name="heure_rendezvous" required data-availability-url="index.php?page=creneaux-disponibles" disabled>
+                <option value="">— Choisissez d'abord un praticien et une date —</option>
               </select>
+              <small id="rdv-disponibilite-message" class="muted" aria-live="polite">Les créneaux seront chargés selon les horaires du praticien.</small>
             </div>
             <div class="field full">
               <label for="rdv-tel">Téléphone de contact (facultatif)</label>
@@ -210,6 +219,7 @@ $horaires24h[] = '21:00';
                 <strong>Dr <?= e($r['praticien_prenom'] . ' ' . $r['praticien_nom']) ?></strong>
                 <span class="pill"><?= e($r['specialite']) ?></span>
                 <span class="badge-inline <?= $badgeClass ?>"><?= e($r['statut']) ?></span>
+                <?php if ($rdvDans24h($r)): ?><span class="badge-inline badge-warn">Rappel · moins de 24h</span><?php endif; ?>
               </div>
               <p style="margin:6px 0 4px">
                 📅 <strong><?= e(date('d/m/Y', strtotime($r['date_rendezvous']))) ?></strong> à <strong><?= e(substr((string)$r['heure_rendezvous'], 0, 5)) ?></strong>

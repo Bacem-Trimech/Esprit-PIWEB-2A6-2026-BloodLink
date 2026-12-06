@@ -24,6 +24,21 @@ $userC = new UtilisateurController();
 $praticienC = new PraticienController();
 $rdvC = new RendezVousController();
 
+if ($page === 'creneaux-disponibles' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    header('Content-Type: application/json; charset=utf-8');
+    try {
+        $result = $rdvC->creneauxDisponibles(
+            (int)($_GET['id_praticien'] ?? 0),
+            trim((string)($_GET['date'] ?? ''))
+        );
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    } catch (Throwable) {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'message' => 'Impossible de charger les créneaux.', 'creneaux' => []], JSON_UNESCAPED_UNICODE);
+    }
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fallbackPage = 'accueil';
     try {

@@ -67,6 +67,11 @@ final class PraticienController
         $telephone = trim((string)($post['telephone'] ?? ''));
         $email = mb_strtolower(trim((string)($post['email'] ?? '')));
         $adresse = trim((string)($post['adresse'] ?? ''));
+        $joursPostes = $post['jours_travail'] ?? [1, 2, 3, 4, 5];
+        if (!is_array($joursPostes)) $joursPostes = [];
+        $jours = array_values(array_unique(array_filter(array_map('intval', $joursPostes), static fn(int $jour): bool => $jour >= 1 && $jour <= 7)));
+        sort($jours);
+        $joursTravail = implode(',', $jours);
         $etabRaw = trim((string)($post['etablissement_id'] ?? ''));
         $etabId = ($etabRaw !== '' && ctype_digit($etabRaw) && (int)$etabRaw > 0) ? (int)$etabRaw : null;
 
@@ -77,6 +82,7 @@ final class PraticienController
         if ($telephone !== '' && !preg_match('/^[+0-9\s\-().]{8,30}$/', $telephone)) $errors[] = 'Numéro de téléphone invalide (8 à 30 caractères).';
         if ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150)) $errors[] = 'Adresse e-mail du praticien invalide.';
         if (mb_strlen($adresse) > 255) $errors[] = 'L’adresse ne doit pas dépasser 255 caractères.';
+        if (!$jours) $errors[] = 'Sélectionnez au moins un jour de travail.';
 
         if ($etabId !== null) {
             $chk = connexion()->prepare('SELECT id, adresse, ville FROM etablissements_sante WHERE id = ?');
@@ -99,20 +105,25 @@ final class PraticienController
             $telephone !== '' ? $telephone : null,
             $email !== '' ? $email : null,
             $adresse !== '' ? $adresse : null,
-            $etabId
+            $etabId,
+            null,
+            null,
+            0,
+            $joursTravail
         );
 
         try {
             if ($id !== null && $id > 0) {
                 $q = connexion()->prepare(
                     'UPDATE praticiens
-                     SET nom = ?, prenom = ?, specialite = ?, telephone = ?, email = ?, adresse = ?, etablissement_id = ?
+                     SET nom = ?, prenom = ?, specialite = ?, jours_travail = ?, telephone = ?, email = ?, adresse = ?, etablissement_id = ?
                      WHERE id_praticien = ?'
                 );
                 $q->execute([
                     $praticien->getNom(),
                     $praticien->getPrenom(),
                     $praticien->getSpecialite(),
+                    $praticien->getJoursTravail(),
                     $praticien->getTelephone(),
                     $praticien->getEmail(),
                     $praticien->getAdresse(),
@@ -121,13 +132,14 @@ final class PraticienController
                 ]);
             } else {
                 $q = connexion()->prepare(
-                    'INSERT INTO praticiens (nom, prenom, specialite, telephone, email, adresse, etablissement_id)
-                     VALUES (?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO praticiens (nom, prenom, specialite, jours_travail, telephone, email, adresse, etablissement_id)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
                 );
                 $q->execute([
                     $praticien->getNom(),
                     $praticien->getPrenom(),
                     $praticien->getSpecialite(),
+                    $praticien->getJoursTravail(),
                     $praticien->getTelephone(),
                     $praticien->getEmail(),
                     $praticien->getAdresse(),

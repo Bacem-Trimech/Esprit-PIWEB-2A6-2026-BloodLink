@@ -1,6 +1,16 @@
 <?php
 $flashNotice = $notice ?? '';
 $pageErrors = $errors ?? [];
+$rdvDans24h = static function (array $rdv): bool {
+    if (!in_array($rdv['statut'] ?? '', ['En attente', 'Confirmé'], true)) return false;
+    try {
+        $debut = new DateTimeImmutable((string)$rdv['date_rendezvous'] . ' ' . (string)$rdv['heure_rendezvous']);
+        $maintenant = new DateTimeImmutable();
+        return $debut > $maintenant && $debut <= $maintenant->modify('+24 hours');
+    } catch (Throwable) {
+        return false;
+    }
+};
 $horaires24h = [];
 for ($h = 7; $h <= 20; $h++) {
     $horaires24h[] = sprintf('%02d:00', $h);
@@ -286,7 +296,10 @@ $horaires24h[] = '21:00';
         <tbody>
           <?php foreach ($rdvs as $r): ?>
             <tr data-search-row>
-              <td><strong><?= e(date('d/m/Y', strtotime($r['date_rendezvous']))) ?> · <?= e(substr((string)$r['heure_rendezvous'], 0, 5)) ?></strong></td>
+              <td>
+                <strong><?= e(date('d/m/Y', strtotime($r['date_rendezvous']))) ?> · <?= e(substr((string)$r['heure_rendezvous'], 0, 5)) ?></strong>
+                <?php if ($rdvDans24h($r)): ?><small><span class="badge-inline badge-warn">Rappel · moins de 24h</span></small><?php endif; ?>
+              </td>
               <td><strong><?= e($r['patient_nom'] ?: ($r['compte_nom'] ?? 'Patient')) ?></strong><small><?= e($r['compte_email'] ?: ($r['patient_telephone'] ?? '')) ?></small></td>
               <td><strong>Dr <?= e($r['praticien_prenom'] . ' ' . $r['praticien_nom']) ?></strong><small><?= e($r['specialite']) ?><?= !empty($r['etablissement_nom']) ? ' · ' . e($r['etablissement_nom']) : '' ?></small></td>
               <td><?= e($r['motif']) ?></td>
@@ -389,6 +402,14 @@ $horaires24h[] = '21:00';
           <div class="field"><label for="pr-tel">Téléphone</label><input id="pr-tel" name="telephone" placeholder="+216 71 000 000"></div>
           <div class="field"><label for="pr-mail">E-mail</label><input id="pr-mail" name="email" type="email" placeholder="dr@clinique.tn"></div>
           <div class="field full"><label for="pr-adr">Adresse (si cabinet indépendant)</label><input id="pr-adr" name="adresse" placeholder="Rue, avenue, ville…"></div>
+          <div class="field full">
+            <label>Jours de travail</label>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <?php foreach ([1=>'Lun',2=>'Mar',3=>'Mer',4=>'Jeu',5=>'Ven',6=>'Sam',7=>'Dim'] as $jour=>$libelle): ?>
+                <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" name="jours_travail[]" value="<?= $jour ?>" checked> <?= $libelle ?></label>
+              <?php endforeach; ?>
+            </div>
+          </div>
         </div>
         <div class="form-actions"><button class="button button-primary" type="submit">+ Ajouter le praticien</button></div>
       </form>
@@ -447,6 +468,15 @@ $horaires24h[] = '21:00';
               <div class="field"><label>Téléphone</label><input name="telephone" value="<?= e($p['telephone'] ?? '') ?>"></div>
               <div class="field"><label>E-mail</label><input name="email" type="email" value="<?= e($p['email'] ?? '') ?>"></div>
               <div class="field full"><label>Adresse</label><input name="adresse" value="<?= e($p['adresse'] ?? '') ?>"></div>
+              <div class="field full">
+                <label>Jours de travail</label>
+                <div style="display:flex;gap:12px;flex-wrap:wrap">
+                  <?php $joursSelectionnes = array_map('intval', explode(',', (string)($p['jours_travail'] ?? '1,2,3,4,5'))); ?>
+                  <?php foreach ([1=>'Lun',2=>'Mar',3=>'Mer',4=>'Jeu',5=>'Ven',6=>'Sam',7=>'Dim'] as $jour=>$libelle): ?>
+                    <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" name="jours_travail[]" value="<?= $jour ?>" <?= in_array($jour, $joursSelectionnes, true) ? 'checked' : '' ?>> <?= $libelle ?></label>
+                  <?php endforeach; ?>
+                </div>
+              </div>
             </div>
             <div class="form-actions"><button type="submit" class="button button-primary">Enregistrer les modifications</button></div>
           </form>
