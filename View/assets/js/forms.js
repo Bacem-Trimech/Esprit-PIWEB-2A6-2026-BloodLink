@@ -138,6 +138,11 @@
       else if(nm==='date_rendezvous'||nm==='date_souhaitee'){inp.min=isEdit?'2020-01-01':today;inp.max=plus1Y;}
       else if(nm==='start_date'||nm==='end_date'){inp.min=isEdit?'2020-01-01':today;inp.max=plus1Y;}
       else if(nm==='date_prelevement'){inp.min=minus5Y;inp.max=today;}
+      else if(nm==='expire_le'){
+        const plus30D=fmt(new Date(now.getFullYear(),now.getMonth(),now.getDate()+30));
+        inp.min=inp.type==='datetime-local'?`${today}T00:00`:today;
+        inp.max=inp.type==='datetime-local'?`${plus30D}T23:59`:plus30D;
+      }
       else if(nm==='debut'||nm==='fin'){
         const minD=isEdit?'2020-01-01':today;
         const maxD=plus2Y;

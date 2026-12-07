@@ -145,6 +145,12 @@ try {
                     if (!$errors) rediriger('sos');
                     http_response_code(422);
                     break;
+                case 'sos-modifier':
+                    $page='gestion-sos';
+                    $errors=$sos->modifier((int)($_POST['id']??0), $_POST);
+                    if (!$errors) rediriger('gestion-sos');
+                    http_response_code(422);
+                    break;
                 case 'sos-supprimer':
                     $page='gestion-sos';
                     $sos->supprimer((int)($_POST['id']??0));
@@ -203,7 +209,7 @@ try {
         case 'sos': $items=$sos->liste(); $tableau->compterVue(); break;
         case 'sos-nouveau': $sosEtablissements=$sos->listerEtablissements(); $tableau->compterVue(); break;
         case 'tableau-bord': $stats=$tableau->chiffres(); break;
-        case 'gestion-sos': exigerRole(['ADMIN']); $items=$sos->liste(true); break;
+        case 'gestion-sos': exigerRole(['ADMIN']); $items=$sos->liste(true); $moduleData=['etablissements'=>$sos->listerEtablissements()]; break;
         case 'parametres': $settings=$parametres->tous(); break;
         case 'inviter-responsable': exigerRole(['ADMIN']); break;
         case 'utilisateurs': $items=$users->liste(); break;
