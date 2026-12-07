@@ -1,0 +1,1 @@
+<div class="page-wrap"><div class="empty-state"><h1><?= $page==='introuvable' ? 'Page introuvable' : 'Une erreur est survenue' ?></h1><p><?= e($message) ?></p><a class="button button-primary" href="index.php">Retour à l’accueil</a></div></div>
