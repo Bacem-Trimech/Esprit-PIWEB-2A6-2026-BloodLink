@@ -130,7 +130,7 @@
     const dobMax=fmt(new Date(now.getFullYear()-18,now.getMonth(),now.getDate()));
     const dobMin=fmt(new Date(now.getFullYear()-100,now.getMonth(),now.getDate()));
     for(const inp of document.querySelectorAll('input[type="date"],input[type="datetime-local"]')){
-      const nm=inp.name||'';
+      const nm=inp.name||inp.dataset.boundSource||'';
       const form=inp.closest('form');
       const isEdit=!!(form?.elements?.namedItem('id')?.value && Number(form.elements.namedItem('id').value)>0);
       if(nm==='date_naissance'){inp.min=dobMin;inp.max=dobMax;}
@@ -138,9 +138,12 @@
       else if(nm==='date_rendezvous'||nm==='date_souhaitee'){inp.min=isEdit?'2020-01-01':today;inp.max=plus1Y;}
       else if(nm==='start_date'||nm==='end_date'){inp.min=isEdit?'2020-01-01':today;inp.max=plus1Y;}
       else if(nm==='date_prelevement'){inp.min=minus5Y;inp.max=today;}
-      else if(inp.type==='datetime-local'&&(nm==='debut'||nm==='fin')){
-        inp.min=isEdit?'2020-01-01T00:00':`${today}T00:00`;
-        inp.max=`${plus2Y}T23:59`;
+      else if(nm==='debut'||nm==='fin'){
+        const minD=isEdit?'2020-01-01':today;
+        const maxD=plus2Y;
+        inp.min=inp.type==='datetime-local'?`${minD}T00:00`:minD;
+        inp.max=inp.type==='datetime-local'?`${maxD}T23:59`:maxD;
+        if(inp.type==='date'&&inp.value&&inp.value<minD){inp.value=minD;inp.dispatchEvent(new Event('change'));}
       }else if(inp.type==='date'){
         inp.min='2020-01-01';inp.max=plus2Y;
       }else{

@@ -48,6 +48,9 @@ window.bloodlinkInitExperience=()=>{
     dateInput.type='date';
     dateInput.className='dt24-date';
     dateInput.value=initDate;
+    if(input.name) dateInput.dataset.boundSource=input.name;
+    if(input.min) dateInput.min=input.min.slice(0,10);
+    if(input.max) dateInput.max=input.max.slice(0,10);
     dateInput.setAttribute('aria-label','Date');
 
     const timeGroup=document.createElement('div');
@@ -90,6 +93,12 @@ window.bloodlinkInitExperience=()=>{
     input.after(wrap);
 
     const sync=()=>{
+      if(dateInput.min && dateInput.value && dateInput.value<dateInput.min){
+        dateInput.value=dateInput.min;
+      }
+      if(dateInput.max && dateInput.value && dateInput.value>dateInput.max){
+        dateInput.value=dateInput.max;
+      }
       if(dateInput.value){
         input.value=`${dateInput.value}T${hourSelect.value}:${minSelect.value}`;
       }else{
