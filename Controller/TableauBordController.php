@@ -26,6 +26,7 @@ final class TableauBordController
         $reservations = (int)$db->query("SELECT COUNT(*) FROM participations WHERE mode='EN_LIGNE' AND statut NOT IN ('ANNULEE','ABSENTE')")->fetchColumn();
         $visitesSurPlace = (int)$db->query("SELECT COUNT(*) FROM participations WHERE mode='SUR_PLACE' AND statut NOT IN ('ANNULEE','ABSENTE')")->fetchColumn();
         $arrivees = (int)$db->query("SELECT COUNT(*) FROM participations WHERE statut='ARRIVEE'")->fetchColumn();
+        // JOIN: participations.id -> examens_pre_don.participation_id | LEFT JOIN: dons_sang.participation_id
         $examensAptes = (int)$db->query("SELECT COUNT(*) FROM examens_pre_don WHERE decision='APTE'")->fetchColumn();
         $examensAjournes = (int)$db->query("SELECT COUNT(*) FROM examens_pre_don WHERE decision='AJOURNE'")->fetchColumn();
         $donsConfirmes = (int)$db->query('SELECT COUNT(*) FROM dons_sang')->fetchColumn();
@@ -35,6 +36,7 @@ final class TableauBordController
         $condSain = "l.statut='VALIDE' AND l.groupe_confirme IS NOT NULL AND l.vih='NON_REACTIF' AND l.vhb='NON_REACTIF' AND l.vhc='NON_REACTIF' AND l.syphilis='NON_REACTIF'";
         $condEcarte = "l.statut='CONTACT_CENTRE' OR l.vih='A_CONFIRMER' OR l.vhb='A_CONFIRMER' OR l.vhc='A_CONFIRMER' OR l.syphilis='A_CONFIRMER'";
 
+        // JOIN: dons_sang.participation_id -> resultats_laboratoire.participation_id
         $volumeValideMl = (int)$db->query("SELECT COALESCE(SUM(d.volume_ml),0) FROM dons_sang d JOIN resultats_laboratoire l ON l.participation_id=d.participation_id WHERE {$condSain}")->fetchColumn();
         $pochesValidees = (int)$db->query("SELECT COALESCE(SUM(GREATEST(1, ROUND(d.volume_ml / 450))),0) FROM dons_sang d JOIN resultats_laboratoire l ON l.participation_id=d.participation_id WHERE {$condSain}")->fetchColumn();
         $volumeEcarteMl = (int)$db->query("SELECT COALESCE(SUM(d.volume_ml),0) FROM dons_sang d JOIN resultats_laboratoire l ON l.participation_id=d.participation_id WHERE {$condEcarte}")->fetchColumn();
@@ -123,6 +125,7 @@ final class TableauBordController
             'sain' => false,
         ];
 
+        // JOIN: dons_sang.participation_id -> participations.id -> utilisateurs.id | LEFT JOIN: resultats_laboratoire.participation_id
         $donsAllRows = $db->query("
             SELECT d.id, d.volume_ml, d.effectue_le, d.numero_poche,
                    p.collecte_id, p.donneur_id,
@@ -200,6 +203,7 @@ final class TableauBordController
         }
 
         // Participations par collecte (inclut aussi les inscrits/arrivés qui n'ont pas encore de don confirmé)
+        // JOIN: participations.donneur_id -> utilisateurs.id | LEFT JOIN: examens_pre_don, dons_sang, resultats_laboratoire (sur participation_id)
         $partRows = $db->query("
             SELECT p.id, p.collecte_id, p.donneur_id, p.mode, p.statut, p.arrivee_le, p.code_confirmation,
                    u.nom, u.email,
@@ -246,6 +250,7 @@ final class TableauBordController
         }
 
         // Bilan détaillé par collecte
+        // JOIN: collectes.organisateur_id -> utilisateurs.id | LEFT JOIN: parametres_responsable, participations, examens_pre_don, dons_sang, resultats_laboratoire
         $collectesRows = $db->query("
             SELECT c.id, c.titre, c.ville, c.adresse, c.debut, c.fin, c.statut,
                    u.nom AS organisateur, COALESCE(r.nom_organisation, 'BloodLink') AS nom_organisation,
