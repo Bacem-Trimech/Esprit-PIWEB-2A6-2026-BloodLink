@@ -67,7 +67,12 @@
             <small>Horaires : <?= e($tStart) ?> – <?= e($tEnd) ?></small>
           <?php endif; ?>
         </td>
-        <td><span class="pill <?= $c['statut']==='PUBLIEE'?'':($c['statut']==='BROUILLON'?'draft':'closed') ?>"><?= e($c['statut']) ?></span></td>
+        <td>
+          <span class="pill <?= $c['statut']==='PUBLIEE'?'':($c['statut']==='BROUILLON'?'draft':'closed') ?>"><?= e($c['statut']) ?></span>
+          <?php if ($c['statut']==='PUBLIEE' && strtotime($c['fin']) < time()): ?>
+            <small class="badge-inline badge-warn" style="margin-top:4px;display:inline-flex">Expirée (masquée au public)</small>
+          <?php endif; ?>
+        </td>
         <td><strong><?= (int)$c['participations'] ?></strong> participant(s)<small><?= (int)$c['dons'] ?> poche(s)</small></td>
         <td>
           <strong class="blood-volume-highlight"><?= number_format((int)($c['volume_ml']??0),0,',',' ') ?> ml</strong>

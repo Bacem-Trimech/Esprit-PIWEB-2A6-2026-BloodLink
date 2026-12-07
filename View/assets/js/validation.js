@@ -9,6 +9,26 @@ window.bloodlinkInitValidation=()=>{
       const value=(name)=>String(field(name)?.value??'').trim();
       const add=(name,message)=>{const input=field(name);if(input) errors.push([input,message]);};
       const kind=form.dataset.validate;
+      const now=new Date();
+      const isoDay=(d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const todayIso=isoDay(now);
+      const addYears=(n)=>isoDay(new Date(now.getFullYear()+n,now.getMonth(),now.getDate()));
+      const parseRealDate=(s)=>{
+        const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+        if(!m) return null;
+        const y=+m[1],mo=+m[2],da=+m[3];
+        if(y<1900||y>2100||mo<1||mo>12||da<1||da>31) return null;
+        const dt=new Date(y,mo-1,da);
+        return (dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===da)?dt:null;
+      };
+      const parseRealDT=(s)=>{
+        const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+        if(!m) return null;
+        const y=+m[1],mo=+m[2],da=+m[3],h=+m[4],mi=+m[5];
+        if(y<1900||y>2100||h>23||mi>59) return null;
+        const dt=new Date(y,mo-1,da,h,mi,0);
+        return (dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===da)?dt:null;
+      };
       if(kind==='auth'||kind==='user'){
         if((kind==='user'||field('nom'))&&(value('nom').length<2||value('nom').length>100)) add('nom','Saisissez un nom de 2 à 100 caractères.');
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))||value('email').length>190) add('email','Saisissez une adresse e-mail valide.');
@@ -39,10 +59,9 @@ window.bloodlinkInitValidation=()=>{
         if(kind!=='sos'&&field('ville')&&(value('ville').length<2||value('ville').length>100)) add('ville','Saisissez une ville valide.');
         if(field('date_naissance')){
           const dob=value('date_naissance');
-          const now=new Date();
-          const maxDob=new Date(now.getFullYear()-18,now.getMonth(),now.getDate()).toISOString().slice(0,10);
-          const minDob=new Date(now.getFullYear()-100,now.getMonth(),now.getDate()).toISOString().slice(0,10);
-          if(!dob||dob>maxDob||dob<minDob) add('date_naissance','Date de naissance invalide (18 ans minimum).');
+          const maxDob=addYears(-18);
+          const minDob=addYears(-100);
+          if(!parseRealDate(dob)||dob>maxDob||dob<minDob) add('date_naissance','Date de naissance invalide (entre 18 et 100 ans).');
         }
       }
       if(['invitation','invitation-responsable'].includes(kind)){
@@ -79,10 +98,23 @@ window.bloodlinkInitValidation=()=>{
         if(value('titre').length<3||value('titre').length>160) add('titre','Titre invalide (3 à 160 caractères).');
         if(value('ville').length<2||value('ville').length>100) add('ville','Ville invalide (2 à 100 caractères).');
         if(value('adresse').length<5||value('adresse').length>255) add('adresse','Adresse invalide (5 à 255 caractères).');
-        if(!value('debut')||!value('fin')||value('fin')<=value('debut')) add('fin','Vérifiez les dates de la collecte.');
+        const dtD=parseRealDT(value('debut'));
+        const dtF=parseRealDT(value('fin'));
+        const isNewCollecte=!value('id')||Number(value('id'))===0;
+        const maxC=addYears(2);
+        if(!dtD) add('debut','Date/heure de début invalide (année réaliste requise).');
+        else if(isNewCollecte&&value('debut').slice(0,10)<todayIso) add('debut','La date de début d’une nouvelle collecte ne peut pas être dans le passé.');
+        else if(value('debut').slice(0,10)<'2020-01-01'||value('debut').slice(0,10)>maxC) add('debut',`Année de début irréaliste (maximum ${maxC.slice(0,4)}).`);
+        if(!dtF||(dtD&&dtF<=dtD)) add('fin','La fin doit être postérieure au début (date réelle requise).');
+        else if(value('fin').slice(0,10)>maxC) add('fin',`Date de fin trop éloignée (maximum 2 ans, jusqu’en ${maxC.slice(0,4)}).`);
+        else if(dtD&&(dtF-dtD)>90*86400000) add('fin','Une collecte ne peut pas dépasser 90 jours consécutifs.');
       }
       if(kind==='creneau'){
-        if(!value('debut')||!value('fin')||value('fin')<=value('debut')) add('fin','Vérifiez les horaires du créneau.');
+        const dtD=parseRealDT(value('debut'));
+        const dtF=parseRealDT(value('fin'));
+        const maxC=addYears(2);
+        if(!dtD||value('debut').slice(0,10)<'2020-01-01'||value('debut').slice(0,10)>maxC) add('debut','Horaire de début invalide.');
+        if(!dtF||(dtD&&dtF<=dtD)||value('fin').slice(0,10)>maxC) add('fin','Vérifiez les horaires du créneau (fin après début, année réaliste).');
         if(Number(value('capacite'))<1||Number(value('capacite'))>100) add('capacite','Indiquez une capacité entre 1 et 100.');
       }
       if(kind==='sur-place'&&!/^(?:[1-9][0-9]*|[A-Fa-f0-9]{12}|[A-Fa-f0-9]{48})$/.test(value('donneur_id'))) add('donneur_id','Saisissez un numéro de compte, un code de réservation ou un QR valide.');
@@ -117,7 +149,9 @@ window.bloodlinkInitValidation=()=>{
         }
         if(suivi==='AUTORISE'){
           if(statut!=='VALIDE') add('statut_prochain_don','Un avis favorable exige des résultats validés.');
-          if(!value('prochain_don_le')) add('prochain_don_le','Indiquez la prochaine date possible.');
+          const pDate=value('prochain_don_le');
+          const maxN=addYears(5);
+          if(!pDate||!parseRealDate(pDate)||pDate<todayIso||pDate>maxN) add('prochain_don_le',`Date du prochain don invalide (entre aujourd’hui et ${maxN}).`);
         }
       }
       if(kind==='etablissement'){
@@ -142,8 +176,11 @@ window.bloodlinkInitValidation=()=>{
       }
       if(kind==='rendez-vous'){
         if(!value('id_praticien')) add('id_praticien','Sélectionnez un praticien.');
-        if(!value('date_rendezvous')) add('date_rendezvous','Choisissez une date de rendez-vous.');
-        if(!value('heure_rendezvous')) add('heure_rendezvous','Choisissez un horaire.');
+        const dr=value('date_rendezvous');
+        const isEditRdv=!!(value('id')&&Number(value('id'))>0);
+        const maxR=addYears(1);
+        if(!parseRealDate(dr)||(!isEditRdv&&dr<todayIso)||dr<'2020-01-01'||dr>maxR) add('date_rendezvous',`Date de rendez-vous invalide (jusqu’au ${maxR}).`);
+        if(!/^(?:0[7-9]|1[0-9]|20):[0-5][0-9](?::00)?$|^21:00(?::00)?$/.test(value('heure_rendezvous'))) add('heure_rendezvous','Choisissez un horaire entre 07:00 et 21:00.');
         if(value('patient_telephone')&&!/^(?:\+216\s?)?[0-9]{8}$/.test(value('patient_telephone'))) add('patient_telephone','Saisissez exactement 8 chiffres après +216.');
         if(value('motif').length<4) add('motif','Précisez le motif (4 caractères minimum).');
       }
@@ -153,7 +190,13 @@ window.bloodlinkInitValidation=()=>{
       }
       if(kind==='garde'){
         if(!value('etablissement_id')) add('etablissement_id','Sélectionnez une pharmacie.');
-        if(!value('start_date')||!value('end_date')||value('end_date')<value('start_date')) add('end_date','Vérifiez les dates de garde.');
+        const sd=value('start_date'),ed=value('end_date');
+        const dtS=parseRealDate(sd),dtE=parseRealDate(ed);
+        const isEditG=!!(value('id')&&Number(value('id'))>0);
+        const maxG=addYears(1);
+        if(!dtS||(!isEditG&&sd<todayIso)||sd<'2020-01-01'||sd>maxG) add('start_date',`Date de début invalide (jusqu’au ${maxG}).`);
+        if(!dtE||ed<sd||ed>maxG) add('end_date',`Date de fin invalide (après début, jusqu’au ${maxG}).`);
+        else if(dtS&&(dtE-dtS)>60*86400000) add('end_date','Une garde ne peut pas dépasser 60 jours.');
       }
       if(kind==='stock'){
         const qty=Number(value('quantity'));
@@ -162,13 +205,16 @@ window.bloodlinkInitValidation=()=>{
       if(kind==='analyse'){
         if(value('nom').length<3) add('nom','Nom de l’analyse requis (3 caractères min.).');
         if(value('description').length<4) add('description','Description requise (4 caractères min.).');
-        if(Number.isNaN(Number(value('prix')))||Number(value('prix'))<=0) add('prix','Prix positif requis.');
-        if(Number(value('delai_heures'))<1) add('delai_heures','Délai minimum 1 heure.');
+        const pr=Number(value('prix'));
+        if(Number.isNaN(pr)||pr<0.5||pr>10000) add('prix','Prix invalide (entre 0,5 et 10 000 DT).');
+        const dl=Number(value('delai_heures'));
+        if(Number.isNaN(dl)||dl<1||dl>720) add('delai_heures','Délai invalide (entre 1 et 720 heures).');
       }
       if(kind==='demande-analyse'){
         if(!value('id_analyse')) add('id_analyse','Sélectionnez une analyse.');
-        if(!value('date_souhaitee')) add('date_souhaitee','Choisissez une date de prélèvement.');
-        if(!/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value('heure_souhaitee'))) add('heure_souhaitee','Saisissez une heure au format 24h (ex. 09:30).');
+        const ds=value('date_souhaitee'),maxD=addYears(1);
+        if(!parseRealDate(ds)||ds<todayIso||ds>maxD) add('date_souhaitee',`Date invalide (entre aujourd’hui et ${maxD}).`);
+        if(!/^(?:0[6-9]|1[0-9]|20):[0-5][0-9]$|^21:00$/.test(value('heure_souhaitee'))) add('heure_souhaitee','Saisissez une heure réaliste entre 06:00 et 21:00.');
         if(field('a_domicile')?.checked&&(value('adresse_domicile').length<5||value('adresse_domicile').length>255)){
           add('adresse_domicile','Indiquez une adresse de prélèvement de 5 à 255 caractères.');
         }
@@ -176,7 +222,8 @@ window.bloodlinkInitValidation=()=>{
       if(kind==='compte-rendu'){
         if(!value('id_analyse')&&!value('demande_id')) add('id_analyse','Sélectionnez une analyse ou une demande associée.');
         if(!value('utilisateur_id')&&!value('demande_id')&&value('nom_patient').length<3) add('nom_patient','Indiquez le patient (3 caractères min.) ou choisissez un compte.');
-        if(!value('date_prelevement')) add('date_prelevement','Date de prélèvement requise.');
+        const dp=value('date_prelevement'),minP=addYears(-5);
+        if(!parseRealDate(dp)||dp<minP||dp>todayIso) add('date_prelevement',`Date de prélèvement invalide (entre ${minP} et aujourd’hui).`);
         if(value('resultat').length<3) add('resultat','Saisissez le résultat de l’analyse.');
       }
       if(errors.length){

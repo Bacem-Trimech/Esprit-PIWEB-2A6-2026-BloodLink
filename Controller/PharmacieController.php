@@ -81,8 +81,19 @@ final class PharmacieController
 
         $errors = [];
         if ($etabId <= 0) $errors[] = 'Sélectionnez une pharmacie.';
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end)) $errors[] = 'Dates de garde invalides.';
-        if (!$errors && $end < $start) $errors[] = 'La date de fin doit être postérieure ou égale à la date de début.';
+        $dtStart = parseDateReelle($start);
+        $dtEnd = parseDateReelle($end);
+        $minGarde = $id > 0 ? new DateTimeImmutable('2020-01-01') : new DateTimeImmutable('today');
+        $maxGarde = (new DateTimeImmutable('today'))->modify('+1 year');
+        if (!$dtStart || !$dtEnd) {
+            $errors[] = 'Dates de garde invalides.';
+        } elseif ($dtEnd < $dtStart) {
+            $errors[] = 'La date de fin doit être postérieure ou égale à la date de début.';
+        } elseif ($dtStart < $minGarde || $dtEnd > $maxGarde) {
+            $errors[] = 'Les dates de garde doivent être réalistes (jusqu’au ' . $maxGarde->format('d/m/Y') . ').';
+        } elseif (($dtEnd->getTimestamp() - $dtStart->getTimestamp()) > 60 * 86400) {
+            $errors[] = 'Une période de garde ne peut pas dépasser 60 jours.';
+        }
         if ($errors) return $errors;
 
         if ($this->service->gardeOverlaps($etabId, $start, $end, $id)) {

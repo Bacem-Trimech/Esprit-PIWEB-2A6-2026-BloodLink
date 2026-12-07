@@ -119,7 +119,36 @@
       });
     });
   }
-  const bootForms=()=>{revealPasswords();enhancePhoneInputs();bindAvatarPreviews();};
+  function enforceDateInputBounds(){
+    const now=new Date();
+    const fmt=(d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const today=fmt(now);
+    const plus1Y=fmt(new Date(now.getFullYear()+1,now.getMonth(),now.getDate()));
+    const plus2Y=fmt(new Date(now.getFullYear()+2,now.getMonth(),now.getDate()));
+    const plus5Y=fmt(new Date(now.getFullYear()+5,now.getMonth(),now.getDate()));
+    const minus5Y=fmt(new Date(now.getFullYear()-5,now.getMonth(),now.getDate()));
+    const dobMax=fmt(new Date(now.getFullYear()-18,now.getMonth(),now.getDate()));
+    const dobMin=fmt(new Date(now.getFullYear()-100,now.getMonth(),now.getDate()));
+    for(const inp of document.querySelectorAll('input[type="date"],input[type="datetime-local"]')){
+      const nm=inp.name||'';
+      const form=inp.closest('form');
+      const isEdit=!!(form?.elements?.namedItem('id')?.value && Number(form.elements.namedItem('id').value)>0);
+      if(nm==='date_naissance'){inp.min=dobMin;inp.max=dobMax;}
+      else if(nm==='prochain_don_le'){inp.min=today;inp.max=plus5Y;}
+      else if(nm==='date_rendezvous'||nm==='date_souhaitee'){inp.min=isEdit?'2020-01-01':today;inp.max=plus1Y;}
+      else if(nm==='start_date'||nm==='end_date'){inp.min=isEdit?'2020-01-01':today;inp.max=plus1Y;}
+      else if(nm==='date_prelevement'){inp.min=minus5Y;inp.max=today;}
+      else if(inp.type==='datetime-local'&&(nm==='debut'||nm==='fin')){
+        inp.min=isEdit?'2020-01-01T00:00':`${today}T00:00`;
+        inp.max=`${plus2Y}T23:59`;
+      }else if(inp.type==='date'){
+        inp.min='2020-01-01';inp.max=plus2Y;
+      }else{
+        inp.min='2020-01-01T00:00';inp.max=`${plus2Y}T23:59`;
+      }
+    }
+  }
+  const bootForms=()=>{revealPasswords();enhancePhoneInputs();bindAvatarPreviews();enforceDateInputBounds();};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bootForms);
   else bootForms();
 
@@ -158,6 +187,7 @@
       revealPasswords();
       enhancePhoneInputs();
       bindAvatarPreviews();
+      enforceDateInputBounds();
 
       // Restaure l'onglet actif dans le poste responsable (tout en laissant la fenêtre modale fermée après sauvegarde)
       if(activeTabTarget){

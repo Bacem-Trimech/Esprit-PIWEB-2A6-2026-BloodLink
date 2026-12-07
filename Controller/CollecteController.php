@@ -245,8 +245,18 @@ final class CollecteController
         if (mb_strlen($titre) < 3 || mb_strlen($titre) > 160) $errors[] = 'Titre invalide (3 à 160 caractères).';
         if (mb_strlen($adresse) < 5 || mb_strlen($adresse) > 255) $errors[] = 'Adresse invalide (5 à 255 caractères).';
         if (mb_strlen($ville) < 2 || mb_strlen($ville) > 100) $errors[] = 'Ville invalide (2 à 100 caractères).';
-        if (!$debut || !$fin || !strtotime($debut) || !strtotime($fin) || strtotime($fin) <= strtotime($debut)) {
+        $dtDebut = parseDateHeureReelle($debut);
+        $dtFin = parseDateHeureReelle($fin);
+        $minAllowed = $id ? new DateTimeImmutable('2020-01-01 00:00:00') : new DateTimeImmutable('today 00:00:00');
+        $maxAllowed = (new DateTimeImmutable('today 23:59:59'))->modify('+2 years');
+        if (!$dtDebut || !$dtFin || $dtFin <= $dtDebut) {
             $errors[] = 'Les dates de la collecte sont invalides (la fin doit être après le début).';
+        } elseif ($dtDebut < $minAllowed) {
+            $errors[] = $id ? 'Année de début irréaliste (minimum 2020).' : 'La date de début d’une nouvelle collecte ne peut pas être dans le passé.';
+        } elseif ($dtFin > $maxAllowed) {
+            $errors[] = 'La date de fin est trop éloignée (maximum 2 ans à l’avance, jusqu’en ' . $maxAllowed->format('Y') . ').';
+        } elseif (($dtFin->getTimestamp() - $dtDebut->getTimestamp()) > 90 * 86400) {
+            $errors[] = 'Une collecte ne peut pas dépasser 90 jours consécutifs.';
         }
         if (!in_array($statut, ['BROUILLON','PUBLIEE','CLOTUREE'], true)) $errors[] = 'Statut invalide.';
 
@@ -399,7 +409,11 @@ final class CollecteController
         $collecte = $q->fetch();
         if (!$collecte) return ['Collecte introuvable.'];
         if ($collecte['statut'] === 'CLOTUREE') return ['Impossible d’ajouter un créneau à une collecte clôturée.'];
-        if (!$capacite || $capacite < 1 || $capacite > 100 || !strtotime($debut) || !strtotime($fin) || strtotime($debut) < strtotime($collecte['debut']) || strtotime($fin) > strtotime($collecte['fin']) || strtotime($fin) <= strtotime($debut)) {
+        $dtDebut = parseDateHeureReelle($debut);
+        $dtFin = parseDateHeureReelle($fin);
+        $dtColDebut = parseDateHeureReelle((string)$collecte['debut']);
+        $dtColFin = parseDateHeureReelle((string)$collecte['fin']);
+        if (!$capacite || $capacite < 1 || $capacite > 100 || !$dtDebut || !$dtFin || !$dtColDebut || !$dtColFin || $dtDebut < $dtColDebut || $dtFin > $dtColFin || $dtFin <= $dtDebut) {
             return ['Créneau invalide ou hors des horaires de collecte.'];
         }
         $dup = connexion()->prepare('SELECT COUNT(*) FROM creneaux WHERE collecte_id=? AND debut=? AND fin=?');

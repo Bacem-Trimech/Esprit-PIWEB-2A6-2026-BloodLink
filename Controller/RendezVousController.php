@@ -126,8 +126,11 @@ final class RendezVousController
 
         $errors = [];
         if ($praticienId <= 0 || !$this->trouverPraticien($praticienId)) $errors[] = 'Sélectionnez un praticien valide.';
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $date < date('Y-m-d')) $errors[] = 'Choisissez une date de rendez-vous valide (aujourd’hui ou ultérieure).';
-        if (!preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $heure)) $errors[] = 'Choisissez un horaire valide (format 24h, ex. 10:30).';
+        $dtRdv = parseDateReelle($date);
+        $todayRdv = new DateTimeImmutable('today');
+        $maxRdv = $todayRdv->modify('+1 year');
+        if (!$dtRdv || $dtRdv < $todayRdv || $dtRdv > $maxRdv) $errors[] = 'Choisissez une date de rendez-vous réaliste (entre aujourd’hui et le ' . $maxRdv->format('d/m/Y') . ').';
+        if (!preg_match('/^(?:0[7-9]|1[0-9]|20):[0-5]\d(?::00)?$|^21:00(?::00)?$/', $heure)) $errors[] = 'Choisissez un horaire valide entre 07:00 et 21:00.';
         if (mb_strlen($motif) < 4 || mb_strlen($motif) > 500) $errors[] = 'Précisez le motif de consultation (4 à 500 caractères).';
         if (mb_strlen($patientNom) < 2) $errors[] = 'Nom du patient requis.';
         if ($errors) return $errors;
@@ -161,8 +164,10 @@ final class RendezVousController
         $errors = [];
         if ($id <= 0) $errors[] = 'Rendez-vous introuvable.';
         if ($praticienId <= 0 || !$this->trouverPraticien($praticienId)) $errors[] = 'Sélectionnez un praticien valide.';
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $errors[] = 'Date invalide.';
-        if (!preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $heure)) $errors[] = 'Horaire invalide (format 24h).';
+        $dtRdvBo = parseDateReelle($date);
+        $maxRdvBo = (new DateTimeImmutable('today'))->modify('+1 year');
+        if (!$dtRdvBo || $dtRdvBo < new DateTimeImmutable('2020-01-01') || $dtRdvBo > $maxRdvBo) $errors[] = 'Date invalide (entre 2020 et le ' . $maxRdvBo->format('d/m/Y') . ').';
+        if (!preg_match('/^(?:0[7-9]|1[0-9]|20):[0-5]\d(?::00)?$|^21:00(?::00)?$/', $heure)) $errors[] = 'Horaire invalide (entre 07:00 et 21:00).';
         if (mb_strlen($motif) < 4 || mb_strlen($motif) > 500) $errors[] = 'Motif invalide (4 à 500 caractères).';
         if (mb_strlen($patientNom) < 2) $errors[] = 'Nom du patient requis.';
         if (!in_array($statut, RendezVous::STATUTS, true)) $errors[] = 'Statut invalide.';

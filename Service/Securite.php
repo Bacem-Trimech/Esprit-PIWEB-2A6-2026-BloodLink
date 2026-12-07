@@ -97,3 +97,39 @@ function rediriger(string $page): never
     header('Location: index.php?page=' . rawurlencode($page));
     exit;
 }
+
+function parseDateReelle(string $value): ?DateTimeImmutable
+{
+    $value = trim($value);
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+        return null;
+    }
+    $y = (int)$m[1];
+    $mo = (int)$m[2];
+    $d = (int)$m[3];
+    if ($y < 1900 || $y > 2100 || !checkdate($mo, $d, $y)) {
+        return null;
+    }
+    $dt = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+    return ($dt && $dt->format('Y-m-d') === $value) ? $dt : null;
+}
+
+function parseDateHeureReelle(string $value): ?DateTimeImmutable
+{
+    $clean = str_replace('T', ' ', trim($value));
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/', $clean, $m)) {
+        return null;
+    }
+    $y = (int)$m[1];
+    $mo = (int)$m[2];
+    $d = (int)$m[3];
+    $h = (int)$m[4];
+    $mi = (int)$m[5];
+    $s = isset($m[6]) ? (int)$m[6] : 0;
+    if ($y < 1900 || $y > 2100 || !checkdate($mo, $d, $y) || $h > 23 || $mi > 59 || $s > 59) {
+        return null;
+    }
+    $norm = sprintf('%04d-%02d-%02d %02d:%02d:%02d', $y, $mo, $d, $h, $mi, $s);
+    $dt = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $norm);
+    return ($dt && $dt->format('Y-m-d H:i:s') === $norm) ? $dt : null;
+}

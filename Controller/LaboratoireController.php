@@ -77,8 +77,11 @@ final class LaboratoireController
 
         $errors = [];
         if (!$analyseRow) $errors[] = 'Sélectionnez une analyse médicale valide.';
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $date < date('Y-m-d')) $errors[] = 'Choisissez une date de prélèvement valide (aujourd’hui ou ultérieure).';
-        if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heure)) $errors[] = 'Saisissez un horaire valide au format 24h (ex. 09:30).';
+        $dtDem = parseDateReelle($date);
+        $todayDem = new DateTimeImmutable('today');
+        $maxDem = $todayDem->modify('+1 year');
+        if (!$dtDem || $dtDem < $todayDem || $dtDem > $maxDem) $errors[] = 'Choisissez une date de prélèvement réaliste (entre aujourd’hui et le ' . $maxDem->format('d/m/Y') . ').';
+        if (!preg_match('/^(?:0[6-9]|1[0-9]|20):[0-5]\d$|^21:00$/', $heure)) $errors[] = 'Saisissez un horaire réaliste entre 06:00 et 21:00.';
         if ($aDomicile && (mb_strlen($adresse) < 5 || mb_strlen($adresse) > 255)) {
             $errors[] = 'Indiquez une adresse de prélèvement à domicile (5 à 255 caractères).';
         }
@@ -170,7 +173,7 @@ final class LaboratoireController
         if (mb_strlen($nom) < 3 || mb_strlen($nom) > 120) $errors[] = 'Le nom de l’analyse doit contenir entre 3 et 120 caractères.';
         if (mb_strlen($description) < 4 || mb_strlen($description) > 255) $errors[] = 'Description invalide (4 à 255 caractères).';
         if (!in_array($type, AnalyseMedicale::TYPES_ECHANTILLON, true)) $errors[] = 'Type d’échantillon invalide.';
-        if (!is_numeric($prixRaw) || (float)$prixRaw <= 0) $errors[] = 'Le prix doit être un montant positif.';
+        if (!is_numeric($prixRaw) || (float)$prixRaw < 0.5 || (float)$prixRaw > 10000) $errors[] = 'Le prix doit être compris entre 0,5 et 10 000 DT.';
         if ($delai < 1 || $delai > 720) $errors[] = 'Le délai doit être compris entre 1 et 720 heures.';
         if ($errors) return $errors;
 
@@ -240,7 +243,10 @@ final class LaboratoireController
         $errors = [];
         if ($idAnalyse <= 0) $errors[] = 'Choisissez une analyse médicale.';
         if (mb_strlen($nomPatient) < 3 || mb_strlen($nomPatient) > 120) $errors[] = 'Le nom du patient doit contenir au moins 3 caractères.';
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $datePrel) || $datePrel > date('Y-m-d')) $errors[] = 'Date de prélèvement invalide (ne peut pas être dans le futur).';
+        $dtPrel = parseDateReelle($datePrel);
+        $todayPrel = new DateTimeImmutable('today');
+        $minPrel = $todayPrel->modify('-5 years');
+        if (!$dtPrel || $dtPrel < $minPrel || $dtPrel > $todayPrel) $errors[] = 'Date de prélèvement invalide (entre ' . $minPrel->format('d/m/Y') . ' et aujourd’hui).';
         if (mb_strlen($resultat) < 3) $errors[] = 'Le résultat de l’analyse est obligatoire.';
         if (!in_array($interpretation, CompteRenduAnalyse::INTERPRETATIONS, true)) $errors[] = 'Interprétation invalide (Normal ou Anormal).';
         if ($errors) return $errors;

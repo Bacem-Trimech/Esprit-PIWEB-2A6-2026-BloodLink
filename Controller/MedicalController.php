@@ -130,8 +130,12 @@ final class MedicalController
         if ($group !== '' && !in_array($group, SosController::GROUPES, true)) throw new RuntimeException('Groupe sanguin invalide.');
         if (!in_array($status, ['EN_ATTENTE','VALIDE','CONTACT_CENTRE'], true)) throw new RuntimeException('Statut invalide.');
         if (!in_array($suivi, ['EN_COURS','AUTORISE','NON_AUTORISE'], true)) throw new RuntimeException('Statut du prochain don invalide.');
-        $dateObj = $date !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $date) : false;
-        if ($date !== '' && (!$dateObj || $dateObj->format('Y-m-d') !== $date)) throw new RuntimeException('Date du prochain don invalide.');
+        $dateObj = $date !== '' ? parseDateReelle($date) : null;
+        $todayObj = new DateTimeImmutable('today');
+        $maxNextObj = $todayObj->modify('+5 years');
+        if ($date !== '' && (!$dateObj || $dateObj < $todayObj || $dateObj > $maxNextObj)) {
+            throw new RuntimeException('Date du prochain don invalide (entre aujourd’hui et ' . $maxNextObj->format('d/m/Y') . ').');
+        }
         if ($suivi === 'AUTORISE' && ($status !== 'VALIDE' || $date === '')) {
             throw new RuntimeException('Un avis favorable exige des résultats validés et une date indiquée par le centre.');
         }
