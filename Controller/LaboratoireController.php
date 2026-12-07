@@ -45,6 +45,7 @@ final class LaboratoireController
 
     public function listerDemandes(?int $utilisateurId = null): array
     {
+        // EXTERNE JOIN: demandes_analyse.utilisateur_id -> utilisateurs.id (BloodLink) & etablissement_id -> etablissements_sante.id (Annuaire)
         $sql = 'SELECT d.*, a.nom AS analyse_nom, a.type_echantillon, a.prix,
                        e.nom AS laboratoire_nom, e.ville AS laboratoire_ville,
                        u.email AS compte_email
@@ -133,6 +134,7 @@ final class LaboratoireController
 
     public function listerComptesRendus(?int $utilisateurId = null, ?string $recherchePatient = null): array
     {
+        // EXTERNE JOIN: compte_rendu_analyse.utilisateur_id -> utilisateurs.id (BloodLink) & etablissement_id -> etablissements_sante.id (Annuaire)
         $sql = 'SELECT c.*, a.nom AS analyse_nom, a.type_echantillon, a.prix,
                        e.nom AS laboratoire_nom, e.ville AS laboratoire_ville,
                        u.nom AS compte_nom, u.email AS compte_email

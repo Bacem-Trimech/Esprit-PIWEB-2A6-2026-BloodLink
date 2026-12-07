@@ -94,6 +94,7 @@ final class RendezVousController
 
     public function listerRendezVous(?int $utilisateurId = null): array
     {
+        // EXTERNE JOIN: rendez_vous.utilisateur_id -> utilisateurs.id (BloodLink) & praticiens.etablissement_id -> etablissements_sante.id (Annuaire)
         $sql = 'SELECT r.*, p.nom AS praticien_nom, p.prenom AS praticien_prenom, p.specialite,
                        e.nom AS etablissement_nom, e.ville AS etablissement_ville,
                        u.nom AS compte_nom, u.email AS compte_email
