@@ -1414,6 +1414,23 @@ body.public-shell .page-intro p { margin: 0; max-width: 62ch; color: var(--c-ink
   outline: none !important;
 }
 .field input[readonly] { background: rgba(226, 232, 240, 0.7) !important; color: var(--c-muted) !important; }
+.datetime-24h-widget,
+.field .datetime-24h-widget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
+.datetime-24h-widget .dt24-date,
+.field .datetime-24h-widget .dt24-date { flex: 1 1 124px; min-width: 118px; padding: 10px 8px !important; }
+.dt24-time-group,
+.field .dt24-time-group { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.dt24-time-group select,
+.field .dt24-time-group select {
+  width: auto !important;
+  min-width: 58px;
+  padding: 10px 4px !important;
+  text-align: center;
+  font-weight: 750 !important;
+  font-variant-numeric: tabular-nums;
+}
+.dt24-time-group .dt24-hour,
+.field .dt24-time-group .dt24-hour { min-width: 68px; }
 
 .phone-prefix-wrap { border-color: var(--c-line-strong) !important; border-radius: 13px !important; overflow: hidden; }
 .phone-prefix-badge, .phone-prefix-code { background: linear-gradient(135deg, #daf1ff, #e6e8ff) !important; color: var(--c-indigo) !important; border-right: 1px solid var(--c-indigo-border) !important; }
@@ -1425,9 +1442,8 @@ body.public-shell .page-intro p { margin: 0; max-width: 62ch; color: var(--c-ink
 .table-wrap {
   border: 1.5px solid rgba(255, 255, 255, 0.94) !important;
   border-radius: 20px !important;
-  background: rgba(255, 255, 255, 0.8) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   box-shadow: 0 14px 32px -22px rgba(15, 35, 72, 0.16);
-  backdrop-filter: blur(14px);
 }
 .data-table th {
   background: linear-gradient(90deg, #dceeff 0%, #e7e4ff 100%) !important;
@@ -1437,7 +1453,31 @@ body.public-shell .page-intro p { margin: 0; max-width: 62ch; color: var(--c-ink
   letter-spacing: 0.06em !important;
   border-bottom: 1.5px solid rgba(148, 178, 212, 0.42) !important;
 }
-.data-table td { border-bottom: 1px solid rgba(148, 178, 212, 0.25) !important; color: var(--c-ink-soft); font-size: 0.86rem !important; }
+.data-table td {
+  border-bottom: 1px solid rgba(148, 178, 212, 0.25) !important;
+  color: var(--c-ink-soft);
+  font-size: 0.86rem !important;
+  vertical-align: middle !important;
+  transition: background-color 140ms ease;
+}
+.data-table td.table-actions {
+  display: table-cell !important;
+  vertical-align: middle !important;
+  white-space: nowrap;
+}
+.data-table td.table-actions form {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  vertical-align: middle;
+  margin: 0;
+}
+.data-table td.table-actions > * {
+  vertical-align: middle;
+}
+.data-table td.table-actions > * + * {
+  margin-left: 7px;
+}
 .data-table tbody tr:nth-child(even) td { background: rgba(218, 241, 255, 0.34); }
 .data-table tbody tr:hover td { background: rgba(199, 210, 254, 0.34) !important; }
 .data-table td strong { color: var(--c-ink) !important; }
