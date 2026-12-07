@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 final class CollecteController
@@ -45,7 +46,7 @@ final class CollecteController
         $item = $q->fetch();
         if (!$item) return null;
         $collecte = CollecteSang::fromArray($item);
-        if ($collecte->getStatut() !== 'PUBLIEE' && !in_array(utilisateur()['role'] ?? '', ['RESPONSABLE','ADMIN'], true)) return null;
+        if ($collecte->getStatut() !== 'PUBLIEE' && !in_array(utilisateur()['role'] ?? '', ['RESPONSABLE', 'ADMIN'], true)) return null;
         return $collecte->toArray();
     }
 
@@ -239,7 +240,7 @@ final class CollecteController
 
     public function sauverCollecte(array $post, ?int $id = null): array
     {
-        $user = exigerRole(['RESPONSABLE','ADMIN']);
+        $user = exigerRole(['RESPONSABLE', 'ADMIN']);
         verifierCsrf();
         $titre = trim((string)($post['titre'] ?? ''));
         $adresse = trim((string)($post['adresse'] ?? ''));
@@ -265,7 +266,7 @@ final class CollecteController
         } elseif (($dtFin->getTimestamp() - $dtDebut->getTimestamp()) > 90 * 86400) {
             $errors[] = 'Une collecte ne peut pas dépasser 90 jours consécutifs.';
         }
-        if (!in_array($statut, ['BROUILLON','PUBLIEE','CLOTUREE'], true)) $errors[] = 'Statut invalide.';
+        if (!in_array($statut, ['BROUILLON', 'PUBLIEE', 'CLOTUREE'], true)) $errors[] = 'Statut invalide.';
 
         $imageExistante = null;
         $galerieExistante = [];
@@ -403,7 +404,7 @@ final class CollecteController
 
     public function sauverCreneau(array $post): array
     {
-        $user = exigerRole(['RESPONSABLE','ADMIN']);
+        $user = exigerRole(['RESPONSABLE', 'ADMIN']);
         verifierCsrf();
         $collecteId = filter_var($post['collecte_id'] ?? null, FILTER_VALIDATE_INT);
         if (!$collecteId) return ['Collecte invalide.'];
@@ -562,7 +563,7 @@ final class CollecteController
 
     public function enregistrerSurPlace(int $collecteId, string $identifiant, ?string $dateHeure = null): void
     {
-        $user = exigerRole(['RESPONSABLE','ADMIN']);
+        $user = exigerRole(['RESPONSABLE', 'ADMIN']);
         verifierCsrf();
         $this->autoriserCollecte($collecteId, $user);
         $q = connexion()->prepare('SELECT debut,statut FROM collectes WHERE id=?');
@@ -640,7 +641,7 @@ final class CollecteController
 
     public function arriver(int $id, ?string $dateHeure = null): void
     {
-        $user = exigerRole(['RESPONSABLE','ADMIN']);
+        $user = exigerRole(['RESPONSABLE', 'ADMIN']);
         verifierCsrf();
         $this->autoriserParticipation($id, $user);
         $arriveeLe = $this->normaliserDateHeure($dateHeure);
@@ -650,7 +651,7 @@ final class CollecteController
 
     public function retirerParticipation(int $id): void
     {
-        $user = exigerRole(['RESPONSABLE','ADMIN']);
+        $user = exigerRole(['RESPONSABLE', 'ADMIN']);
         verifierCsrf();
         $this->autoriserParticipation($id, $user);
         $q = connexion()->prepare("UPDATE participations p LEFT JOIN dons_sang d ON d.participation_id=p.id SET p.statut=IF(p.statut='ARRIVEE','ABSENTE','ANNULEE') WHERE p.id=? AND p.statut IN ('CONFIRMEE','ARRIVEE') AND d.id IS NULL");
@@ -660,7 +661,7 @@ final class CollecteController
 
     public function confirmerDon(int $id, int $volumeMl, ?string $dateHeure = null): void
     {
-        $user = exigerRole(['RESPONSABLE','ADMIN']);
+        $user = exigerRole(['RESPONSABLE', 'ADMIN']);
         verifierCsrf();
         $this->autoriserParticipation($id, $user);
         if ($volumeMl <= 0) {

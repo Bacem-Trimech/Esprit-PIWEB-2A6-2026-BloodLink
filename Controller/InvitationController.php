@@ -1,11 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 final class InvitationController
 {
     public function inviterDonneur(array $post): void
     {
-        exigerRole(['RESPONSABLE','ADMIN']);
+        exigerRole(['RESPONSABLE', 'ADMIN']);
         verifierCsrf();
         if (!isset($post['consentement'])) throw new RuntimeException('Le consentement du donneur est nécessaire.');
         $this->creer($post, 'DONNEUR');

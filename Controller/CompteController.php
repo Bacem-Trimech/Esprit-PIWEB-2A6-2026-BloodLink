@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 final class CompteController
@@ -20,7 +21,7 @@ final class CompteController
         $couleur = (string)($post['avatar_couleur'] ?? '#D92735');
         $errors = [];
         if (mb_strlen($nom) < 2 || mb_strlen($nom) > 100) $errors[] = 'Le nom doit contenir 2 à 100 caractères.';
-        if (!in_array($couleur, ['#D92735','#3268DC','#15966A','#8B5CF6','#D97706'], true)) $couleur = '#D92735';
+        if (!in_array($couleur, ['#D92735', '#3268DC', '#15966A', '#8B5CF6', '#D97706'], true)) $couleur = '#D92735';
 
         // Pour un compte ADMIN ou RESPONSABLE, seuls le nom et la couleur d'avatar sont requis (pas de groupe sanguin ni date de naissance donneur)
         if ($user['role'] !== 'DONNEUR') {
@@ -42,7 +43,7 @@ final class CompteController
         if (!$d || $d->format('Y-m-d') !== $date || $d > $maxDate || $d < $minDate) {
             $errors[] = 'Date de naissance invalide (âge minimum requis : 18 ans).';
         }
-        if ($groupe !== '' && !in_array($groupe, ['O-','O+','A-','A+','B-','B+','AB-','AB+'], true)) $errors[] = 'Groupe sanguin invalide.';
+        if ($groupe !== '' && !in_array($groupe, ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'], true)) $errors[] = 'Groupe sanguin invalide.';
 
         $curAvatar = (string)($user['avatar_url'] ?? '');
         $newAvatar = $curAvatar !== '' ? $curAvatar : null;
@@ -164,7 +165,7 @@ final class CompteController
 
     public function identifierParQr(string $token): ?array
     {
-        exigerRole(['RESPONSABLE','ADMIN']);
+        exigerRole(['RESPONSABLE', 'ADMIN']);
         $token = strtolower(trim($token));
         if (!preg_match('/^[a-f0-9]{48}$/D', $token)) return null;
         $q = connexion()->prepare("SELECT id,nom,email,role,actif,telephone,ville,date_naissance,groupe_sanguin FROM utilisateurs WHERE qr_identifiant=? AND actif=1 AND role='DONNEUR'");

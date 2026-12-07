@@ -1,11 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 final class MedicalController
 {
     private function autoriser(int $participationId): array
     {
-        $staff = exigerRole(['RESPONSABLE','ADMIN']);
+        $staff = exigerRole(['RESPONSABLE', 'ADMIN']);
         // JOIN: participations.collecte_id -> collectes.id
         $q = connexion()->prepare('SELECT p.id,p.collecte_id,p.statut,p.donneur_id,p.arrivee_le,c.organisateur_id FROM participations p JOIN collectes c ON c.id=p.collecte_id WHERE p.id=?');
         $q->execute([$participationId]);
@@ -31,8 +32,8 @@ final class MedicalController
         $hb = $this->nombre($post, 'hemoglobine_g_dl', 5, 25);
         $weight = $this->nombre($post, 'poids_kg', 25, 250);
         $decision = (string)($post['decision'] ?? '');
-        if (!in_array($decision, ['EN_ATTENTE','APTE','AJOURNE'], true)) throw new RuntimeException('Décision invalide.');
-        if ($decision !== 'EN_ATTENTE' && in_array(null, [$s,$d,$pulse,$temp,$hb,$weight], true)) {
+        if (!in_array($decision, ['EN_ATTENTE', 'APTE', 'AJOURNE'], true)) throw new RuntimeException('Décision invalide.');
+        if ($decision !== 'EN_ATTENTE' && in_array(null, [$s, $d, $pulse, $temp, $hb, $weight], true)) {
             throw new RuntimeException('Remplissez les six mesures avant de choisir Apte ou Ajourné.');
         }
 
@@ -123,14 +124,14 @@ final class MedicalController
         $suivi = (string)($post['statut_prochain_don'] ?? 'EN_COURS');
         $date = trim((string)($post['prochain_don_le'] ?? ''));
         $tests = [];
-        foreach (['vih','vhb','vhc','syphilis'] as $key) {
+        foreach (['vih', 'vhb', 'vhc', 'syphilis'] as $key) {
             $value = (string)($post[$key] ?? 'EN_ATTENTE');
-            if (!in_array($value, ['EN_ATTENTE','NON_REACTIF','A_CONFIRMER'], true)) throw new RuntimeException('Résultat de dépistage invalide.');
+            if (!in_array($value, ['EN_ATTENTE', 'NON_REACTIF', 'A_CONFIRMER'], true)) throw new RuntimeException('Résultat de dépistage invalide.');
             $tests[$key] = $value;
         }
         if ($group !== '' && !in_array($group, SosController::GROUPES, true)) throw new RuntimeException('Groupe sanguin invalide.');
-        if (!in_array($status, ['EN_ATTENTE','VALIDE','CONTACT_CENTRE'], true)) throw new RuntimeException('Statut invalide.');
-        if (!in_array($suivi, ['EN_COURS','AUTORISE','NON_AUTORISE'], true)) throw new RuntimeException('Statut du prochain don invalide.');
+        if (!in_array($status, ['EN_ATTENTE', 'VALIDE', 'CONTACT_CENTRE'], true)) throw new RuntimeException('Statut invalide.');
+        if (!in_array($suivi, ['EN_COURS', 'AUTORISE', 'NON_AUTORISE'], true)) throw new RuntimeException('Statut du prochain don invalide.');
         $dateObj = $date !== '' ? parseDateReelle($date) : null;
         $todayObj = new DateTimeImmutable('today');
         $maxNextObj = $todayObj->modify('+5 years');

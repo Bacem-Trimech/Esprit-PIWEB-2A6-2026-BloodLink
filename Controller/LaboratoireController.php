@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 final class LaboratoireController
@@ -39,7 +40,7 @@ final class LaboratoireController
 
     public function listerPatientsPourLabo(): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        exigerRole(['ADMIN', 'RESPONSABLE_LABO']);
         return connexion()->query("SELECT id, nom, email FROM utilisateurs WHERE actif = 1 ORDER BY nom ASC")->fetchAll();
     }
 
@@ -116,7 +117,7 @@ final class LaboratoireController
 
     public function changerStatutDemande(int $id, string $statut): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        exigerRole(['ADMIN', 'RESPONSABLE_LABO']);
         verifierCsrf();
         if (!array_key_exists($statut, self::DEMANDE_STATUTS)) {
             throw new RuntimeException('Statut de demande invalide.');
@@ -126,7 +127,7 @@ final class LaboratoireController
 
     public function supprimerDemande(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        exigerRole(['ADMIN', 'RESPONSABLE_LABO']);
         verifierCsrf();
         connexion()->prepare('UPDATE compte_rendu_analyse SET demande_id = NULL WHERE demande_id = ?')->execute([$id]);
         connexion()->prepare('DELETE FROM demandes_analyse WHERE id = ?')->execute([$id]);
@@ -160,7 +161,7 @@ final class LaboratoireController
 
     public function sauverAnalyse(array $post, ?int $id = null): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        exigerRole(['ADMIN', 'RESPONSABLE_LABO']);
         verifierCsrf();
 
         $nom = trim((string)($post['nom'] ?? ''));
@@ -193,7 +194,7 @@ final class LaboratoireController
 
     public function supprimerAnalyse(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        exigerRole(['ADMIN', 'RESPONSABLE_LABO']);
         verifierCsrf();
         $qCr = connexion()->prepare('SELECT COUNT(*) FROM compte_rendu_analyse WHERE id_analyse = ?');
         $qCr->execute([$id]);
@@ -211,7 +212,7 @@ final class LaboratoireController
 
     public function sauverCompteRendu(array $post, ?int $id = null): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        exigerRole(['ADMIN', 'RESPONSABLE_LABO']);
         verifierCsrf();
 
         $demandeId = (int)($post['demande_id'] ?? 0);
@@ -270,7 +271,7 @@ final class LaboratoireController
 
     public function supprimerCompteRendu(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_LABO']);
+        exigerRole(['ADMIN', 'RESPONSABLE_LABO']);
         verifierCsrf();
         connexion()->prepare('DELETE FROM compte_rendu_analyse WHERE id = ?')->execute([$id]);
     }

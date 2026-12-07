@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 final class RendezVousController
@@ -39,7 +40,7 @@ final class RendezVousController
 
     public function sauverPraticien(array $post, ?int $id = null): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_RDV']);
+        exigerRole(['ADMIN', 'RESPONSABLE_RDV']);
         verifierCsrf();
 
         $nom = trim((string)($post['nom'] ?? ''));
@@ -81,7 +82,7 @@ final class RendezVousController
 
     public function supprimerPraticien(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_RDV']);
+        exigerRole(['ADMIN', 'RESPONSABLE_RDV']);
         verifierCsrf();
         $q = connexion()->prepare("SELECT COUNT(*) FROM rendez_vous WHERE id_praticien = ? AND statut IN ('En attente','Confirmé')");
         $q->execute([$id]);
@@ -151,7 +152,7 @@ final class RendezVousController
 
     public function sauverRendezVousBackOffice(array $post, int $id): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_RDV']);
+        exigerRole(['ADMIN', 'RESPONSABLE_RDV']);
         verifierCsrf();
 
         $praticienId = (int)($post['id_praticien'] ?? 0);
@@ -189,7 +190,7 @@ final class RendezVousController
 
     public function changerStatut(int $id, string $statut): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_RDV']);
+        exigerRole(['ADMIN', 'RESPONSABLE_RDV']);
         verifierCsrf();
         if (!in_array($statut, RendezVous::STATUTS, true)) {
             throw new RuntimeException('Statut de rendez-vous invalide.');
@@ -211,7 +212,7 @@ final class RendezVousController
 
     public function supprimerRendezVous(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_RDV']);
+        exigerRole(['ADMIN', 'RESPONSABLE_RDV']);
         verifierCsrf();
         connexion()->prepare('DELETE FROM rendez_vous WHERE id_rendezvous = ?')->execute([$id]);
     }

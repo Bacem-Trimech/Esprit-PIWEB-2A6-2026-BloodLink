@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 final class AnnuaireController
@@ -85,7 +86,7 @@ final class AnnuaireController
 
     public function sauverEtablissement(array $post, ?int $id = null): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_ANNUAIRE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_ANNUAIRE']);
         verifierCsrf();
 
         $nom = trim((string)($post['nom'] ?? ''));
@@ -125,7 +126,7 @@ final class AnnuaireController
 
     public function supprimerEtablissement(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_ANNUAIRE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_ANNUAIRE']);
         verifierCsrf();
         $q = connexion()->prepare('SELECT COUNT(*) FROM services_medicaux WHERE etablissement_id = ?');
         $q->execute([$id]);
@@ -143,7 +144,7 @@ final class AnnuaireController
 
     public function sauverService(array $post, ?int $id = null): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_ANNUAIRE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_ANNUAIRE']);
         verifierCsrf();
 
         $etabId = (int)($post['etablissement_id'] ?? 0);
@@ -181,7 +182,7 @@ final class AnnuaireController
 
     public function supprimerService(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_ANNUAIRE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_ANNUAIRE']);
         verifierCsrf();
         connexion()->prepare('DELETE FROM services_medicaux WHERE id = ?')->execute([$id]);
     }

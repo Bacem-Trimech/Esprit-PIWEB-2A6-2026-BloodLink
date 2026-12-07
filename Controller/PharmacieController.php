@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 final class PharmacieController
@@ -22,7 +23,7 @@ final class PharmacieController
 
     public function donneesAdmin(): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_PHARMACIE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_PHARMACIE']);
         return [
             'pharmacies' => $this->service->pharmacies(),
             'medicaments' => $this->service->medicaments(),
@@ -33,7 +34,7 @@ final class PharmacieController
 
     public function sauverMedicament(array $post, int $id = 0): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_PHARMACIE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_PHARMACIE']);
         verifierCsrf();
 
         $name = trim((string)($post['name'] ?? ''));
@@ -58,7 +59,7 @@ final class PharmacieController
 
     public function supprimerMedicament(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_PHARMACIE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_PHARMACIE']);
         verifierCsrf();
         $q = connexion()->prepare('SELECT COUNT(*) FROM disponibilites WHERE medicament_id = ? AND quantity > 0');
         $q->execute([$id]);
@@ -71,7 +72,7 @@ final class PharmacieController
 
     public function sauverGarde(array $post, int $id = 0): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_PHARMACIE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_PHARMACIE']);
         verifierCsrf();
 
         $etabId = (int)($post['etablissement_id'] ?? 0);
@@ -107,14 +108,14 @@ final class PharmacieController
 
     public function supprimerGarde(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_PHARMACIE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_PHARMACIE']);
         verifierCsrf();
         $this->service->deleteGarde($id);
     }
 
     public function sauverStock(array $post): array
     {
-        exigerRole(['ADMIN','RESPONSABLE_PHARMACIE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_PHARMACIE']);
         verifierCsrf();
 
         $etabId = (int)($post['etablissement_id'] ?? 0);
@@ -133,7 +134,7 @@ final class PharmacieController
 
     public function supprimerStock(int $id): void
     {
-        exigerRole(['ADMIN','RESPONSABLE_PHARMACIE']);
+        exigerRole(['ADMIN', 'RESPONSABLE_PHARMACIE']);
         verifierCsrf();
         $this->service->deleteStock($id);
     }
