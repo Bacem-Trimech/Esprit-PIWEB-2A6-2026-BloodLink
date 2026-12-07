@@ -6,6 +6,7 @@ final class MedicalController
     private function autoriser(int $participationId): array
     {
         $staff = exigerRole(['RESPONSABLE','ADMIN']);
+        // JOIN: participations.collecte_id -> collectes.id
         $q = connexion()->prepare('SELECT p.id,p.collecte_id,p.statut,p.donneur_id,p.arrivee_le,c.organisateur_id FROM participations p JOIN collectes c ON c.id=p.collecte_id WHERE p.id=?');
         $q->execute([$participationId]);
         $p = $q->fetch();
@@ -179,6 +180,7 @@ final class MedicalController
 
     public function pourDonneur(int $donneurId): array
     {
+        // JOIN: participations.collecte_id -> collectes.id | LEFT JOIN: dons_sang, examens_pre_don, resultats_laboratoire (sur participation_id)
         $q = connexion()->prepare('SELECT p.id,p.arrivee_le,d.effectue_le,d.volume_ml,d.numero_poche,c.titre,c.debut,x.tension_systolique,x.tension_diastolique,x.pouls,x.temperature_c,x.hemoglobine_g_dl,x.poids_kg,x.decision,x.saisi_le AS examen_saisi_le,l.groupe_confirme,l.statut AS resultat_statut,l.statut_prochain_don,l.prochain_don_le,l.vih,l.vhb,l.vhc,l.syphilis FROM participations p JOIN collectes c ON c.id=p.collecte_id LEFT JOIN dons_sang d ON d.participation_id=p.id LEFT JOIN examens_pre_don x ON x.participation_id=p.id LEFT JOIN resultats_laboratoire l ON l.participation_id=p.id WHERE p.donneur_id=? ORDER BY c.debut DESC');
         $q->execute([$donneurId]);
         return $q->fetchAll();
@@ -186,6 +188,7 @@ final class MedicalController
 
     public function pourCollecte(int $collecteId): array
     {
+        // LEFT JOIN: participations.id -> examens_pre_don.participation_id & resultats_laboratoire.participation_id
         $q = connexion()->prepare('SELECT p.id,x.decision,x.tension_systolique,x.tension_diastolique,x.pouls,x.temperature_c,x.hemoglobine_g_dl,x.poids_kg,x.saisi_le AS examen_saisi_le,l.statut AS resultat_statut,l.statut_prochain_don,l.prochain_don_le,l.groupe_confirme,l.vih,l.vhb,l.vhc,l.syphilis,l.saisi_le AS resultat_saisi_le FROM participations p LEFT JOIN examens_pre_don x ON x.participation_id=p.id LEFT JOIN resultats_laboratoire l ON l.participation_id=p.id WHERE p.collecte_id=?');
         $q->execute([$collecteId]);
         $map = [];

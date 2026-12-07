@@ -5,6 +5,7 @@ final class CollecteController
 {
     public function publiques(): array
     {
+        // JOIN: collectes.organisateur_id -> utilisateurs.id | LEFT JOIN: utilisateurs.id -> parametres_responsable.responsable_id
         $q = connexion()->query("
             SELECT c.*,
                    u.nom AS organisateur,
@@ -25,6 +26,7 @@ final class CollecteController
 
     public function detail(int $id): ?array
     {
+        // JOIN: collectes.organisateur_id -> utilisateurs.id | LEFT JOIN: utilisateurs.id -> parametres_responsable.responsable_id
         $q = connexion()->prepare("
             SELECT c.*,
                    u.nom AS organisateur,
@@ -49,6 +51,7 @@ final class CollecteController
 
     public function creneaux(int $id): array
     {
+        // LEFT JOIN: creneaux.id -> participations.creneau_id (comptage des places prises)
         $q = connexion()->prepare("SELECT cr.*,COUNT(CASE WHEN p.statut IN ('CONFIRMEE','ARRIVEE') THEN 1 END) AS places_prises FROM creneaux cr LEFT JOIN participations p ON p.creneau_id=cr.id WHERE cr.collecte_id=? GROUP BY cr.id ORDER BY cr.debut");
         $q->execute([$id]);
         return array_map(static fn(array $row): array => CreneauCollecte::fromArray($row)->toArray(), $q->fetchAll());
@@ -56,6 +59,7 @@ final class CollecteController
 
     public function mesParticipations(int $id): array
     {
+        // JOIN: participations.collecte_id -> collectes.id | LEFT JOIN: creneaux.id & dons_sang.participation_id
         $q = connexion()->prepare('SELECT p.*,c.titre,c.ville,c.adresse,c.debut AS collecte_debut,cr.debut AS creneau_debut,d.effectue_le,d.volume_ml,d.numero_poche FROM participations p JOIN collectes c ON c.id=p.collecte_id LEFT JOIN creneaux cr ON cr.id=p.creneau_id LEFT JOIN dons_sang d ON d.participation_id=p.id WHERE p.donneur_id=? ORDER BY p.cree_le DESC');
         $q->execute([$id]);
         return array_map(static fn(array $row): array => ParticipationCollecte::fromArray($row)->toArray(), $q->fetchAll());
@@ -64,6 +68,7 @@ final class CollecteController
     public function etatEligibiliteDonneur(int $donneurId): array
     {
         $db = connexion();
+        // JOIN: dons_sang.participation_id -> participations.id -> collectes.id
         $q = $db->prepare("
             SELECT d.effectue_le, d.volume_ml, d.numero_poche, p.collecte_id, c.titre AS collecte_titre, c.ville AS collecte_ville
             FROM dons_sang d
@@ -75,6 +80,7 @@ final class CollecteController
         $q->execute([$donneurId]);
         $dons = $q->fetchAll();
 
+        // JOIN: resultats_laboratoire.participation_id -> participations.id -> dons_sang.participation_id
         $qAvis = $db->prepare("
             SELECT l.statut_prochain_don, l.prochain_don_le, l.groupe_confirme
             FROM resultats_laboratoire l
@@ -131,6 +137,7 @@ final class CollecteController
     public function administrables(array $user): array
     {
         $condSain = "l.statut='VALIDE' AND l.groupe_confirme IS NOT NULL AND l.vih='NON_REACTIF' AND l.vhb='NON_REACTIF' AND l.vhc='NON_REACTIF' AND l.syphilis='NON_REACTIF'";
+        // LEFT JOIN: collectes.id -> participations.collecte_id -> dons_sang.participation_id -> resultats_laboratoire.participation_id
         $sql = "SELECT c.*,
                        COUNT(DISTINCT CASE WHEN p.statut NOT IN ('ANNULEE','ABSENTE') THEN p.id END) AS participations,
                        COUNT(DISTINCT d.id) AS dons,
@@ -451,6 +458,7 @@ final class CollecteController
         $db = connexion();
         $db->beginTransaction();
         try {
+            // JOIN: creneaux.collecte_id -> collectes.id | LEFT JOIN: collectes.organisateur_id -> parametres_responsable.responsable_id
             $q = $db->prepare("SELECT cr.*,c.statut AS collecte_statut,c.fin AS collecte_fin,COALESCE(r.horizon_reservation_jours,60) AS horizon_jours FROM creneaux cr JOIN collectes c ON c.id=cr.collecte_id LEFT JOIN parametres_responsable r ON r.responsable_id=c.organisateur_id WHERE cr.id=? FOR UPDATE");
             $q->execute([$creneauId]);
             $cr = $q->fetch();
@@ -507,6 +515,7 @@ final class CollecteController
     public function participationsCollecte(int $collecteId, array $user): array
     {
         $this->autoriserCollecte($collecteId, $user);
+        // JOIN: participations.donneur_id -> utilisateurs.id | LEFT JOIN: creneaux.id & dons_sang.participation_id
         $q = connexion()->prepare("
             SELECT p.*, u.nom, u.email, u.telephone, u.ville, u.groupe_sanguin,
                    cr.debut AS creneau_debut,

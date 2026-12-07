@@ -31,6 +31,7 @@ final class SosController
 
     public function liste(bool $admin = false): array
     {
+        // JOIN (externe) : alertes_sos.etablissement_id -> etablissements_sante.id (Annuaire Médical)
         $sql = 'SELECT a.id, a.etablissement_id, a.lieu, a.ville, a.groupe_receveur, a.telephone, a.message, a.cree_le, a.expire_le,
                        e.nom AS etablissement_nom, e.adresse AS etablissement_adresse
                 FROM alertes_sos a
