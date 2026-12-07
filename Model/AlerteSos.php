@@ -5,6 +5,7 @@ final class AlerteSos
 {
     public function __construct(
         private ?int $id = null,
+        private ?int $etablissementId = null,
         private string $lieu = '',
         private string $ville = '',
         private string $groupeReceveur = '',
@@ -13,13 +14,16 @@ final class AlerteSos
         private string $ipHash = '',
         private ?string $creeLe = null,
         private ?string $expireLe = null,
-        private ?string $supprimeLe = null
+        private ?string $supprimeLe = null,
+        private ?string $etablissementNom = null,
+        private ?string $etablissementAdresse = null
     ) {}
 
     public static function fromArray(array $row): self
     {
         return new self(
             isset($row['id']) ? (int)$row['id'] : null,
+            isset($row['etablissement_id']) && $row['etablissement_id'] !== '' ? (int)$row['etablissement_id'] : null,
             (string)($row['lieu'] ?? ''),
             (string)($row['ville'] ?? ''),
             (string)($row['groupe_receveur'] ?? ''),
@@ -28,7 +32,9 @@ final class AlerteSos
             (string)($row['ip_hash'] ?? ''),
             isset($row['cree_le']) ? (string)$row['cree_le'] : null,
             isset($row['expire_le']) ? (string)$row['expire_le'] : null,
-            isset($row['supprime_le']) ? (string)$row['supprime_le'] : null
+            isset($row['supprime_le']) ? (string)$row['supprime_le'] : null,
+            isset($row['etablissement_nom']) && $row['etablissement_nom'] !== '' ? (string)$row['etablissement_nom'] : null,
+            isset($row['etablissement_adresse']) && $row['etablissement_adresse'] !== '' ? (string)$row['etablissement_adresse'] : null
         );
     }
 
@@ -36,6 +42,9 @@ final class AlerteSos
     {
         return [
             'id' => $this->id,
+            'etablissement_id' => $this->etablissementId,
+            'etablissement_nom' => $this->etablissementNom,
+            'etablissement_adresse' => $this->etablissementAdresse,
             'lieu' => $this->lieu,
             'ville' => $this->ville,
             'groupe_receveur' => $this->groupeReceveur,
@@ -47,6 +56,7 @@ final class AlerteSos
     }
 
     public function getId(): ?int { return $this->id; }
+    public function getEtablissementId(): ?int { return $this->etablissementId; }
     public function getLieu(): string { return $this->lieu; }
     public function getVille(): string { return $this->ville; }
     public function getGroupeReceveur(): string { return $this->groupeReceveur; }

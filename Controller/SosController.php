@@ -1,20 +1,21 @@
 <?php
+
 declare(strict_types=1);
 
 final class SosController
 {
-    public const GROUPES = ['O-','O+','A-','A+','B-','B+','AB-','AB+'];
+    public const GROUPES = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
 
     public static function compatibles(string $receveur): array
     {
-        return match($receveur) {
+        return match ($receveur) {
             'O-' => ['O-'],
-            'O+' => ['O-','O+'],
-            'A-' => ['O-','A-'],
-            'A+' => ['O-','O+','A-','A+'],
-            'B-' => ['O-','B-'],
-            'B+' => ['O-','O+','B-','B+'],
-            'AB-' => ['O-','A-','B-','AB-'],
+            'O+' => ['O-', 'O+'],
+            'A-' => ['O-', 'A-'],
+            'A+' => ['O-', 'O+', 'A-', 'A+'],
+            'B-' => ['O-', 'B-'],
+            'B+' => ['O-', 'O+', 'B-', 'B+'],
+            'AB-' => ['O-', 'A-', 'B-', 'AB-'],
             'AB+' => self::GROUPES,
             default => [],
         };
@@ -108,6 +109,84 @@ final class SosController
             $alerte->getTelephone(),
             $alerte->getMessage(),
             $alerte->getIpHash(),
+        ]);
+        return [];
+    }
+
+    public function modifier(int $id, array $post): array
+    {
+        exigerRole(['ADMIN']);
+        verifierCsrf();
+        if ($id <= 0) return ['Alerte SOS introuvable.'];
+
+        $check = connexion()->prepare('SELECT id FROM alertes_sos WHERE id=? AND supprime_le IS NULL');
+        $check->execute([$id]);
+        if (!$check->fetch()) return ['Alerte SOS introuvable ou déjà retirée.'];
+
+        $etabRaw = trim((string)($post['etablissement_id'] ?? ''));
+        $etabId = null;
+        $lieu = trim((string)($post['lieu'] ?? ''));
+        $ville = trim((string)($post['ville'] ?? ''));
+        $groupe = (string)($post['groupe_receveur'] ?? '');
+        $tel = trim((string)($post['telephone'] ?? ''));
+        $message = trim((string)($post['message'] ?? ''));
+        $expireRaw = str_replace('T', ' ', trim((string)($post['expire_le'] ?? '')));
+        $errors = [];
+
+        if ($etabRaw !== '' && $etabRaw !== 'autre') {
+            if (!ctype_digit($etabRaw) || (int)$etabRaw <= 0) {
+                $errors[] = 'Établissement sélectionné invalide.';
+            } else {
+                try {
+                    $chk = connexion()->prepare('SELECT id, nom, ville FROM etablissements_sante WHERE id = ?');
+                    $chk->execute([(int)$etabRaw]);
+                    $etabRow = $chk->fetch();
+                    if (!$etabRow) {
+                        $errors[] = 'Établissement introuvable dans l’Annuaire.';
+                    } else {
+                        $etabId = (int)$etabRow['id'];
+                        if ($lieu === '') $lieu = (string)$etabRow['nom'];
+                        if ($ville === '') $ville = (string)$etabRow['ville'];
+                    }
+                } catch (PDOException) {
+                    $etabId = null;
+                }
+            }
+        }
+
+        if (mb_strlen($lieu) < 5 || mb_strlen($lieu) > 200) $errors[] = 'Lieu invalide (5 à 200 caractères).';
+        if (mb_strlen($ville) < 2 || mb_strlen($ville) > 100) $errors[] = 'Ville invalide (2 à 100 caractères).';
+        if (!in_array($groupe, self::GROUPES, true)) $errors[] = 'Groupe sanguin invalide.';
+        if (!preg_match('/^[+0-9 ()-]{8,30}$/D', $tel)) $errors[] = 'Téléphone invalide.';
+        if (mb_strlen($message) > 500) $errors[] = 'Message trop long (500 caractères maximum).';
+
+        $dtExpire = parseDateHeureReelle($expireRaw);
+        $minExpire = new DateTimeImmutable('now');
+        $maxExpire = (new DateTimeImmutable('today 23:59:59'))->modify('+30 days');
+        if (!$dtExpire) {
+            $errors[] = 'Date et heure d’expiration invalides.';
+        } elseif ($dtExpire <= $minExpire) {
+            $errors[] = 'La date d’expiration doit être dans le futur.';
+        } elseif ($dtExpire > $maxExpire) {
+            $errors[] = 'L’expiration d’une alerte SOS ne peut pas dépasser 30 jours.';
+        }
+
+        if ($errors) return $errors;
+
+        $q = connexion()->prepare(
+            'UPDATE alertes_sos
+             SET etablissement_id=?, lieu=?, ville=?, groupe_receveur=?, telephone=?, message=?, expire_le=?
+             WHERE id=? AND supprime_le IS NULL'
+        );
+        $q->execute([
+            $etabId,
+            $lieu,
+            $ville,
+            $groupe,
+            $tel,
+            $message !== '' ? $message : null,
+            $dtExpire->format('Y-m-d H:i:s'),
+            $id,
         ]);
         return [];
     }
