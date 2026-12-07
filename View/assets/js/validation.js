@@ -2,6 +2,15 @@ window.bloodlinkInitValidation = () => {
   for (const form of document.querySelectorAll("form[data-validate]")) {
     if (form.dataset.validationBound) continue;
     form.dataset.validationBound = "1";
+    const clearLiveErrors = (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      const fieldBox = target.closest(".field") || target.parentElement;
+      fieldBox?.querySelectorAll(".field-error").forEach((el) => el.remove());
+      form.querySelectorAll(".notice").forEach((el) => el.remove());
+    };
+    form.addEventListener("input", clearLiveErrors);
+    form.addEventListener("change", clearLiveErrors);
     form.addEventListener("submit", (event) => {
       for (const old of form.querySelectorAll(".field-error")) old.remove();
       const errors = [];

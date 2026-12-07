@@ -105,6 +105,20 @@ try {
                     if (!$errors) { header('Location: index.php?page=collecte-gestion&id='.$id); exit; }
                     http_response_code(422);
                     break;
+                case 'creneau-modifier':
+                    $id=(int)($_POST['collecte_id']??0);
+                    $page='collecte-gestion';
+                    $errors=$collectes->modifierCreneau((int)($_POST['id']??0), $_POST);
+                    if (!$errors) { header('Location: index.php?page=collecte-gestion&id='.$id); exit; }
+                    http_response_code(422);
+                    break;
+                case 'creneau-supprimer':
+                    $id=(int)($_POST['collecte_id']??0);
+                    $page='collecte-gestion';
+                    $errors=$collectes->supprimerCreneau((int)($_POST['id']??0));
+                    if (!$errors) { header('Location: index.php?page=collecte-gestion&id='.$id); exit; }
+                    http_response_code(422);
+                    break;
                 case 'reserver':
                     $creneauId=(int)($_POST['creneau_id']??0);
                     $id=$collectes->collecteIdPourCreneau($creneauId);

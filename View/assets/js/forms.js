@@ -144,11 +144,13 @@
         inp.max=inp.type==='datetime-local'?`${plus30D}T23:59`:plus30D;
       }
       else if(nm==='debut'||nm==='fin'){
-        const minD=isEdit?'2020-01-01':today;
-        const maxD=plus2Y;
-        inp.min=inp.type==='datetime-local'?`${minD}T00:00`:minD;
-        inp.max=inp.type==='datetime-local'?`${maxD}T23:59`:maxD;
-        if(inp.type==='date'&&inp.value&&inp.value<minD){inp.value=minD;inp.dispatchEvent(new Event('change'));}
+        if(!inp.min&&!inp.max){
+          const minD=isEdit?'2020-01-01':today;
+          const maxD=plus2Y;
+          inp.min=inp.type==='datetime-local'?`${minD}T00:00`:minD;
+          inp.max=inp.type==='datetime-local'?`${maxD}T23:59`:maxD;
+        }
+        if(inp.type==='date'&&inp.min&&inp.value&&inp.value<inp.min){inp.value=inp.min;inp.dispatchEvent(new Event('change'));}
       }else if(inp.type==='date'){
         inp.min='2020-01-01';inp.max=plus2Y;
       }else{
@@ -176,6 +178,9 @@
       const next=new DOMParser().parseFromString(markup,'text/html');
       const sameUrl=new URL(response.url).search===new URL(form.action).search;
       if(!response.ok||(!response.redirected&&sameUrl&&next.querySelector('.notice'))){
+        const nextCsrf=next.querySelector('input[name="csrf"]')?.value;
+        const curCsrf=form.querySelector('input[name="csrf"]');
+        if(nextCsrf&&curCsrf) curCsrf.value=nextCsrf;
         const feedbacks=[...next.querySelectorAll('.notice,.empty-state p')].map(n=>n.textContent?.trim()).filter(Boolean);
         const notice=document.createElement('p');
         notice.className='notice';notice.setAttribute('role','alert');
@@ -212,6 +217,9 @@
     }catch(error){
       const notice=document.createElement('p');notice.className='notice';notice.setAttribute('role','alert');
       notice.textContent='Connexion interrompue. Vérifiez le réseau et réessayez.';form.prepend(notice);
-    }finally{if(submitter&&submitter.isConnected) submitter.disabled=false;}
+    }finally{
+      if(submitter&&submitter.isConnected) submitter.disabled=false;
+      form.querySelectorAll('button[type="submit"],button:not([type])').forEach(btn=>{if(btn.isConnected) btn.disabled=false;});
+    }
   });
 })();

@@ -48,19 +48,27 @@ foreach ($participations as $part) {
     }
 }
 $nowLocal = date('Y-m-d\TH:i');
-$nextSlotStart = $detail['debut'];
+$colDebutTs = strtotime($detail['debut']);
+$colFinTs = strtotime($detail['fin']);
+$todayStartTs = strtotime(date('Y-m-d 09:00:00'));
+$nextSlotStartTs = $colDebutTs;
+if ($todayStartTs >= $colDebutTs && $todayStartTs < $colFinTs) {
+    $nextSlotStartTs = $todayStartTs;
+}
 if (!empty($slots)) {
     $lastSlot = end($slots);
-    if (!empty($lastSlot['fin']) && strtotime($lastSlot['fin']) < strtotime($detail['fin'])) {
-        $nextSlotStart = $lastSlot['fin'];
+    if (!empty($lastSlot['fin']) && strtotime($lastSlot['fin']) > $nextSlotStartTs && strtotime($lastSlot['fin']) < $colFinTs) {
+        $nextSlotStartTs = strtotime($lastSlot['fin']);
     }
 }
-$nextSlotStartInput = date('Y-m-d\TH:i', strtotime($nextSlotStart));
-$nextSlotEndTs = min(strtotime($detail['fin']), strtotime($nextSlotStart) + 3600);
-if ($nextSlotEndTs <= strtotime($nextSlotStart)) {
-    $nextSlotEndTs = strtotime($detail['fin']);
+$nextSlotStartInput = date('Y-m-d\TH:i', $nextSlotStartTs);
+$nextSlotEndTs = min($colFinTs, $nextSlotStartTs + 3600);
+if ($nextSlotEndTs <= $nextSlotStartTs) {
+    $nextSlotEndTs = $colFinTs;
 }
 $nextSlotEndInput = date('Y-m-d\TH:i', $nextSlotEndTs);
+$colMinInput = date('Y-m-d\TH:i', $colDebutTs);
+$colMaxInput = date('Y-m-d\TH:i', $colFinTs);
 ?>
 <div class="workspace-header">
   <div class="workspace-title">
@@ -334,7 +342,7 @@ $nextSlotEndInput = date('Y-m-d\TH:i', $nextSlotEndTs);
     </div>
     <div class="table-wrap">
       <table class="data-table schedule-table">
-        <thead><tr><th>Date</th><th>Horaire</th><th>Capacité</th><th>Réservées</th><th>Disponibles</th><th>Occupation</th><th>État</th></tr></thead>
+        <thead><tr><th>Date</th><th>Horaire</th><th>Capacité</th><th>Réservées</th><th>Disponibles</th><th>Occupation</th><th>État</th><th>Actions</th></tr></thead>
         <tbody>
           <?php foreach ($slots as $s):
             $cap = max(1, (int)$s['capacite']);
@@ -350,6 +358,15 @@ $nextSlotEndInput = date('Y-m-d\TH:i', $nextSlotEndTs);
             <td data-label="Disponibles"><strong><?= $libres ?></strong></td>
             <td data-label="Occupation"><div class="mini-progress"><div style="width:<?= $pctSlot ?>%"></div></div></td>
             <td data-label="État"><span class="pill <?= $s['statut']==='OUVERT'?'':'closed' ?>"><?= e($s['statut']==='OUVERT'?'Ouvert':'Fermé') ?></span></td>
+            <td data-label="Actions" class="table-actions">
+              <button type="button" class="button button-outline button-small" data-open-modal="modal-creneau-edit-<?= (int)$s['id'] ?>">Modifier</button>
+              <form method="post" action="index.php?page=creneau-supprimer" data-confirm="Supprimer ce créneau ?">
+                <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+                <input type="hidden" name="collecte_id" value="<?= (int)$detail['id'] ?>">
+                <input type="hidden" name="id" value="<?= (int)$s['id'] ?>">
+                <button class="button button-danger button-small">Supprimer</button>
+              </form>
+            </td>
           </tr>
           <?php endforeach; ?>
         </tbody>
@@ -358,13 +375,37 @@ $nextSlotEndInput = date('Y-m-d\TH:i', $nextSlotEndTs);
     <form method="post" action="index.php?page=creneau-sauver" data-validate="creneau" class="inline-fields">
       <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
       <input type="hidden" name="collecte_id" value="<?= (int)$detail['id'] ?>">
-      <div class="field"><label for="debut">Début du créneau (modifiable)</label><input id="debut" name="debut" type="datetime-local" value="<?= e($nextSlotStartInput) ?>"></div>
-      <div class="field"><label for="fin">Fin du créneau (modifiable)</label><input id="fin" name="fin" type="datetime-local" value="<?= e($nextSlotEndInput) ?>"></div>
+      <div class="field"><label for="debut">Début du créneau (modifiable)</label><input id="debut" name="debut" type="datetime-local" min="<?= e($colMinInput) ?>" max="<?= e($colMaxInput) ?>" value="<?= e($nextSlotStartInput) ?>"></div>
+      <div class="field"><label for="fin">Fin du créneau (modifiable)</label><input id="fin" name="fin" type="datetime-local" min="<?= e($colMinInput) ?>" max="<?= e($colMaxInput) ?>" value="<?= e($nextSlotEndInput) ?>"></div>
       <div class="field"><label for="capacite">Nombre de places</label><input id="capacite" name="capacite" type="number" min="1" max="100" value="<?= (int)($settings['capacite_defaut']??2) ?>"></div>
       <button class="button button-primary">+ Ajouter ce créneau</button>
     </form>
   </div>
 </section>
+
+<?php foreach ($slots as $s): $sid = (int)$s['id']; ?>
+<div class="modal-backdrop" id="modal-creneau-edit-<?= $sid ?>" hidden>
+  <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="title-creneau-edit-<?= $sid ?>">
+    <header class="modal-header">
+      <div><span class="eyebrow">MODIFIER LE CRÉNEAU #<?= $sid ?></span><h3 id="title-creneau-edit-<?= $sid ?>"><?= e(date('d/m/Y H:i', strtotime($s['debut']))) ?> – <?= e(date('H:i', strtotime($s['fin']))) ?></h3></div>
+      <button type="button" class="modal-close" data-close-modal aria-label="Fermer">✕</button>
+    </header>
+    <form method="post" action="index.php?page=creneau-modifier" data-validate="creneau" class="compact-form">
+      <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+      <input type="hidden" name="collecte_id" value="<?= (int)$detail['id'] ?>">
+      <input type="hidden" name="id" value="<?= $sid ?>">
+      <div class="field"><label for="cr-debut-<?= $sid ?>">Début du créneau</label><input id="cr-debut-<?= $sid ?>" name="debut" type="datetime-local" min="<?= e($colMinInput) ?>" max="<?= e($colMaxInput) ?>" value="<?= e(date('Y-m-d\TH:i', strtotime($s['debut']))) ?>"></div>
+      <div class="field"><label for="cr-fin-<?= $sid ?>">Fin du créneau</label><input id="cr-fin-<?= $sid ?>" name="fin" type="datetime-local" min="<?= e($colMinInput) ?>" max="<?= e($colMaxInput) ?>" value="<?= e(date('Y-m-d\TH:i', strtotime($s['fin']))) ?>"></div>
+      <div class="field"><label for="cr-cap-<?= $sid ?>">Capacité (places)</label><input id="cr-cap-<?= $sid ?>" name="capacite" type="number" min="<?= max(1, (int)$s['places_prises']) ?>" max="100" value="<?= (int)$s['capacite'] ?>"></div>
+      <div class="field"><label for="cr-statut-<?= $sid ?>">État</label><select id="cr-statut-<?= $sid ?>" name="statut"><option value="OUVERT" <?= $s['statut']==='OUVERT'?'selected':'' ?>>Ouvert</option><option value="FERME" <?= $s['statut']==='FERME'?'selected':'' ?>>Fermé</option></select></div>
+      <div class="modal-footer">
+        <button type="button" class="button button-quiet" data-close-modal>Annuler</button>
+        <button class="button button-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+<?php endforeach; ?>
 
 <!-- FENÊTRE MODALE : INVITER UN DONNEUR SANS COMPTE -->
 <div class="modal-backdrop" id="modal-invite-walkin" hidden>

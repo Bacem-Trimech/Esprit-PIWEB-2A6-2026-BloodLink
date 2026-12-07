@@ -421,8 +421,14 @@ final class CollecteController
         $dtFin = parseDateHeureReelle($fin);
         $dtColDebut = parseDateHeureReelle((string)$collecte['debut']);
         $dtColFin = parseDateHeureReelle((string)$collecte['fin']);
-        if (!$capacite || $capacite < 1 || $capacite > 100 || !$dtDebut || !$dtFin || !$dtColDebut || !$dtColFin || $dtDebut < $dtColDebut || $dtFin > $dtColFin || $dtFin <= $dtDebut) {
-            return ['Créneau invalide ou hors des horaires de collecte.'];
+        if (!$capacite || $capacite < 1 || $capacite > 100) {
+            return ['Indiquez une capacité entre 1 et 100 places.'];
+        }
+        if (!$dtDebut || !$dtFin || $dtFin <= $dtDebut) {
+            return ['Les horaires du créneau sont invalides (la fin doit être après le début).'];
+        }
+        if (!$dtColDebut || !$dtColFin || $dtDebut < $dtColDebut || $dtFin > $dtColFin) {
+            return ['Le créneau doit être compris dans les horaires de la collecte (du ' . $dtColDebut->format('d/m/Y H:i') . ' au ' . $dtColFin->format('d/m/Y H:i') . ').'];
         }
         $dup = connexion()->prepare('SELECT COUNT(*) FROM creneaux WHERE collecte_id=? AND debut=? AND fin=?');
         $dup->execute([$collecteId, date('Y-m-d H:i:s', strtotime($debut)), date('Y-m-d H:i:s', strtotime($fin))]);
@@ -447,6 +453,79 @@ final class CollecteController
             $creneau->getCapacite(),
             $creneau->getStatut(),
         ]);
+        return [];
+    }
+
+    public function modifierCreneau(int $creneauId, array $post): array
+    {
+        $user = exigerRole(['RESPONSABLE', 'ADMIN']);
+        verifierCsrf();
+        if ($creneauId <= 0) return ['Créneau introuvable.'];
+        $q = connexion()->prepare('SELECT cr.id, cr.collecte_id, c.debut AS col_debut, c.fin AS col_fin, c.statut AS col_statut FROM creneaux cr JOIN collectes c ON c.id = cr.collecte_id WHERE cr.id = ?');
+        $q->execute([$creneauId]);
+        $row = $q->fetch();
+        if (!$row) return ['Créneau introuvable.'];
+        $collecteId = (int)$row['collecte_id'];
+        $this->autoriserCollecte($collecteId, $user);
+        if ($row['col_statut'] === 'CLOTUREE') return ['Impossible de modifier un créneau d’une collecte clôturée.'];
+
+        $debut = str_replace('T', ' ', trim((string)($post['debut'] ?? '')));
+        $fin = str_replace('T', ' ', trim((string)($post['fin'] ?? '')));
+        $capacite = filter_var($post['capacite'] ?? null, FILTER_VALIDATE_INT);
+        $statut = (string)($post['statut'] ?? 'OUVERT');
+        if (!in_array($statut, ['OUVERT', 'FERME'], true)) return ['Statut du créneau invalide.'];
+
+        $dtDebut = parseDateHeureReelle($debut);
+        $dtFin = parseDateHeureReelle($fin);
+        $dtColDebut = parseDateHeureReelle((string)$row['col_debut']);
+        $dtColFin = parseDateHeureReelle((string)$row['col_fin']);
+        if (!$capacite || $capacite < 1 || $capacite > 100) {
+            return ['Indiquez une capacité entre 1 et 100 places.'];
+        }
+        if (!$dtDebut || !$dtFin || $dtFin <= $dtDebut) {
+            return ['Les horaires du créneau sont invalides (la fin doit être après le début).'];
+        }
+        if (!$dtColDebut || !$dtColFin || $dtDebut < $dtColDebut || $dtFin > $dtColFin) {
+            return ['Le créneau doit être compris dans les horaires de la collecte (du ' . $dtColDebut->format('d/m/Y H:i') . ' au ' . $dtColFin->format('d/m/Y H:i') . ').'];
+        }
+
+        $qPrises = connexion()->prepare("SELECT COUNT(*) FROM participations WHERE creneau_id=? AND statut IN ('CONFIRMEE','ARRIVEE')");
+        $qPrises->execute([$creneauId]);
+        $prises = (int)$qPrises->fetchColumn();
+        if ((int)$capacite < $prises) {
+            return ["La capacité ne peut pas être inférieure au nombre de réservations existantes ($prises)."];
+        }
+
+        $dup = connexion()->prepare('SELECT COUNT(*) FROM creneaux WHERE collecte_id=? AND debut=? AND fin=? AND id<>?');
+        $dup->execute([$collecteId, $dtDebut->format('Y-m-d H:i:s'), $dtFin->format('Y-m-d H:i:s'), $creneauId]);
+        if ($dup->fetchColumn()) {
+            return ['Un autre créneau identique existe déjà pour cette collecte.'];
+        }
+
+        $u = connexion()->prepare('UPDATE creneaux SET debut=?, fin=?, capacite=?, statut=? WHERE id=?');
+        $u->execute([$dtDebut->format('Y-m-d H:i:s'), $dtFin->format('Y-m-d H:i:s'), (int)$capacite, $statut, $creneauId]);
+        return [];
+    }
+
+    public function supprimerCreneau(int $creneauId): array
+    {
+        $user = exigerRole(['RESPONSABLE', 'ADMIN']);
+        verifierCsrf();
+        if ($creneauId <= 0) return ['Créneau introuvable.'];
+        $q = connexion()->prepare('SELECT collecte_id FROM creneaux WHERE id=?');
+        $q->execute([$creneauId]);
+        $collecteId = (int)$q->fetchColumn();
+        if ($collecteId <= 0) return ['Créneau introuvable.'];
+        $this->autoriserCollecte($collecteId, $user);
+
+        $qPrises = connexion()->prepare("SELECT COUNT(*) FROM participations WHERE creneau_id=? AND statut IN ('CONFIRMEE','ARRIVEE')");
+        $qPrises->execute([$creneauId]);
+        if ((int)$qPrises->fetchColumn() > 0) {
+            return ['Impossible de supprimer ce créneau car des donneurs y sont déjà inscrits.'];
+        }
+
+        $d = connexion()->prepare('DELETE FROM creneaux WHERE id=?');
+        $d->execute([$creneauId]);
         return [];
     }
 
