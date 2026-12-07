@@ -26,6 +26,8 @@ class Database
     {
         try {
             $pdo->exec("ALTER TABLE utilisateurs MODIFY COLUMN role ENUM('DONNEUR','RESPONSABLE','RESPONSABLE_ANNUAIRE','RESPONSABLE_RDV','RESPONSABLE_PHARMACIE','RESPONSABLE_LABO','ADMIN') NOT NULL DEFAULT 'DONNEUR'");
+            $pdo->exec("ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS reset_hash VARCHAR(64) NULL");
+            $pdo->exec("ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS reset_expire DATETIME NULL");
             $pdo->exec("ALTER TABLE collectes ADD COLUMN IF NOT EXISTS image_url VARCHAR(255) NULL AFTER statut");
             $pdo->exec("ALTER TABLE collectes ADD COLUMN IF NOT EXISTS galerie_json TEXT NULL AFTER image_url");
 

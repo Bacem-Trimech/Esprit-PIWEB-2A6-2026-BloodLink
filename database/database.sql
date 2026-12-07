@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     actif TINYINT(1) NOT NULL DEFAULT 1,
     invitation_hash CHAR(64) NULL,
     invitation_expire DATETIME NULL,
+    reset_hash CHAR(64) NULL,
+    reset_expire DATETIME NULL,
     cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 

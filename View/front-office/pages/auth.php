@@ -11,6 +11,9 @@
     <?php if (!empty($_SESSION['activation_reussie'])): unset($_SESSION['activation_reussie']); ?>
       <p class="notice" role="status">Compte activé. Vous pouvez vous connecter.</p>
     <?php endif; ?>
+    <?php if (!empty($_SESSION['reset_reussi'])): unset($_SESSION['reset_reussi']); ?>
+      <p class="notice notice-success" role="status">Mot de passe réinitialisé avec succès. Vous pouvez maintenant vous connecter.</p>
+    <?php endif; ?>
     <?php foreach ($errors as $err): ?><p class="notice"><?= e($err) ?></p><?php endforeach; ?>
     <?php if ($message): ?><p class="notice"><?= e($message) ?></p><?php endif; ?>
 
@@ -29,6 +32,9 @@
       <div class="field">
         <label for="mot_de_passe">Mot de passe<?= $page==='inscription' ? ' (12 caractères min.)' : '' ?></label>
         <input id="mot_de_passe" name="mot_de_passe" type="password" placeholder="••••••••••••">
+        <?php if ($page==='connexion'): ?>
+          <div style="text-align:right;margin-top:4px"><a class="text-link" href="index.php?page=mot-de-passe-oublie">Mot de passe oublié ?</a></div>
+        <?php endif; ?>
       </div>
       <?php if ($page==='inscription'): ?>
         <div class="field">

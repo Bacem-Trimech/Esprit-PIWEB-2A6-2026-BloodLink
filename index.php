@@ -39,6 +39,16 @@ try {
                     break;
                 case 'deconnexion':
                     $auth->deconnexion();
+                case 'mot-de-passe-oublie':
+                    $errors=$auth->demanderReinitialisation($_POST);
+                    if (!$errors) rediriger('mot-de-passe-oublie');
+                    http_response_code(422);
+                    break;
+                case 'reinitialiser-mot-de-passe':
+                    $errors=$auth->reinitialiserMotDePasse($_POST);
+                    if (!$errors) { $_SESSION['reset_reussi']=true; rediriger('connexion'); }
+                    http_response_code(422);
+                    break;
                 case 'profil-sauver':
                     $page='profil';
                     $errors=$comptes->sauverProfil($_POST);
@@ -404,6 +414,14 @@ try {
             $medicalMap=$medical->pourCollecte($id);
             $settings=['capacite_defaut'=>$collectes->capaciteDefautOrganisateur((int)$detail['organisateur_id'])];
             break;
+        case 'mot-de-passe-oublie':
+            header('Referrer-Policy: no-referrer');
+            break;
+        case 'reinitialiser-mot-de-passe':
+            header('Referrer-Policy: no-referrer');
+            $resetToken=(string)($_GET['jeton'] ?? $_POST['jeton'] ?? '');
+            $resetTokenValid=$auth->verifierJetonReinitialisation($resetToken);
+            break;
         case 'connexion': case 'inscription': case 'activer': case 'introuvable': break;
         default: http_response_code(404); $page='introuvable';
     }
@@ -415,7 +433,7 @@ try {
         if (http_response_code()<400) http_response_code(400);
         $message=$error->getMessage();
     }
-    if (!in_array($page,['connexion','inscription','activer','profil','utilisateur-formulaire','collecte-formulaire','collecte-gestion','sos-nouveau','parametres','inviter-responsable','rendez-vous','laboratoires','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true)) $page='erreur';
+    if (!in_array($page,['connexion','inscription','activer','mot-de-passe-oublie','reinitialiser-mot-de-passe','profil','utilisateur-formulaire','collecte-formulaire','collecte-gestion','sos-nouveau','parametres','inviter-responsable','rendez-vous','laboratoires','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true)) $page='erreur';
 }
 $staffProfil=($page==='profil' && $current && in_array($current['role'],Utilisateur::ROLES_STAFF,true));
 $adminPage=$staffProfil || in_array($page,['tableau-bord','gestion-sos','parametres','inviter-responsable','utilisateurs','utilisateur-formulaire','gestion-collectes','collecte-formulaire','collecte-gestion','scan-donneur','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true);

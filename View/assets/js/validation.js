@@ -27,7 +27,10 @@ window.bloodlinkInitValidation=()=>{
           }
         }
       }
-      if(kind==='activation'){
+      if(kind==='forgot'){
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))||value('email').length>190) add('email','Saisissez une adresse e-mail valide.');
+      }
+      if(kind==='activation'||kind==='reset'){
         if(value('mot_de_passe').length<12) add('mot_de_passe','Utilisez au moins 12 caractères.');
         if(value('confirmation')!==value('mot_de_passe')) add('confirmation','Les mots de passe ne correspondent pas.');
       }
