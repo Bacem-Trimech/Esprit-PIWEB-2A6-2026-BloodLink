@@ -549,11 +549,66 @@ window.bloodlinkInitValidation = () => {
       }
     });
   }
+  const openConfirmModal = (message, onConfirm) => {
+    let modal = document.getElementById("bloodlink-confirm-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "bloodlink-confirm-modal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="bl-confirm-title">
+          <header class="modal-header">
+            <div><span class="eyebrow">CONFIRMATION</span><h3 id="bl-confirm-title">Action requise</h3></div>
+            <button type="button" class="modal-close" data-bl-cancel aria-label="Fermer">✕</button>
+          </header>
+          <p class="muted" id="bl-confirm-msg" style="margin:0 0 18px"></p>
+          <div class="modal-footer">
+            <button type="button" class="button button-quiet" data-bl-cancel>Annuler</button>
+            <button type="button" class="button button-danger" data-bl-ok>Confirmer</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+    const msgEl = modal.querySelector("#bl-confirm-msg");
+    if (msgEl) msgEl.textContent = message;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    const close = () => {
+      modal.hidden = true;
+      document.body.style.overflow = "";
+    };
+    const okBtn = modal.querySelector("[data-bl-ok]");
+    const cancels = modal.querySelectorAll("[data-bl-cancel]");
+    const newOk = okBtn.cloneNode(true);
+    okBtn.replaceWith(newOk);
+    newOk.addEventListener("click", () => {
+      close();
+      onConfirm();
+    });
+    cancels.forEach((btn) => {
+      const nb = btn.cloneNode(true);
+      btn.replaceWith(nb);
+      nb.addEventListener("click", close);
+    });
+    modal.onclick = (ev) => {
+      if (ev.target === modal) close();
+    };
+    newOk.focus();
+  };
   for (const form of document.querySelectorAll("form[data-confirm]")) {
     if (form.dataset.confirmBound) continue;
     form.dataset.confirmBound = "1";
     form.addEventListener("submit", (e) => {
-      if (!confirm(form.dataset.confirm)) e.preventDefault();
+      if (form.dataset.confirmAccepted === "1") {
+        delete form.dataset.confirmAccepted;
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openConfirmModal(form.dataset.confirm, () => {
+        form.dataset.confirmAccepted = "1";
+        form.requestSubmit();
+      });
     });
   }
 };

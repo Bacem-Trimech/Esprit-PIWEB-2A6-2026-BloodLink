@@ -349,9 +349,10 @@ $colMaxInput = date('Y-m-d\TH:i', $colFinTs);
             $prises = (int)$s['places_prises'];
             $libres = max(0, $cap - $prises);
             $pctSlot = min(100, round(($prises / $cap) * 100));
+            $sameDaySlot = date('Y-m-d', strtotime($s['debut'])) === date('Y-m-d', strtotime($s['fin']));
           ?>
           <tr>
-            <td data-label="Date"><?= e(date('d/m/Y',strtotime($s['debut']))) ?></td>
+            <td data-label="Date"><?= $sameDaySlot ? e(date('d/m/Y',strtotime($s['debut']))) : 'Du '.e(date('d/m/Y',strtotime($s['debut']))).' au '.e(date('d/m/Y',strtotime($s['fin']))) ?></td>
             <td data-label="Horaire"><strong><?= e(date('H:i',strtotime($s['debut']))) ?> – <?= e(date('H:i',strtotime($s['fin']))) ?></strong></td>
             <td data-label="Capacité"><?= (int)$s['capacite'] ?> place(s)</td>
             <td data-label="Réservées"><?= $prises ?></td>
