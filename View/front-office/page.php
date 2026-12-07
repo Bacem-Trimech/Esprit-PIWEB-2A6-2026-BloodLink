@@ -23,6 +23,12 @@ switch ($page) {
     case 'inscription':
         require __DIR__ . '/pages/auth.php';
         break;
+    case 'mot-de-passe-oublie':
+        require __DIR__ . '/pages/mot-de-passe-oublie.php';
+        break;
+    case 'reinitialiser-mot-de-passe':
+        require __DIR__ . '/pages/reinitialiser-mot-de-passe.php';
+        break;
     case 'profil':
         require __DIR__ . '/pages/profil.php';
         break;
