@@ -97,6 +97,11 @@
       <?php if (!empty($detail['contact_public'])): ?>
         <p class="collecte-hero-contact">Une question ? Contactez l’équipe organisatrice : <a href="mailto:<?= e($detail['contact_public']) ?>"><?= e($detail['contact_public']) ?></a></p>
       <?php endif; ?>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <a class="button button-outline button-small" href="index.php?page=carte&focus=collecte-<?= (int)$detail['id'] ?>">🧭 Itinéraire & Boussole</a>
+        <a class="button button-quiet button-small" href="index.php?page=export-ics&id=<?= (int)$detail['id'] ?>">📅 Ajouter au calendrier (.ics)</a>
+        <a class="button button-quiet button-small" href="index.php?page=eligibilite">⚡ RapidPass (30s)</a>
+      </div>
     </div>
   </article>
 
@@ -178,6 +183,13 @@
                   <button class="button button-primary button-small">Réserver ce créneau</button>
                 </form>
               <?php endif; ?>
+            <?php elseif ($current && $current['role']==='DONNEUR' && $estComplet): ?>
+              <form method="post" action="index.php?page=waitlist-rejoindre">
+                <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+                <input type="hidden" name="collecte_id" value="<?= (int)$detail['id'] ?>">
+                <input type="hidden" name="creneau_id" value="<?= (int)$s['id'] ?>">
+                <button class="button button-outline button-small">🔔 Liste d’attente</button>
+              </form>
             <?php elseif (!$current && !$estComplet): ?>
               <a class="button button-outline button-small" href="index.php?page=connexion">Se connecter pour réserver</a>
             <?php endif; ?>

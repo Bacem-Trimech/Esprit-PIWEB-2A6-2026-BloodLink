@@ -4,24 +4,32 @@ require_once __DIR__.'/config/config.php';
 require_once __DIR__.'/Service/Securite.php';
 require_once __DIR__.'/Service/PharmacieService.php';
 require_once __DIR__.'/Service/TempsReel.php';
+require_once __DIR__.'/Service/Moderation.php';
+require_once __DIR__.'/Service/Messagerie.php';
 foreach (['Utilisateur','CollecteSang','CreneauCollecte','ParticipationCollecte','DonSang','ExamenPreDon','ResultatLaboratoire','AlerteSos','ParametreResponsable','EtablissementSante','ServiceMedical','Praticien','RendezVous','Medicament','GardePharmacie','Disponibilite','AnalyseMedicale','DemandeAnalyse','CompteRenduAnalyse'] as $modelClass) {
     require_once __DIR__.'/Model/'.$modelClass.'.php';
 }
-foreach (['AuthController','UtilisateurController','CollecteController','InvitationController','CompteController','SosController','TableauBordController','ParametreController','MedicalController','AnnuaireController','RendezVousController','PharmacieController','LaboratoireController','PasskeyController','CarteController'] as $class) {
+foreach (['AuthController','UtilisateurController','CollecteController','InvitationController','CompteController','SosController','TableauBordController','ParametreController','MedicalController','AnnuaireController','RendezVousController','PharmacieController','LaboratoireController','PasskeyController','CarteController','AiController','SecuriteCentreController','DocumentsController'] as $class) {
     require_once __DIR__.'/Controller/'.$class.'.php';
 }
 demarrerSession();
 $auth=new AuthController(); $users=new UtilisateurController(); $collectes=new CollecteController();
 $invitations=new InvitationController(); $comptes=new CompteController();
 $sos=new SosController(); $tableau=new TableauBordController(); $parametres=new ParametreController(); $medical=new MedicalController();
-$annuaire=new AnnuaireController(); $rdvCtrl=new RendezVousController(); $pharmacieCtrl=new PharmacieController(); $laboCtrl=new LaboratoireController();
+$annuaire=new AnnuaireController(); $rdvCtrl=new RendezVousController(); $pharmacieCtrl=null; $laboCtrl=new LaboratoireController();
 $passkeyCtrl=new PasskeyController(); $carteCtrl=new CarteController();
+$aiCtrl=new AiController(); $secCtrl=new SecuriteCentreController(); $docsCtrl=new DocumentsController();
 $page=(string)($_GET['page']??'accueil');
 $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT)?:0;
 $errors=[]; $message=''; $items=[]; $detail=null; $slots=[]; $participations=[];
 $profile=null; $examens=[]; $medicalMap=[]; $stats=[]; $settings=[]; $scan=null; $current=null; $eligibilite=null; $moduleData=[];
 try {
+    $pharmacieCtrl=new PharmacieController();
     $current=utilisateur();
+    if ($current && !SecuriteCentreController::verifierSessionNonRevoquee((int)$current['id'])) {
+        unset($_SESSION['user_id']);
+        $current = null;
+    }
     if ($_SERVER['REQUEST_METHOD']==='POST') {
         try {
             switch($page) {
@@ -63,6 +71,63 @@ try {
                     $page='profil';
                     $passkeyCtrl->supprimer((int)($_POST['id']??0));
                     rediriger('profil');
+                case 'api-ai-chat':
+                    header('Content-Type: application/json; charset=utf-8');
+                    $rawBody = json_decode((string)file_get_contents('php://input'), true);
+                    $qText = is_array($rawBody) ? (string)($rawBody['question'] ?? '') : (string)($_POST['question'] ?? '');
+                    echo json_encode($aiCtrl->repondre($qText, $current), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    exit;
+                case 'sos-engager':
+                    header('Content-Type: application/json; charset=utf-8');
+                    $rawBody = json_decode((string)file_get_contents('php://input'), true);
+                    if (is_array($rawBody) && isset($rawBody['csrf'])) $_POST['csrf'] = $rawBody['csrf'];
+                    $aid = is_array($rawBody) ? (int)($rawBody['id'] ?? 0) : (int)($_POST['id'] ?? 0);
+                    echo json_encode($sos->engager($aid), JSON_UNESCAPED_UNICODE);
+                    exit;
+                case 'rapidpass-valider':
+                    header('Content-Type: application/json; charset=utf-8');
+                    $rawBody = json_decode((string)file_get_contents('php://input'), true);
+                    if (is_array($rawBody) && isset($rawBody['csrf'])) $_POST['csrf'] = $rawBody['csrf'];
+                    verifierCsrf();
+                    $_SESSION['rapidpass_valide_le'] = date('Y-m-d H:i:s');
+                    echo json_encode(['ok' => true, 'valide_le' => $_SESSION['rapidpass_valide_le']]);
+                    exit;
+                case 'waitlist-rejoindre':
+                    $colId = (int)($_POST['collecte_id'] ?? 0);
+                    $errors = $docsCtrl->rejoindreListeAttente((int)($_POST['creneau_id'] ?? 0));
+                    if (!$errors) { header('Location: index.php?page=collecte&id=' . $colId); exit; }
+                    $page = 'collecte'; $id = $colId; http_response_code(422); break;
+                case 'equipe-sauver':
+                    $docsCtrl->sauverEquipe($_POST);
+                    rediriger('classement');
+                case '2fa-activer':
+                    $page = 'profil';
+                    $errors = $secCtrl->activer2fa($_POST);
+                    if (!$errors) rediriger('profil');
+                    http_response_code(422); break;
+                case '2fa-desactiver':
+                    $secCtrl->desactiver2fa();
+                    rediriger('profil');
+                case 'sessions-revoquer':
+                    $secCtrl->deconnecterAutres();
+                    rediriger('profil');
+                case 'reset-sms-demander':
+                    $page = 'mot-de-passe-oublie';
+                    $smsRes = $secCtrl->demanderResetSms($_POST);
+                    $errors = $smsRes['errors'] ?? [];
+                    if (!$errors) {
+                        if (!empty($smsRes['demo_otp'])) $_SESSION['sms_reset_demo_otp'] = $smsRes['demo_otp'];
+                        rediriger('mot-de-passe-oublie');
+                    }
+                    http_response_code(422); break;
+                case 'reset-sms-valider':
+                    $page = 'mot-de-passe-oublie';
+                    $errors = $secCtrl->reinitialiserParSms($_POST);
+                    if (!$errors) { $_SESSION['reset_reussi'] = true; rediriger('connexion'); }
+                    http_response_code(422); break;
+                case 'demo-seed':
+                    $docsCtrl->rafraichirDonneesDemo();
+                    rediriger('tableau-bord');
                 case 'deconnexion':
                     $auth->deconnexion();
                 case 'mot-de-passe-oublie':
@@ -351,7 +416,22 @@ try {
     }
     switch($page) {
         case 'accueil': case 'collectes':
-            $items=$collectes->publiques(); $tableau->compterVue(); break;
+            $items=$collectes->publiques();
+            if ($page==='accueil') {
+                $dbHub = connexion();
+                $sosList = $sos->liste();
+                $moduleData['hub'] = [
+                    'collectes' => count($items),
+                    'sos' => count($sosList),
+                    'sos_preview' => array_slice($sosList, 0, 2),
+                    'etablissements' => (int)$dbHub->query('SELECT COUNT(*) FROM etablissements_sante')->fetchColumn(),
+                    'praticiens' => (int)$dbHub->query('SELECT COUNT(*) FROM praticiens')->fetchColumn(),
+                    'pharmacies' => (int)$dbHub->query("SELECT COUNT(*) FROM etablissements_sante WHERE type='pharmacie'")->fetchColumn(),
+                    'analyses' => (int)$dbHub->query('SELECT COUNT(*) FROM analyse_medicale')->fetchColumn(),
+                    'vies_sauvees' => max(12, ((int)$dbHub->query('SELECT COUNT(*) FROM dons_sang')->fetchColumn()) * 3),
+                ];
+            }
+            $tableau->compterVue(); break;
         case 'collecte':
             $detail=$collectes->detail($id);
             if (!$detail) { http_response_code(404); $page='introuvable'; }
@@ -364,11 +444,36 @@ try {
             $current=exigerConnexion();
             $profile=$comptes->profil();
             if ($page==='mon-qr') $profile['qr_identifiant']=$comptes->assurerQr();
-            if ($page==='profil') $moduleData['passkeys']=$passkeyCtrl->listerPourUtilisateur((int)$current['id']);
+            if ($page==='profil') {
+                $moduleData['passkeys']=$passkeyCtrl->listerPourUtilisateur((int)$current['id']);
+                $moduleData['twofa']=$secCtrl->etat2fa((int)$current['id'], (string)$current['email']);
+                $moduleData['sessions']=$secCtrl->listerSessions((int)$current['id']);
+            }
             break;
         case 'carte':
             $moduleData=['points'=>$carteCtrl->points()];
             $tableau->compterVue();
+            break;
+        case 'eligibilite':
+            $tableau->compterVue();
+            break;
+        case 'classement':
+            $moduleData=['gamification'=>$docsCtrl->classementEtGamification($current)];
+            $tableau->compterVue();
+            break;
+        case 'pdf-carte-donneur':
+            $docsCtrl->renderDocumentPdf('carte');
+        case 'pdf-attestation':
+            $docsCtrl->renderDocumentPdf('attestation', $id);
+        case 'export-csv':
+            $docsCtrl->exportCsvAdmin();
+        case 'export-ics':
+            $docsCtrl->exportIcsCollecte($id);
+        case 'oauth-google':
+            $gUrl = SecuriteCentreController::googleOAuthUrl();
+            if ($gUrl) { header('Location: ' . $gUrl); exit; }
+            $page = 'connexion';
+            $message = 'Pour activer « Continuer avec Google », ajoutez google_client_id et google_redirect_uri dans config/config.local.json.';
             break;
         case 'mes-examens':
             $current=exigerConnexion();
@@ -439,7 +544,11 @@ try {
                 'utilisateurs'=>$laboCtrl->listerPatientsPourLabo(),
             ];
             break;
-        case 'tableau-bord': $stats=$tableau->chiffres(); break;
+        case 'tableau-bord':
+            $stats=$tableau->chiffres();
+            $moduleData['previsions']=$aiCtrl->previsionsStock();
+            $moduleData['audit_logs']=$secCtrl->listerAudit(20);
+            break;
         case 'gestion-sos': exigerRole(['ADMIN']); $items=$sos->liste(true); $moduleData=['etablissements'=>$sos->listerEtablissements()]; break;
         case 'parametres': $settings=$parametres->tous(); break;
         case 'inviter-responsable':

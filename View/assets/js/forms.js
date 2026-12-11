@@ -198,6 +198,10 @@
       window.bloodlinkInitValidation?.();
       window.bloodlinkInitExperience?.();
       window.bloodlinkInitPasskeys?.();
+      window.bloodlinkInitOcr?.();
+      window.bloodlinkInitPinPickers?.();
+      window.bloodlinkInitShareFlyers?.();
+      window.bloodlinkInitWidgets?.();
       revealPasswords();
       enhancePhoneInputs();
       bindAvatarPreviews();

@@ -37,6 +37,13 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
         <label for="ville">Ville</label>
         <input id="ville" name="ville" placeholder="Ex. Tunis" value="<?= e($_POST['ville']??'') ?>">
       </div>
+      <div class="field full" data-pin-picker data-ville-target="#ville" data-addr-target="#lieu">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="button button-outline button-small" data-pp-toggle>📍 Placer le lieu sur la carte (auto-remplir)</button>
+          <small class="muted" data-pp-status>Cliquez sur la carte pour remplir automatiquement le lieu et la ville.</small>
+        </div>
+        <div data-pp-map class="pin-picker-map" hidden></div>
+      </div>
       <div class="field">
         <label for="groupe_receveur">Groupe sanguin recherché (Receveur)</label>
         <select id="groupe_receveur" name="groupe_receveur">
@@ -53,6 +60,11 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       <div class="field full">
         <label for="message">Précisions utiles (horaires d’accueil, aile/bâtiment — sans identité médicale confidentielle)</label>
         <textarea id="message" name="message" placeholder="Ex. Présentez-vous au centre de transfusion du bloc B avant 16h."><?= e($_POST['message']??'') ?></textarea>
+      </div>
+      <?php $sosCap = SecuriteCentreController::genererCaptcha('sos'); ?>
+      <div class="field full">
+        <label for="captcha_answer">Vérification anti-robot : combien font <strong><?= e($sosCap['question']) ?></strong></label>
+        <input id="captcha_answer" name="captcha_answer" inputmode="numeric" required placeholder="Votre réponse">
       </div>
     </div>
     <div class="consent-card">

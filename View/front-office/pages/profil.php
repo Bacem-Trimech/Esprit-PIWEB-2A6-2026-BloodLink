@@ -115,7 +115,11 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
             <div class="field full"><label for="avatar_couleur">Couleur de mon avatar</label><select id="avatar_couleur" name="avatar_couleur"><?php foreach (['#D92735'=>'Rouge','#3268DC'=>'Bleu','#15966A'=>'Vert','#8B5CF6'=>'Violet','#D97706'=>'Orange'] as $color=>$label): ?><option value="<?= e($color) ?>" <?= ($_POST['avatar_couleur'] ?? $profile['avatar_couleur'] ?? '#D92735')===$color?'selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select></div>
             <div class="field full"><label class="checkbox-line"><input type="checkbox" name="preferences_contact" value="1" <?= (int)($profile['preferences_contact']??0)?'checked':'' ?>> J’accepte de recevoir les informations sur les collectes</label></div>
           </div>
-          <div class="form-actions"><button class="button button-primary">Enregistrer mon profil</button></div>
+          <div class="form-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="button button-outline button-small" data-ocr-trigger>📷 Scanner carte de groupe (OCR IA)</button>
+            <button class="button button-primary">Enregistrer mon profil</button>
+          </div>
+          <p class="notice" data-ocr-status hidden role="status"></p>
         </form>
       </section>
       <section class="form-panel profile-card">
@@ -167,5 +171,56 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       </section>
     </div>
   <?php endif; ?>
+
+  <?php
+    $twoFa = $moduleData['twofa'] ?? null;
+    $activeSessions = $moduleData['sessions'] ?? [];
+  ?>
+  <div class="profile-balanced-grid" style="margin-top:20px">
+    <?php if ($twoFa): ?>
+    <section class="form-panel profile-card">
+      <span class="eyebrow">DOUBLE AUTHENTIFICATION (2FA · TOTP)</span>
+      <h2>Application Authenticator <?= !empty($twoFa['actif']) ? '<span class="badge-inline badge-ok">Activée</span>' : '<span class="badge-inline badge-neutral">Inactive</span>' ?></h2>
+      <p class="muted">Protégez votre compte avec Google Authenticator, Authy ou Apple Mots de passe (code à 6 chiffres RFC 6238).</p>
+      <?php if (empty($twoFa['actif'])): ?>
+        <div class="invitation-qr" data-link="<?= e($twoFa['otpauth_uri']) ?>"></div>
+        <p class="muted">Clé manuelle : <code><?= e($twoFa['secret']) ?></code></p>
+        <form method="post" action="index.php?page=2fa-activer" class="compact-form">
+          <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+          <div class="field"><label for="totp_code">Code à 6 chiffres généré par votre application</label><input id="totp_code" name="totp_code" inputmode="numeric" maxlength="6" placeholder="123456" required></div>
+          <button class="button button-primary button-small">Activer la 2FA</button>
+        </form>
+      <?php else: ?>
+        <p class="muted">Activée le <?= !empty($twoFa['active_le']) ? e(date('d/m/Y à H:i', strtotime((string)$twoFa['active_le']))) : 'récemment' ?>.</p>
+        <form method="post" action="index.php?page=2fa-desactiver" data-confirm="Désactiver la double authentification 2FA ?">
+          <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+          <button class="button button-danger button-small">Désactiver la 2FA</button>
+        </form>
+      <?php endif; ?>
+    </section>
+    <?php endif; ?>
+
+    <section class="form-panel profile-card">
+      <span class="eyebrow">CENTRE DE SÉCURITÉ · SESSIONS ACTIVES</span>
+      <h2>Appareils connectés (<?= count($activeSessions) ?>)</h2>
+      <p class="muted">Consultez les navigateurs connectés à votre compte et révoquez à distance les autres sessions.</p>
+      <?php if ($activeSessions): ?>
+        <ul class="passkey-list">
+          <?php foreach ($activeSessions as $sess): ?>
+            <li>
+              <div>
+                <strong><?= e($sess['appareil']) ?> <?= (int)$sess['est_courante'] ? '<span class="badge-inline badge-ok">Cet appareil</span>' : '' ?></strong>
+                <small class="muted">IP <?= e($sess['ip_adresse']) ?> · Vu le <?= e(date('d/m/Y H:i', strtotime((string)$sess['vu_le']))) ?></small>
+              </div>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+        <form method="post" action="index.php?page=sessions-revoquer" data-confirm="Déconnecter tous les autres appareils ?" style="margin-top:12px">
+          <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+          <button class="button button-outline button-small">Déconnecter tous les autres appareils</button>
+        </form>
+      <?php endif; ?>
+    </section>
+  </div>
 
 </div>

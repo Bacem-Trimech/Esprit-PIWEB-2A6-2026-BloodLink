@@ -6,6 +6,10 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
   <?php foreach ($errors as $err): ?><p class="notice"><?= e($err) ?></p><?php endforeach; ?>
   <?php if ($message): ?><p class="notice"><?= e($message) ?></p><?php endif; ?>
 <?php endif; ?>
+<?php if (!empty($_SESSION['sos_match_info'])): ?>
+  <p class="notice notice-success" role="status"><?= e((string)$_SESSION['sos_match_info']) ?></p>
+  <?php unset($_SESSION['sos_match_info']); ?>
+<?php endif; ?>
 
 <div class="page-intro banner-sos">
   <div>
@@ -21,12 +25,35 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
     <a class="button button-primary" href="index.php?page=sos-nouveau">+ Publier une alerte SOS</a>
   </div>
 </div>
+
+<!-- Explorateur interactif de compatibilité sanguine ("Qui puis-je sauver ?") -->
+<section class="panel compat-explorer" id="compat-explorer">
+  <div class="compat-explorer-head">
+    <div>
+      <span class="eyebrow">EXPLORATEUR INTERACTIF ABO / RH</span>
+      <h2>Qui mon groupe sanguin peut-il sauver ?</h2>
+    </div>
+    <span class="muted" id="compat-summary">Sélectionnez votre groupe sanguin pour voir les receveurs compatibles.</span>
+  </div>
+  <div class="compat-buttons" role="group" aria-label="Choisir votre groupe sanguin">
+    <?php foreach (SosController::GROUPES as $g): ?>
+      <button type="button" class="compat-blood-btn" data-donor-blood="<?= e($g) ?>"><?= e($g) ?></button>
+    <?php endforeach; ?>
+  </div>
+  <div class="compat-targets" id="compat-targets">
+    <?php foreach (SosController::GROUPES as $g): ?>
+      <span class="compat-target-pill" data-rec-blood="<?= e($g) ?>"><?= e($g) ?></span>
+    <?php endforeach; ?>
+  </div>
+</section>
+
 <div class="sos-grid">
   <?php foreach ($items as $a):
     $allCompat = SosController::compatibles($a['groupe_receveur']);
     $otherCompat = array_values(array_filter($allCompat, static fn(string $g): bool => $g !== $a['groupe_receveur']));
+    $enRoute = (int)($a['nb_en_route'] ?? 0);
   ?>
-  <article class="sos-alert-card">
+  <article class="sos-alert-card" data-sos-receveur="<?= e($a['groupe_receveur']) ?>">
     <header class="sos-card-top">
       <div class="sos-wanted-badge">
         <span class="sos-drop-icon">♥</span>
@@ -35,7 +62,10 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
           <strong>RECEVEUR <?= e($a['groupe_receveur']) ?></strong>
         </div>
       </div>
-      <span class="sos-countdown-pill sos-countdown" data-expires="<?= e(date(DATE_ATOM,strtotime($a['expire_le']))) ?>">⏱ Calcul…</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="badge-inline badge-ok" data-en-route-count="<?= (int)$a['id'] ?>">🚗 <?= $enRoute ?> en route</span>
+        <span class="sos-countdown-pill sos-countdown" data-expires="<?= e(date(DATE_ATOM, strtotime($a['expire_le']))) ?>">⏱ Calcul…</span>
+      </div>
     </header>
 
     <div class="sos-card-body">
@@ -75,10 +105,24 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
 
       <div class="sos-card-footer">
         <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%">
-          <a class="button button-primary sos-call-btn" style="flex:1" href="tel:<?= e(preg_replace('/[^+0-9]/','',$a['telephone'])) ?>">
+          <a class="button button-primary sos-call-btn" style="flex:1" href="tel:<?= e(preg_replace('/[^+0-9]/', '', $a['telephone'])) ?>">
             📞 Appeler le <?= e($a['telephone']) ?>
           </a>
-          <a class="button button-outline button-small" href="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">🧭 Y aller (Boussole)</a>
+          <button type="button" class="button button-outline button-small"
+                  data-sos-pledge="<?= (int)$a['id'] ?>"
+                  data-csrf="<?= e(jetonCsrf()) ?>"
+                  data-map-url="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">
+            🚗 Je suis en route
+          </button>
+          <a class="button button-quiet button-small" href="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">🧭 Boussole</a>
+          <button type="button" class="button button-quiet button-small"
+                  data-share-flyer="sos"
+                  data-flyer-groupe="<?= e($a['groupe_receveur']) ?>"
+                  data-flyer-lieu="<?= e($a['lieu']) ?>"
+                  data-flyer-ville="<?= e($a['ville']) ?>"
+                  data-flyer-tel="<?= e($a['telephone']) ?>">
+            📤 Affiche PNG
+          </button>
         </div>
         <small class="sos-disclaimer">La compatibilité finale est systématiquement vérifiée par le centre de transfusion.</small>
       </div>

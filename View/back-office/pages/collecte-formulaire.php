@@ -20,6 +20,13 @@
       <div class="field full"><label for="titre">Titre de la collecte</label><input id="titre" name="titre" placeholder="Ex. Journée Don de Sang — Campus Esprit" value="<?= e($_POST['titre'] ?? $c['titre'] ?? '') ?>"></div>
       <div class="field"><label for="ville">Ville</label><input id="ville" name="ville" placeholder="Ex. Tunis" value="<?= e($_POST['ville'] ?? $c['ville'] ?? '') ?>"></div>
       <div class="field"><label for="adresse">Adresse précise</label><input id="adresse" name="adresse" placeholder="Ex. Centre de don, Avenue Habib Bourguiba" value="<?= e($_POST['adresse'] ?? $c['adresse'] ?? '') ?>"></div>
+      <div class="field full" data-pin-picker data-ville-target="#ville" data-addr-target="#adresse">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="button button-outline button-small" data-pp-toggle>📍 Placer la collecte sur la carte (auto-remplir)</button>
+          <small class="muted" data-pp-status>Cliquez sur la carte pour remplir automatiquement la ville et l’adresse.</small>
+        </div>
+        <div data-pp-map class="pin-picker-map" hidden></div>
+      </div>
       <div class="field"><label for="debut">Date et heure de début</label><input id="debut" name="debut" type="datetime-local" min="<?= e($minDateTime) ?>" max="<?= e($maxDateTime) ?>" value="<?= e($_POST['debut'] ?? (isset($c['debut']) ? date('Y-m-d\TH:i',strtotime($c['debut'])) : $defaultDebut)) ?>"></div>
       <div class="field"><label for="fin">Date et heure de fin (peut s’étendre sur plusieurs jours)</label><input id="fin" name="fin" type="datetime-local" min="<?= e($minDateTime) ?>" max="<?= e($maxDateTime) ?>" value="<?= e($_POST['fin'] ?? (isset($c['fin']) ? date('Y-m-d\TH:i',strtotime($c['fin'])) : $defaultFin)) ?>"></div>
       <div class="field full"><label for="statut">Statut de publication</label><select id="statut" name="statut"><?php foreach (['BROUILLON'=>'Brouillon (non visible au public)','PUBLIEE'=>'Publiée (ouverte aux donneurs — en cours ou future)','CLOTUREE'=>'Clôturée'] as $s=>$lib): ?><option value="<?= $s ?>" <?= ($_POST['statut'] ?? $c['statut'] ?? 'PUBLIEE')===$s ? 'selected' : '' ?>><?= e($lib) ?></option><?php endforeach; ?></select></div>

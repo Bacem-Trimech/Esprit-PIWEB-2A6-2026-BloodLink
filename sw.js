@@ -1,5 +1,5 @@
-const CACHE_STATIC = 'bloodlink-static-v1';
-const CACHE_PAGES = 'bloodlink-pages-v1';
+const CACHE_STATIC = 'bloodlink-static-v2';
+const CACHE_PAGES = 'bloodlink-pages-v2';
 
 const PRECACHE_URLS = [
   './offline.html',
@@ -7,7 +7,7 @@ const PRECACHE_URLS = [
   './View/assets/img/bloodlink-mark.svg',
   './View/assets/css/bloodlink.css?v=2',
   './View/assets/css/app.css?v=2',
-  './View/assets/css/theme.css?v=10',
+  './View/assets/css/theme.css?v=13',
   './View/assets/js/vendor/qrcode.js',
   './View/assets/js/validation.js?v=4',
   './View/assets/js/experience.js?v=3',
@@ -15,7 +15,14 @@ const PRECACHE_URLS = [
   './View/assets/js/design.js?v=2',
   './View/assets/js/passkeys.js?v=1',
   './View/assets/js/realtime.js?v=1',
-  './View/assets/js/pwa.js?v=1'
+  './View/assets/js/pwa.js?v=1',
+  './View/assets/js/ai-assistant.js?v=1',
+  './View/assets/js/ocr-scanner.js?v=1',
+  './View/assets/js/pin-picker.js?v=1',
+  './View/assets/js/share-flyer.js?v=1',
+  './View/assets/js/theme-a11y.js?v=1',
+  './View/assets/js/ux-extras.js?v=2',
+  './View/assets/js/bloodlink-widgets.js?v=1'
 ];
 
 self.addEventListener('install', (event) => {

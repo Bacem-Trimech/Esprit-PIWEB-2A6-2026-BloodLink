@@ -23,9 +23,31 @@
         <input id="email" name="email" type="email" placeholder="nom@exemple.tn" value="<?= e($_POST['email'] ?? '') ?>">
       </div>
       <button class="button button-primary clinical-login-submit">
-        Envoyer le lien de réinitialisation <span class="clinical-arrow" aria-hidden="true">→</span>
+        Envoyer le lien par e-mail <span class="clinical-arrow" aria-hidden="true">→</span>
       </button>
     </form>
+
+    <div class="passkey-divider"><span>ou récupération par SMS OTP</span></div>
+    <?php if (!empty($_SESSION['sms_reset_demo_otp'])): $demoOtp = (string)$_SESSION['sms_reset_demo_otp']; unset($_SESSION['sms_reset_demo_otp']); ?>
+      <p class="notice notice-success" role="status">Code SMS OTP envoyé ! <strong>(Mode local démo : code <?= e($demoOtp) ?>)</strong></p>
+    <?php endif; ?>
+    <form class="clinical-login-form" method="post" action="index.php?page=reset-sms-demander">
+      <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+      <div class="field">
+        <label for="sms_tel">Numéro de téléphone associé au compte</label>
+        <input id="sms_tel" name="telephone" type="tel" placeholder="+216 98 000 000">
+      </div>
+      <button class="button button-outline clinical-login-submit">Envoyer un code SMS (6 chiffres)</button>
+    </form>
+    <?php if (!empty($_SESSION['sms_reset_user_id'])): ?>
+      <form class="clinical-login-form" method="post" action="index.php?page=reset-sms-valider" style="margin-top:14px">
+        <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+        <div class="field"><label for="sms_otp">Code reçu par SMS (6 chiffres)</label><input id="sms_otp" name="otp" inputmode="numeric" maxlength="6" required></div>
+        <div class="field"><label for="sms_mdp">Nouveau mot de passe (12 car. min.)</label><input id="sms_mdp" name="mot_de_passe" type="password" required></div>
+        <div class="field"><label for="sms_conf">Confirmer le mot de passe</label><input id="sms_conf" name="confirmation" type="password" required></div>
+        <button class="button button-primary clinical-login-submit">Valider le nouveau mot de passe</button>
+      </form>
+    <?php endif; ?>
     <p class="clinical-login-switch">
       Vous retrouvez votre mot de passe ? <a href="index.php?page=connexion">Retour à la connexion</a>
     </p>

@@ -30,17 +30,73 @@ final class SosController
         }
     }
 
+    public static function ensureEngagementsTable(): void
+    {
+        static $done = false;
+        if ($done) return;
+        $done = true;
+        connexion()->exec(
+            "CREATE TABLE IF NOT EXISTS sos_engagements (
+                id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                alerte_id BIGINT UNSIGNED NOT NULL,
+                utilisateur_id BIGINT UNSIGNED NULL,
+                ip_hash CHAR(64) NOT NULL,
+                cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_sos_engage (alerte_id, ip_hash),
+                INDEX idx_sos_eng_alerte (alerte_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+        );
+    }
+
+    public function engager(int $alerteId): array
+    {
+        self::ensureEngagementsTable();
+        verifierCsrf();
+        if ($alerteId <= 0) return ['ok' => false, 'error' => 'Alerte invalide.'];
+        $user = utilisateur();
+        $ipHash = hash('sha256', (string)($user['id'] ?? ($_SERVER['REMOTE_ADDR'] ?? 'local')));
+        $q = connexion()->prepare('INSERT IGNORE INTO sos_engagements (alerte_id, utilisateur_id, ip_hash) VALUES (?, ?, ?)');
+        $q->execute([$alerteId, $user ? (int)$user['id'] : null, $ipHash]);
+        $cnt = connexion()->prepare('SELECT COUNT(*) FROM sos_engagements WHERE alerte_id = ?');
+        $cnt->execute([$alerteId]);
+        $total = (int)$cnt->fetchColumn();
+        if (class_exists('TempsReel')) {
+            TempsReel::publier('sos', 'Donneur en route !', "{$total} donneur(s) se sont engagés pour l’alerte SOS #{$alerteId}.", 'index.php?page=sos');
+        }
+        return ['ok' => true, 'total' => $total];
+    }
+
+    public function compterDonneursCompatibles(string $groupeReceveur, string $ville): int
+    {
+        $compat = self::compatibles($groupeReceveur);
+        if (!$compat) return 0;
+        $placeholders = implode(',', array_fill(0, count($compat), '?'));
+        $sql = "SELECT COUNT(*) FROM utilisateurs u
+                WHERE u.role = 'DONNEUR' AND u.actif = 1
+                  AND u.groupe_sanguin IN ($placeholders)
+                  AND (? = '' OR LOWER(COALESCE(u.ville, '')) LIKE CONCAT('%', LOWER(?), '%'))";
+        $q = connexion()->prepare($sql);
+        $q->execute([...$compat, $ville, $ville]);
+        return (int)$q->fetchColumn();
+    }
+
     public function liste(bool $admin = false): array
     {
+        self::ensureEngagementsTable();
         // EXTERNE JOIN: alertes_sos.etablissement_id -> etablissements_sante.id (Annuaire Médical)
         $sql = 'SELECT a.id, a.etablissement_id, a.lieu, a.ville, a.groupe_receveur, a.telephone, a.message, a.cree_le, a.expire_le,
-                       e.nom AS etablissement_nom, e.adresse AS etablissement_adresse
+                       e.nom AS etablissement_nom, e.adresse AS etablissement_adresse,
+                       (SELECT COUNT(*) FROM sos_engagements se WHERE se.alerte_id = a.id) AS nb_en_route
                 FROM alertes_sos a
                 LEFT JOIN etablissements_sante e ON e.id = a.etablissement_id
                 WHERE a.supprime_le IS NULL AND a.expire_le > NOW()
                 ORDER BY a.cree_le DESC';
         $rows = connexion()->query($sql)->fetchAll();
-        return array_map(static fn(array $row): array => AlerteSos::fromArray($row)->toArray(), $rows);
+        return array_map(static function (array $row): array {
+            $arr = AlerteSos::fromArray($row)->toArray();
+            $arr['nb_en_route'] = (int)($row['nb_en_route'] ?? 0);
+            return $arr;
+        }, $rows);
     }
 
     public function creer(array $post): array
@@ -81,6 +137,12 @@ final class SosController
         if (!in_array($groupe, self::GROUPES, true)) $errors[] = 'Groupe sanguin invalide.';
         if (!preg_match('/^[+0-9 ()-]{8,30}$/D', $tel)) $errors[] = 'Téléphone invalide.';
         if (mb_strlen($message) > 500) $errors[] = 'Message trop long (500 caractères maximum).';
+        if (class_exists('Moderation')) {
+            if ($modErr = Moderation::verifierTexte($lieu . ' ' . $message)) $errors[] = $modErr;
+        }
+        if (class_exists('SecuriteCentreController')) {
+            if ($capErr = SecuriteCentreController::verifierCaptcha($post)) $errors[] = $capErr;
+        }
         if (!isset($post['consentement'])) $errors[] = 'Acceptez la publication du numéro de contact pendant deux heures.';
         if ($errors) return $errors;
 
@@ -111,11 +173,13 @@ final class SosController
             $alerte->getIpHash(),
         ]);
         $sosId = (int)connexion()->lastInsertId();
+        $compatCount = $this->compterDonneursCompatibles($alerte->getGroupeReceveur(), $alerte->getVille());
+        $_SESSION['sos_match_info'] = "Alerte SOS publiée ! {$compatCount} donneur(s) compatible(s) identifié(s) dans la zone {$alerte->getVille()}.";
         if (class_exists('TempsReel')) {
             TempsReel::publier(
                 'sos',
                 'Alerte SOS · Groupe ' . $alerte->getGroupeReceveur(),
-                $alerte->getLieu() . ' (' . $alerte->getVille() . ') — Urgence don de sang',
+                $alerte->getLieu() . ' (' . $alerte->getVille() . ") — {$compatCount} donneur(s) compatibles alertés",
                 'index.php?page=carte&focus=sos-' . $sosId
             );
         }

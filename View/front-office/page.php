@@ -47,6 +47,12 @@ switch ($page) {
     case 'carte':
         require __DIR__ . '/pages/carte.php';
         break;
+    case 'eligibilite':
+        require __DIR__ . '/pages/eligibilite.php';
+        break;
+    case 'classement':
+        require __DIR__ . '/pages/classement.php';
+        break;
     case 'annuaire':
     case 'annuaire-detail':
     case 'rendez-vous':

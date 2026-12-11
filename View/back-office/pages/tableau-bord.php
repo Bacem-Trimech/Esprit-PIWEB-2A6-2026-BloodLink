@@ -297,5 +297,79 @@
     </div>
   </div>
   <?php endforeach; ?>
+
+  <?php
+    $aiForecast = $moduleData['previsions'] ?? null;
+    $auditLogs = $moduleData['audit_logs'] ?? [];
+  ?>
+  <?php if (!empty($aiForecast['groupes'])): ?>
+  <section class="panel" style="margin-top:20px">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">INTELLIGENCE ARTIFICIELLE · PRÉVISION DES STOCKS (<?= e($aiForecast['horizon']) ?>)</span>
+        <h2>Prévision des risques de pénurie par groupe sanguin</h2>
+        <p class="muted">Analyse prédictive combinant l’historique des dons, la pression des alertes SOS et les donneurs arrivant en fin de délai (12 semaines).</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="button button-outline button-small" href="index.php?page=export-csv">📊 Exporter CSV (Excel)</a>
+        <form method="post" action="index.php?page=demo-seed" data-confirm="Rafraîchir les dates de la collecte démo pour aujourd’hui + 10 jours ?">
+          <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+          <button class="button button-quiet button-small">⚡ Rafraîchir démo</button>
+        </form>
+      </div>
+    </div>
+    <div style="position:relative;height:250px;width:100%;margin-bottom:16px"><canvas id="ai-shortage-chart"></canvas></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Groupe</th><th>Stock validé</th><th>Projection 14j</th><th>SOS (30j)</th><th>Indice risque IA</th><th>Recommandation</th></tr></thead>
+        <tbody>
+          <?php foreach ($aiForecast['groupes'] as $fg): ?>
+          <tr>
+            <td><span class="blood-chip"><strong><?= e($fg['groupe']) ?></strong></span></td>
+            <td><?= (int)$fg['stock_ml'] ?> ml</td>
+            <td><?= (int)$fg['projection_14j_ml'] ?> ml</td>
+            <td><?= (int)$fg['sos_30j'] ?></td>
+            <td>
+              <span class="badge-inline <?= $fg['niveau']==='CRITIQUE'?'badge-danger':($fg['niveau']==='MODERE'?'badge-warn':'badge-ok') ?>">
+                <?= e($fg['niveau']) ?> (<?= (int)$fg['risque'] ?>%)
+              </span>
+            </td>
+            <td><small><?= e($fg['conseil']) ?></small></td>
+          </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+    <script id="ai-shortage-data" type="application/json"><?= json_encode($aiForecast['groupes'], JSON_UNESCAPED_UNICODE) ?></script>
+  </section>
+  <?php endif; ?>
+
+  <?php if (!empty($auditLogs)): ?>
+  <section class="panel" style="margin-top:20px">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">CENTRE DE SÉCURITÉ · TRAÇABILITÉ</span>
+        <h2>Journal d’audit administratif</h2>
+      </div>
+      <span class="pill"><?= count($auditLogs) ?> événement(s)</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Acteur</th><th>Action</th><th>Cible</th><th>Détails</th></tr></thead>
+        <tbody>
+          <?php foreach ($auditLogs as $log): ?>
+          <tr>
+            <td><?= e(date('d/m/Y H:i', strtotime((string)$log['cree_le']))) ?></td>
+            <td><strong><?= e($log['acteur_nom']) ?></strong></td>
+            <td><code><?= e($log['action']) ?></code></td>
+            <td><?= e($log['cible']) ?></td>
+            <td><small class="muted"><?= e((string)($log['details'] ?? '—')) ?></small></td>
+          </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <?php endif; ?>
 </div>
 

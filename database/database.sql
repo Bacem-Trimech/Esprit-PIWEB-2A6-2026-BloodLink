@@ -322,3 +322,62 @@ CREATE TABLE IF NOT EXISTS evenements_temps_reel (
   cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_rt_cree (cree_le)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- ============================================================================
+-- ENGAGEMENTS SOS, SESSIONS, AUDIT, 2FA TOTP & LISTE D'ATTENTE
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS sos_engagements (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  alerte_id BIGINT UNSIGNED NOT NULL,
+  utilisateur_id BIGINT UNSIGNED NULL,
+  ip_hash CHAR(64) NOT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_sos_engage (alerte_id, ip_hash),
+  INDEX idx_sos_eng_alerte (alerte_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sessions_utilisateurs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  utilisateur_id BIGINT UNSIGNED NOT NULL,
+  session_hash CHAR(64) NOT NULL UNIQUE,
+  appareil VARCHAR(140) NOT NULL,
+  ip_adresse VARCHAR(45) NOT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  vu_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  revoquee TINYINT(1) NOT NULL DEFAULT 0,
+  INDEX idx_sess_user (utilisateur_id),
+  CONSTRAINT fk_sess_user FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  utilisateur_id BIGINT UNSIGNED NULL,
+  acteur_nom VARCHAR(120) NOT NULL,
+  action VARCHAR(80) NOT NULL,
+  cible VARCHAR(160) NOT NULL,
+  details VARCHAR(300) DEFAULT NULL,
+  ip_adresse VARCHAR(45) DEFAULT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_audit_cree (cree_le)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS utilisateurs_2fa (
+  utilisateur_id BIGINT UNSIGNED PRIMARY KEY,
+  secret_base32 VARCHAR(64) NOT NULL,
+  actif TINYINT(1) NOT NULL DEFAULT 0,
+  sms_otp_hash CHAR(64) DEFAULT NULL,
+  sms_otp_expire DATETIME DEFAULT NULL,
+  active_le DATETIME DEFAULT NULL,
+  CONSTRAINT fk_2fa_user FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS liste_attente_creneaux (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  creneau_id BIGINT UNSIGNED NOT NULL,
+  utilisateur_id BIGINT UNSIGNED NOT NULL,
+  statut ENUM('EN_ATTENTE','NOTIFIE','CONVERTI') NOT NULL DEFAULT 'EN_ATTENTE',
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_waitlist (creneau_id, utilisateur_id),
+  INDEX idx_wl_creneau (creneau_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
