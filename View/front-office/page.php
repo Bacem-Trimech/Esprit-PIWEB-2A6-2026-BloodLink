@@ -44,6 +44,9 @@ switch ($page) {
     case 'sos-nouveau':
         require __DIR__ . '/pages/sos-nouveau.php';
         break;
+    case 'carte':
+        require __DIR__ . '/pages/carte.php';
+        break;
     case 'annuaire':
     case 'annuaire-detail':
     case 'rendez-vous':

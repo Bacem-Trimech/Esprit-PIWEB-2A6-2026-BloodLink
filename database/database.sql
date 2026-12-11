@@ -293,3 +293,32 @@ CREATE TABLE IF NOT EXISTS compte_rendu_analyse (
 
 ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255) NULL AFTER avatar_couleur;
 ALTER TABLE alertes_sos ADD COLUMN IF NOT EXISTS etablissement_id INT UNSIGNED NULL AFTER id;
+
+
+-- ============================================================================
+-- PASSKEYS BIOMÉTRIQUES (WEBAUTHN) & SYNCHRONISATION TEMPS RÉEL (SSE)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS utilisateurs_passkeys (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  utilisateur_id BIGINT UNSIGNED NOT NULL,
+  credential_id VARCHAR(512) NOT NULL UNIQUE,
+  public_key_pem TEXT NOT NULL,
+  sign_count INT UNSIGNED NOT NULL DEFAULT 0,
+  device_label VARCHAR(120) NOT NULL DEFAULT 'Appareil biométrique',
+  transports VARCHAR(120) DEFAULT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  dernier_usage_le DATETIME DEFAULT NULL,
+  INDEX idx_passkey_user (utilisateur_id),
+  CONSTRAINT fk_passkey_user FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS evenements_temps_reel (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  type VARCHAR(40) NOT NULL,
+  titre VARCHAR(160) NOT NULL,
+  message VARCHAR(300) NOT NULL,
+  lien VARCHAR(255) NOT NULL DEFAULT 'index.php',
+  cible_role VARCHAR(40) DEFAULT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_rt_cree (cree_le)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

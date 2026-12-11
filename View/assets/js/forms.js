@@ -197,6 +197,7 @@
 
       window.bloodlinkInitValidation?.();
       window.bloodlinkInitExperience?.();
+      window.bloodlinkInitPasskeys?.();
       revealPasswords();
       enhancePhoneInputs();
       bindAvatarPreviews();

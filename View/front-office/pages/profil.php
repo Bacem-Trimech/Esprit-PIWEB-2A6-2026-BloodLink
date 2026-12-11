@@ -54,6 +54,37 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
           <div class="field"><label for="confirmation">Confirmer le nouveau mot de passe</label><input id="confirmation" name="confirmation" type="password"></div>
           <div class="form-actions"><button class="button button-outline">Mettre à jour le mot de passe</button></div>
         </form>
+        <?php $userPasskeys = $moduleData['passkeys'] ?? []; ?>
+        <div class="passkey-box">
+          <div class="passkey-box-head">
+            <div>
+              <strong>Biométrie PC & Téléphone (Passkeys)</strong>
+              <p class="muted">Activez Face ID, Touch ID, Empreinte Android ou Windows Hello pour vous connecter sans mot de passe.</p>
+            </div>
+          </div>
+          <div class="passkey-register-row">
+            <input type="text" class="passkey-label-input" data-passkey-label placeholder="Nom de l’appareil (ex. Mon iPhone, PC Bureau)" maxlength="100">
+            <button type="button" class="button button-primary button-small" data-passkey-register data-csrf="<?= e(jetonCsrf()) ?>">+ Activer sur cet appareil</button>
+          </div>
+          <p class="notice" data-passkey-register-status hidden role="status"></p>
+          <?php if ($userPasskeys): ?>
+            <ul class="passkey-list">
+              <?php foreach ($userPasskeys as $pk): ?>
+                <li>
+                  <div>
+                    <strong><?= e($pk['device_label']) ?></strong>
+                    <small class="muted">Ajouté le <?= e(date('d/m/Y H:i', strtotime($pk['cree_le']))) ?><?= !empty($pk['dernier_usage_le']) ? ' · Dernier usage : ' . e(date('d/m/Y H:i', strtotime($pk['dernier_usage_le']))) : '' ?></small>
+                  </div>
+                  <form method="post" action="index.php?page=passkey-supprimer" data-confirm="Supprimer cette clé biométrique ?">
+                    <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+                    <input type="hidden" name="id" value="<?= (int)$pk['id'] ?>">
+                    <button class="button button-danger button-small">Retirer</button>
+                  </form>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+        </div>
       </section>
     </div>
   <?php else: ?>
@@ -101,6 +132,37 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
           <strong>Carte QR d’identification donneur</strong>
           <p class="muted">Présentez votre QR au responsable lors de votre arrivée sur un lieu de collecte.</p>
           <a class="button button-quiet button-small" href="index.php?page=mon-qr">▣ Afficher ou renouveler mon QR →</a>
+        </div>
+        <?php $userPasskeys = $moduleData['passkeys'] ?? []; ?>
+        <div class="passkey-box">
+          <div class="passkey-box-head">
+            <div>
+              <strong>Biométrie PC & Téléphone (Passkeys)</strong>
+              <p class="muted">Activez Face ID, Touch ID, Empreinte Android ou Windows Hello pour une connexion instantanée.</p>
+            </div>
+          </div>
+          <div class="passkey-register-row">
+            <input type="text" class="passkey-label-input" data-passkey-label placeholder="Nom de l’appareil (ex. iPhone, Windows Hello)" maxlength="100">
+            <button type="button" class="button button-primary button-small" data-passkey-register data-csrf="<?= e(jetonCsrf()) ?>">+ Activer sur cet appareil</button>
+          </div>
+          <p class="notice" data-passkey-register-status hidden role="status"></p>
+          <?php if ($userPasskeys): ?>
+            <ul class="passkey-list">
+              <?php foreach ($userPasskeys as $pk): ?>
+                <li>
+                  <div>
+                    <strong><?= e($pk['device_label']) ?></strong>
+                    <small class="muted">Ajouté le <?= e(date('d/m/Y H:i', strtotime($pk['cree_le']))) ?><?= !empty($pk['dernier_usage_le']) ? ' · Dernier usage : ' . e(date('d/m/Y H:i', strtotime($pk['dernier_usage_le']))) : '' ?></small>
+                  </div>
+                  <form method="post" action="index.php?page=passkey-supprimer" data-confirm="Supprimer cette clé biométrique ?">
+                    <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
+                    <input type="hidden" name="id" value="<?= (int)$pk['id'] ?>">
+                    <button class="button button-danger button-small">Retirer</button>
+                  </form>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
         </div>
       </section>
     </div>

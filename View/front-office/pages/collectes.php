@@ -130,7 +130,10 @@
               <small>Horaires : <?= e($tStart) ?> à <?= e($tEnd) ?></small>
             <?php endif; ?>
           </div>
-          <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Choisir un créneau →</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="button button-outline button-small" href="index.php?page=carte&focus=collecte-<?= (int)$c['id'] ?>">🧭 Itinéraire</a>
+            <a class="button button-primary button-small" href="index.php?page=collecte&id=<?= (int)$c['id'] ?>">Choisir un créneau →</a>
+          </div>
         </div>
       </div>
     </article>

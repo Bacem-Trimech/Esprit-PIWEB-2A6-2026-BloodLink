@@ -1,0 +1,49 @@
+{
+  "name": "BloodLink · Portail Santé & Don de Sang",
+  "short_name": "BloodLink",
+  "description": "Collectes de sang, alertes SOS, carte GPS guidée, annuaire médical, rendez-vous, pharmacies de garde et laboratoires.",
+  "start_url": "./index.php",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#e4f0fd",
+  "theme_color": "#e11d48",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "View/assets/img/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "View/assets/img/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "View/assets/img/bloodlink-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Carte & Boussole GPS",
+      "short_name": "Carte GPS",
+      "url": "./index.php?page=carte"
+    },
+    {
+      "name": "Ma carte QR Donneur",
+      "short_name": "Mon QR",
+      "url": "./index.php?page=mon-qr"
+    },
+    {
+      "name": "Alertes SOS",
+      "short_name": "SOS",
+      "url": "./index.php?page=sos"
+    }
+  ]
+}

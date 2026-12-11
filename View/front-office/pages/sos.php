@@ -74,9 +74,12 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       <?php endif; ?>
 
       <div class="sos-card-footer">
-        <a class="button button-primary sos-call-btn" href="tel:<?= e(preg_replace('/[^+0-9]/','',$a['telephone'])) ?>">
-          📞 Appeler le <?= e($a['telephone']) ?>
-        </a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%">
+          <a class="button button-primary sos-call-btn" style="flex:1" href="tel:<?= e(preg_replace('/[^+0-9]/','',$a['telephone'])) ?>">
+            📞 Appeler le <?= e($a['telephone']) ?>
+          </a>
+          <a class="button button-outline button-small" href="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">🧭 Y aller (Boussole)</a>
+        </div>
         <small class="sos-disclaimer">La compatibilité finale est systématiquement vérifiée par le centre de transfusion.</small>
       </div>
     </div>

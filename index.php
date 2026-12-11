@@ -3,10 +3,11 @@ declare(strict_types=1);
 require_once __DIR__.'/config/config.php';
 require_once __DIR__.'/Service/Securite.php';
 require_once __DIR__.'/Service/PharmacieService.php';
+require_once __DIR__.'/Service/TempsReel.php';
 foreach (['Utilisateur','CollecteSang','CreneauCollecte','ParticipationCollecte','DonSang','ExamenPreDon','ResultatLaboratoire','AlerteSos','ParametreResponsable','EtablissementSante','ServiceMedical','Praticien','RendezVous','Medicament','GardePharmacie','Disponibilite','AnalyseMedicale','DemandeAnalyse','CompteRenduAnalyse'] as $modelClass) {
     require_once __DIR__.'/Model/'.$modelClass.'.php';
 }
-foreach (['AuthController','UtilisateurController','CollecteController','InvitationController','CompteController','SosController','TableauBordController','ParametreController','MedicalController','AnnuaireController','RendezVousController','PharmacieController','LaboratoireController'] as $class) {
+foreach (['AuthController','UtilisateurController','CollecteController','InvitationController','CompteController','SosController','TableauBordController','ParametreController','MedicalController','AnnuaireController','RendezVousController','PharmacieController','LaboratoireController','PasskeyController','CarteController'] as $class) {
     require_once __DIR__.'/Controller/'.$class.'.php';
 }
 demarrerSession();
@@ -14,6 +15,7 @@ $auth=new AuthController(); $users=new UtilisateurController(); $collectes=new C
 $invitations=new InvitationController(); $comptes=new CompteController();
 $sos=new SosController(); $tableau=new TableauBordController(); $parametres=new ParametreController(); $medical=new MedicalController();
 $annuaire=new AnnuaireController(); $rdvCtrl=new RendezVousController(); $pharmacieCtrl=new PharmacieController(); $laboCtrl=new LaboratoireController();
+$passkeyCtrl=new PasskeyController(); $carteCtrl=new CarteController();
 $page=(string)($_GET['page']??'accueil');
 $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT)?:0;
 $errors=[]; $message=''; $items=[]; $detail=null; $slots=[]; $participations=[];
@@ -37,6 +39,30 @@ try {
                     }
                     http_response_code(422);
                     break;
+                case 'passkey-register-start':
+                case 'passkey-register-finish':
+                case 'passkey-login-start':
+                case 'passkey-login-finish':
+                    header('Content-Type: application/json; charset=utf-8');
+                    $rawBody = json_decode((string)file_get_contents('php://input'), true);
+                    $payload = is_array($rawBody) ? $rawBody : $_POST;
+                    try {
+                        $res = match ($page) {
+                            'passkey-register-start' => $passkeyCtrl->registerStart(),
+                            'passkey-register-finish' => $passkeyCtrl->registerFinish($payload),
+                            'passkey-login-start' => $passkeyCtrl->loginStart($payload),
+                            'passkey-login-finish' => $passkeyCtrl->loginFinish($payload),
+                        };
+                        echo json_encode($res, JSON_UNESCAPED_UNICODE);
+                    } catch (Throwable $pkErr) {
+                        http_response_code(400);
+                        echo json_encode(['ok' => false, 'error' => $pkErr->getMessage()], JSON_UNESCAPED_UNICODE);
+                    }
+                    exit;
+                case 'passkey-supprimer':
+                    $page='profil';
+                    $passkeyCtrl->supprimer((int)($_POST['id']??0));
+                    rediriger('profil');
                 case 'deconnexion':
                     $auth->deconnexion();
                 case 'mot-de-passe-oublie':
@@ -338,6 +364,11 @@ try {
             $current=exigerConnexion();
             $profile=$comptes->profil();
             if ($page==='mon-qr') $profile['qr_identifiant']=$comptes->assurerQr();
+            if ($page==='profil') $moduleData['passkeys']=$passkeyCtrl->listerPourUtilisateur((int)$current['id']);
+            break;
+        case 'carte':
+            $moduleData=['points'=>$carteCtrl->points()];
+            $tableau->compterVue();
             break;
         case 'mes-examens':
             $current=exigerConnexion();

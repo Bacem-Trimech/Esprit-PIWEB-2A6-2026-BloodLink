@@ -110,6 +110,15 @@ final class SosController
             $alerte->getMessage(),
             $alerte->getIpHash(),
         ]);
+        $sosId = (int)connexion()->lastInsertId();
+        if (class_exists('TempsReel')) {
+            TempsReel::publier(
+                'sos',
+                'Alerte SOS · Groupe ' . $alerte->getGroupeReceveur(),
+                $alerte->getLieu() . ' (' . $alerte->getVille() . ') — Urgence don de sang',
+                'index.php?page=carte&focus=sos-' . $sosId
+            );
+        }
         return [];
     }
 

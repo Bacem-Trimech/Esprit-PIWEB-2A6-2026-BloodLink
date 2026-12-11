@@ -388,6 +388,15 @@ final class CollecteController
                 $galerieJson,
                 $collecte->getOrganisateurId(),
             ]);
+            $newColId = (int)connexion()->lastInsertId();
+            if ($collecte->getStatut() === 'PUBLIEE' && class_exists('TempsReel')) {
+                TempsReel::publier(
+                    'collecte',
+                    'Nouvelle collecte à ' . $collecte->getVille(),
+                    $collecte->getTitre() . ' — Réservez votre créneau dès maintenant.',
+                    'index.php?page=collecte&id=' . $newColId
+                );
+            }
         }
         return [];
     }

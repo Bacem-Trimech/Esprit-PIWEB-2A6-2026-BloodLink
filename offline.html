@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hors-ligne · BloodLink</title>
+  <style>
+    :root { --ink:#0f172a; --muted:#475569; --crimson:#e11d48; --indigo:#4f46e5; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink);
+      background:linear-gradient(145deg,#d8ecfe 0%,#ebe4fe 52%,#fde4ec 100%);
+    }
+    .card {
+      max-width:460px; width:100%; padding:32px; border-radius:26px;
+      background:rgba(255,255,255,.86); border:1.5px solid #fff;
+      box-shadow:0 24px 60px -22px rgba(15,35,72,.22); text-align:center;
+    }
+    .badge {
+      display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
+      background:#fff1f2; color:var(--crimson); font-weight:800; font-size:.76rem; letter-spacing:.05em;
+    }
+    h1 { margin:14px 0 8px; font-size:1.6rem; }
+    p { margin:0 0 22px; color:var(--muted); line-height:1.55; font-size:.95rem; }
+    .actions { display:grid; gap:10px; }
+    a, button {
+      display:inline-flex; align-items:center; justify-content:center; padding:12px 18px;
+      border-radius:14px; font-weight:750; font-size:.92rem; text-decoration:none; cursor:pointer; border:0;
+    }
+    .primary { background:linear-gradient(135deg,var(--crimson),var(--indigo)); color:#fff; }
+    .secondary { background:#fff; color:var(--ink); border:1.5px solid rgba(148,178,212,.55); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">MODE HORS-LIGNE · BLOODLINK PWA</span>
+    <h1>Connexion internet indisponible</h1>
+    <p>Pas d’inquiétude : les pages que vous avez déjà consultées (comme votre <strong>carte QR donneur</strong> et vos <strong>participations</strong>) restent accessibles hors-ligne.</p>
+    <div class="actions">
+      <a class="primary" href="./index.php?page=mon-qr">▣ Ouvrir ma carte QR (hors-ligne)</a>
+      <a class="secondary" href="./index.php?page=mes-participations">Mes participations</a>
+      <a class="secondary" href="./index.php?page=collectes">Collectes de sang</a>
+      <button type="button" class="secondary" onclick="location.reload()">↻ Réessayer la connexion</button>
+    </div>
+  </main>
+</body>
+</html>
