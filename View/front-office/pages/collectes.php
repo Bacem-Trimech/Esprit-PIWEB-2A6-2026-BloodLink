@@ -1,19 +1,16 @@
 <div class="page-wrap">
   <div class="page-intro banner-collectes">
     <div>
-      <span class="eyebrow">CALENDRIER DES CAMPAGNES DE DON</span>
       <h1>Collectes de sang en cours et à venir</h1>
-      <p>Filtrez les collectes longue durée ou programmées dans le futur selon vos dates et votre tranche horaire (ex. entre 10:00 et 12:00).</p>
+      <p>Filtrez les campagnes selon vos dates et votre tranche horaire, vérifiez votre éligibilité ou consultez les urgences SOS.</p>
     </div>
     <div class="banner-stat-cluster">
       <div class="banner-metric-pill">
         <strong data-count><?= count($items) ?></strong>
         <span>Collecte(s) ouverte(s)</span>
       </div>
-      <div class="banner-metric-pill">
-        <strong>En ligne</strong>
-        <span>Réservation immédiate</span>
-      </div>
+      <a class="button button-outline button-small" href="index.php?page=eligibilite">Éligibilité (30 s)</a>
+      <a class="button button-primary button-small" href="index.php?page=sos">Urgences SOS →</a>
     </div>
   </div>
   <?php if (!empty($eligibilite['en_delai_12_semaines'])): ?>

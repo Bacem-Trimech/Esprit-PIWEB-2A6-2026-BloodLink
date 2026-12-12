@@ -465,6 +465,21 @@ try {
             if ($page==='accueil') {
                 $dbHub = connexion();
                 $sosList = $sos->liste();
+                $pratsPreview = $dbHub->query(
+                    "SELECT p.id_praticien, p.prenom, p.nom, p.specialite, COALESCE(e.nom, 'Cabinet partenaire') AS etab_nom, COALESCE(e.ville, 'Tunisie') AS ville
+                     FROM praticiens p
+                     LEFT JOIN etablissements_sante e ON e.id = p.etablissement_id
+                     ORDER BY p.id_praticien ASC
+                     LIMIT 3"
+                )->fetchAll();
+                $pharmaPreview = $dbHub->query(
+                    "SELECT e.id, e.nom, e.ville, e.adresse, e.telephone,
+                            (SELECT COUNT(*) FROM gardes_pharmacie g WHERE g.etablissement_id = e.id AND g.end_date >= CURDATE()) AS en_garde
+                     FROM etablissements_sante e
+                     WHERE e.type = 'pharmacie'
+                     ORDER BY en_garde DESC, e.nom ASC
+                     LIMIT 3"
+                )->fetchAll();
                 $moduleData['hub'] = [
                     'collectes' => count($items),
                     'sos' => count($sosList),
@@ -474,6 +489,8 @@ try {
                     'pharmacies' => (int)$dbHub->query("SELECT COUNT(*) FROM etablissements_sante WHERE type='pharmacie'")->fetchColumn(),
                     'analyses' => (int)$dbHub->query('SELECT COUNT(*) FROM analyse_medicale')->fetchColumn(),
                     'vies_sauvees' => max(12, ((int)$dbHub->query('SELECT COUNT(*) FROM dons_sang')->fetchColumn()) * 3),
+                    'praticiens_preview' => $pratsPreview,
+                    'pharmacies_preview' => $pharmaPreview,
                 ];
             }
             $tableau->compterVue(); break;

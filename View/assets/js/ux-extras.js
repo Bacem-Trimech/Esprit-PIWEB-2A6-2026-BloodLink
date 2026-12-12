@@ -41,7 +41,106 @@
   const escapeHtml = (s) =>
     String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // 2. Unified Live Search on Home Page (#home-live-search -> api-search)
+  // 2. Accessible Navbar Dropdowns (Pharmacies & Labos / Don de sang)
+  window.bloodlinkInitNavDropdowns = () => {
+    const dropdowns = [...document.querySelectorAll('[data-nav-dropdown]')];
+    dropdowns.forEach((dd) => {
+      if (dd.dataset.ddBound) return;
+      dd.dataset.ddBound = '1';
+      const trigger = dd.querySelector('.nav-dropdown-trigger');
+      if (!trigger) return;
+
+      const setOpen = (open) => {
+        dd.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const justHoveredOpen = dd.classList.contains('is-open') && performance.now() - (dd._hoverOpenedAt || 0) < 480;
+        const willOpen = justHoveredOpen ? true : !dd.classList.contains('is-open');
+        dropdowns.forEach((other) => {
+          if (other !== dd) {
+            other.classList.remove('is-open');
+            other.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+          }
+        });
+        setOpen(willOpen);
+      });
+
+      dd.addEventListener('mouseenter', () => {
+        if (window.matchMedia('(hover: hover) and (min-width: 861px)').matches) {
+          dropdowns.forEach((other) => {
+            if (other !== dd) {
+              other.classList.remove('is-open');
+              other.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+            }
+          });
+          if (!dd.classList.contains('is-open')) {
+            dd._hoverOpenedAt = performance.now();
+          }
+          setOpen(true);
+        }
+      });
+
+      dd.addEventListener('mouseleave', () => {
+        if (window.matchMedia('(hover: hover) and (min-width: 861px)').matches) {
+          setOpen(false);
+        }
+      });
+    });
+  };
+
+  // 3. Home Page Segmented 3-Tab Live Preview (Doctors | Pharmacies | Blood Drives)
+  window.bloodlinkInitHomeTabs = () => {
+    const root = document.querySelector('[data-home-tabs]');
+    if (!root || root.dataset.tabsBound) return;
+    root.dataset.tabsBound = '1';
+
+    const tablist = root.querySelector('.home-segmented-tabs');
+    const buttons = [...root.querySelectorAll('[data-tab-btn]')];
+    const panels = [...root.querySelectorAll('[data-tab-panel]')];
+
+    const activateTab = (btn, focusBtn = false) => {
+      const key = btn.dataset.tabBtn;
+      const idx = Number(btn.dataset.tabIndex || 0);
+      if (tablist) tablist.style.setProperty('--tab-idx', String(idx));
+
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.tabIndex = active ? 0 : -1;
+      });
+
+      panels.forEach((p) => {
+        const match = p.dataset.tabPanel === key;
+        p.hidden = !match;
+        p.classList.remove('is-active');
+        if (match) {
+          void p.offsetWidth;
+          p.classList.add('is-active');
+        }
+      });
+
+      if (focusBtn) btn.focus();
+    };
+
+    buttons.forEach((btn, i) => {
+      btn.tabIndex = i === 0 ? 0 : -1;
+      btn.addEventListener('click', () => activateTab(btn, false));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const next = buttons[(i + dir + buttons.length) % buttons.length];
+          activateTab(next, true);
+        }
+      });
+    });
+  };
+
+  // 4. Unified Live Search on Home Page (#home-live-search -> api-search)
   window.bloodlinkInitHomeSearch = () => {
     const input = document.getElementById('home-live-search');
     const dropdown = document.getElementById('home-search-results');
@@ -116,19 +215,18 @@
     });
   };
 
-  // 3. Global Ctrl+K Command Palette
+  // 5. Global Ctrl+K Command Palette
   const COMMANDS = [
     { label: 'Accueil · Portail Santé', cat: 'Navigation', url: 'index.php?page=accueil' },
-    { label: 'Collectes de sang ouvertes', cat: 'BloodLink', url: 'index.php?page=collectes' },
-    { label: 'Alertes SOS sang en cours', cat: 'Urgence', url: 'index.php?page=sos' },
-    { label: 'Publier une alerte SOS', cat: 'Urgence', url: 'index.php?page=sos-nouveau' },
-    { label: 'Carte GPS & Boussole Live', cat: 'Navigation', url: 'index.php?page=carte' },
-    { label: 'Test d’éligibilité RapidPass (30s)', cat: 'BloodLink', url: 'index.php?page=eligibilite' },
+    { label: 'Praticiens & Rendez-vous', cat: 'Soins', url: 'index.php?page=rendez-vous' },
+    { label: 'Pharmacies de garde & Médicaments', cat: 'Pharmacies', url: 'index.php?page=pharmacies' },
+    { label: 'Laboratoires & Analyses Médicales', cat: 'Analyses', url: 'index.php?page=laboratoires' },
+    { label: 'Carte Interactive & Itinéraires', cat: 'Navigation', url: 'index.php?page=carte' },
+    { label: 'Annuaire Médical (Hôpitaux & Cliniques)', cat: 'Soins', url: 'index.php?page=annuaire' },
+    { label: 'Collectes de sang ouvertes', cat: 'Don de sang', url: 'index.php?page=collectes' },
+    { label: 'Alertes SOS sang en cours', cat: 'Don de sang', url: 'index.php?page=sos' },
+    { label: 'Test d’éligibilité (30s)', cat: 'Don de sang', url: 'index.php?page=eligibilite' },
     { label: 'Classement & Équipes Solidaires', cat: 'Impact', url: 'index.php?page=classement' },
-    { label: 'Annuaire Médical (Hôpitaux & Cliniques)', cat: 'Modules', url: 'index.php?page=annuaire' },
-    { label: 'Praticiens & Rendez-vous', cat: 'Modules', url: 'index.php?page=rendez-vous' },
-    { label: 'Pharmacies de garde & Médicaments', cat: 'Modules', url: 'index.php?page=pharmacies' },
-    { label: 'Laboratoires & Analyses Médicales', cat: 'Modules', url: 'index.php?page=laboratoires' },
     { label: 'Ma Carte QR Donneur (Hors-ligne)', cat: 'Compte', url: 'index.php?page=mon-qr' },
     { label: 'Mes Examens & Parcours du Sang', cat: 'Compte', url: 'index.php?page=mes-examens' },
     { label: 'Mon Profil · Face ID & 2FA', cat: 'Compte', url: 'index.php?page=profil' },
@@ -191,7 +289,14 @@
     return modal;
   };
 
-  // 4. Instant Hover Prefetching & Global Listeners (bound once)
+  const closeAllNavDropdowns = () => {
+    document.querySelectorAll('[data-nav-dropdown].is-open').forEach((dd) => {
+      dd.classList.remove('is-open');
+      dd.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+    });
+  };
+
+  // 6. Instant Hover Prefetching & Global Listeners (bound once)
   const prefetched = new Set();
   const bindGlobalOnce = () => {
     if (window.__blUxDocBound) return;
@@ -203,8 +308,9 @@
         e.preventDefault();
         if (modal.hidden) modal.__openCmdK();
         else modal.hidden = true;
-      } else if (e.key === 'Escape' && !modal.hidden) {
-        modal.hidden = true;
+      } else if (e.key === 'Escape') {
+        if (!modal.hidden) modal.hidden = true;
+        closeAllNavDropdowns();
       }
     });
 
@@ -212,6 +318,9 @@
       if (!(e.target instanceof Element)) return;
       if (e.target.closest('[data-open-cmdk]')) {
         ensureCmdKModal().__openCmdK();
+      }
+      if (!e.target.closest('[data-nav-dropdown]')) {
+        closeAllNavDropdowns();
       }
       const dd = document.getElementById('home-search-results');
       if (dd && !dd.hidden && !e.target.closest('[data-home-search]')) {
@@ -235,6 +344,8 @@
   window.bloodlinkInitUxExtras = () => {
     ensureCmdKModal();
     bindGlobalOnce();
+    window.bloodlinkInitNavDropdowns();
+    window.bloodlinkInitHomeTabs();
     window.bloodlinkInitHomeSearch();
   };
 
