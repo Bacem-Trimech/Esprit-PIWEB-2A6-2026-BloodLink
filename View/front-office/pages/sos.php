@@ -113,7 +113,7 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
                   data-map-url="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">
             Je suis en route
           </button>
-          <a class="button button-quiet button-small" href="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">Boussole</a>
+          <a class="button button-quiet button-small" href="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">Carte</a>
           <button type="button" class="button button-quiet button-small"
                   data-share-flyer="sos"
                   data-flyer-groupe="<?= e($a['groupe_receveur']) ?>"

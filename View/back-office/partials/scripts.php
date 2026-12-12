@@ -11,6 +11,6 @@
 <script defer src="View/assets/js/ocr-scanner.js?v=1"></script>
 <script defer src="View/assets/js/pin-picker.js?v=2"></script>
 <script defer src="View/assets/js/share-flyer.js?v=2"></script>
-<script defer src="View/assets/js/theme-a11y.js?v=2"></script>
+<script defer src="View/assets/js/theme-a11y.js?v=3"></script>
 <script defer src="View/assets/js/ux-extras.js?v=3"></script>
 <script defer src="View/assets/js/bloodlink-widgets.js?v=2"></script>

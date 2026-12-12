@@ -7,7 +7,10 @@
   const allPoints = Array.isArray(payload.points) ? payload.points : [];
   const focusKey = payload.focus || '';
 
-  const map = L.map(mapEl, { zoomControl: true }).setView([36.8065, 10.1815], 11);
+  const DEFAULT_ORIGIN = { lat: 36.8065, lng: 10.1815, label: 'Tunis Centre' };
+
+  const map = L.map(mapEl, { zoomControl: false }).setView([DEFAULT_ORIGIN.lat, DEFAULT_ORIGIN.lng], 12);
+  L.control.zoom({ position: 'bottomleft' }).addTo(map);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; OpenStreetMap',
@@ -15,31 +18,25 @@
 
   const markerLayer = L.layerGroup().addTo(map);
   const markersByKey = new Map();
-  let userPos = null; // { lat, lng }
-  let userMarker = null;
+
+  let originPos = { ...DEFAULT_ORIGIN, isGps: false };
+  let originMarker = null;
   let routeLayer = null;
   let activeDest = null;
-  let routeProfile = 'foot';
+  let routeProfile = 'driving';
   let activeFilter = 'all';
-
-  // Compass / Gyroscope state
-  let gyroActive = false;
-  let gyroReceived = false;
-  let smoothHeading = 0;
-  let manualHeading = 0;
-  let gyroCheckTimer = null;
+  let pickingOriginOnMap = false;
+  let routeAbortCtrl = null;
 
   const TYPE_COLORS = {
     collecte: '#e11d48',
     sos: '#dc2626',
-    hopital: '#2563eb',
+    hopital: '#0284c7',
     pharmacie: '#059669',
-    laboratoire: '#7c3aed',
+    laboratoire: '#0f766e',
   };
 
   const toRad = (deg) => (deg * Math.PI) / 180;
-  const toDeg = (rad) => (rad * 180) / Math.PI;
-
   const haversineMeters = (lat1, lng1, lat2, lng2) => {
     const R = 6371000;
     const dLat = toRad(lat2 - lat1);
@@ -50,27 +47,17 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   };
 
-  const computeBearing = (lat1, lng1, lat2, lng2) => {
-    const y = Math.sin(toRad(lng2 - lng1)) * Math.cos(toRad(lat2));
-    const x =
-      Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
-      Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lng2 - lng1));
-    return (toDeg(Math.atan2(y, x)) + 360) % 360;
-  };
-
-  const cardinalLabel = (deg) => {
-    const dirs = ['Nord', 'Nord-Est', 'Est', 'Sud-Est', 'Sud', 'Sud-Ouest', 'Ouest', 'Nord-Ouest'];
-    return dirs[Math.round(((deg % 360) / 45)) % 8];
-  };
-
-  const formatDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`);
+  const formatDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`);
   const formatEta = (sec) => {
     const mins = Math.max(1, Math.round(sec / 60));
     return mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
   };
 
+  const escapeHtml = (s) =>
+    String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   const createPinIcon = (pt) => {
-    const color = TYPE_COLORS[pt.type] || '#4f46e5';
+    const color = TYPE_COLORS[pt.type] || '#0284c7';
     const pulse = pt.urgent ? '<span class="bl-pin-pulse"></span>' : '';
     return L.divIcon({
       className: 'bl-map-pin-wrap',
@@ -80,85 +67,114 @@
     });
   };
 
-  const createUserIcon = () =>
+  const createOriginIcon = () =>
     L.divIcon({
       className: 'bl-user-pin-wrap',
-      html: `<div class="bl-user-pin" id="map-user-arrow"><span class="bl-user-cone"></span><span class="bl-user-core"></span></div>`,
-      iconSize: [34, 34],
-      iconAnchor: [17, 17],
+      html: '<div class="bl-user-pin" title="Point de départ (déplaçable)"><span class="bl-user-core"></span></div>',
+      iconSize: [26, 26],
+      iconAnchor: [13, 13],
     });
 
-  const escapeHtml = (s) =>
-    String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const gpsStatusEl = document.getElementById('gps-status-pill');
+  // UI nodes
+  const searchForm = document.getElementById('map-search-form');
+  const searchInput = document.getElementById('map-search-input');
+  const toggleListBtn = document.getElementById('btn-toggle-list');
+  const closeListBtn = document.getElementById('btn-close-list');
+  const placesDrawer = document.getElementById('map-places-drawer');
   const listEl = document.getElementById('map-places-list');
   const countEl = document.getElementById('map-visible-count');
-  const searchInput = document.getElementById('map-search-input');
+  const gpsStatusEl = document.getElementById('gps-status-pill');
+  const geolocateBtn = document.getElementById('btn-geolocate');
 
   const routeCard = document.getElementById('route-summary-card');
+  const routeOriginLabel = document.getElementById('route-origin-label');
   const routeDestName = document.getElementById('route-dest-name');
   const routeDistEl = document.getElementById('route-dist');
   const routeEtaEl = document.getElementById('route-eta');
   const routeStepsList = document.getElementById('route-steps-list');
   const routeExtLink = document.getElementById('route-ext-link');
+  const routeDetailLink = document.getElementById('route-detail-link');
+  const pickOriginBtn = document.getElementById('btn-pick-origin');
 
-  const compassHud = document.getElementById('compass-hud');
-  const compassSensorBadge = document.getElementById('compass-sensor-badge');
-  const compassDestTitle = document.getElementById('compass-dest-title');
-  const compassRotor = document.getElementById('compass-arrow-rotor');
-  const compassDistEl = document.getElementById('compass-distance');
-  const compassDirText = document.getElementById('compass-direction-text');
-  const compassBearingDetail = document.getElementById('compass-bearing-detail');
-  const manualFallbackEl = document.getElementById('compass-manual-fallback');
-  const manualSlider = document.getElementById('manual-heading-slider');
-  const manualHeadingVal = document.getElementById('manual-heading-val');
-  const btnOpenGmaps = document.getElementById('btn-open-gmaps');
-  const btnEnableGyro = document.getElementById('btn-enable-gyro');
-
-  const updateUserMarker = (lat, lng) => {
-    userPos = { lat, lng };
-    if (!userMarker) {
-      userMarker = L.marker([lat, lng], { icon: createUserIcon(), zIndexOffset: 900 }).addTo(map);
-      userMarker.bindPopup('<strong>Votre position actuelle</strong>');
-    } else {
-      userMarker.setLatLng([lat, lng]);
-    }
-    if (gpsStatusEl) gpsStatusEl.textContent = 'GPS actif';
-    if (activeDest && !compassHud.hidden) updateCompassVisual();
+  const notifyRouteState = () => {
+    window.dispatchEvent(
+      new CustomEvent('bloodlink:route-changed', {
+        detail: {
+          origin: originPos ? { ...originPos } : null,
+          destination: activeDest ? { ...activeDest } : null,
+          routeProfile,
+        },
+      })
+    );
   };
 
-  const requestGps = (centerMap = true) =>
-    new Promise((resolve) => {
-      if (!('geolocation' in navigator)) {
-        if (gpsStatusEl) gpsStatusEl.textContent = 'GPS indisponible';
-        resolve(null);
-        return;
-      }
-      if (gpsStatusEl) gpsStatusEl.textContent = 'Localisation…';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          updateUserMarker(pos.coords.latitude, pos.coords.longitude);
-          if (centerMap) map.setView([pos.coords.latitude, pos.coords.longitude], 14);
-          renderList();
-          resolve(userPos);
-        },
-        () => {
-          if (gpsStatusEl) gpsStatusEl.textContent = 'Position par défaut (Tunis)';
-          if (!userPos) updateUserMarker(36.8065, 10.1815);
-          resolve(userPos);
-        },
-        { enableHighAccuracy: true, timeout: 7000, maximumAge: 10000 }
-      );
-    });
+  // Public read-only bridge for the isolated mobile guidance module
+  window.BloodLinkMap = {
+    getState: () => ({
+      origin: originPos ? { ...originPos } : null,
+      destination: activeDest ? { ...activeDest } : null,
+      routeProfile,
+    }),
+    setGpsOrigin: (lat, lng) => setOrigin(lat, lng, 'Ma position GPS', true),
+  };
 
-  if ('geolocation' in navigator) {
-    navigator.geolocation.watchPosition(
-      (pos) => updateUserMarker(pos.coords.latitude, pos.coords.longitude),
-      () => {},
-      { enableHighAccuracy: true, maximumAge: 4000, timeout: 10000 }
+  const ensureOriginMarker = () => {
+    if (!originMarker) {
+      originMarker = L.marker([originPos.lat, originPos.lng], {
+        icon: createOriginIcon(),
+        draggable: true,
+        zIndexOffset: 900,
+      }).addTo(map);
+      originMarker.bindTooltip('Point de départ (glissez pour modifier)', { direction: 'top', offset: [0, -10] });
+      originMarker.on('dragend', () => {
+        const ll = originMarker.getLatLng();
+        setOrigin(ll.lat, ll.lng, 'Point choisi sur la carte', false);
+      });
+    } else {
+      originMarker.setLatLng([originPos.lat, originPos.lng]);
+    }
+  };
+
+  const setOrigin = (lat, lng, label, isGps = false) => {
+    originPos = { lat, lng, label, isGps };
+    ensureOriginMarker();
+    if (gpsStatusEl) gpsStatusEl.textContent = `Départ : ${label}`;
+    if (routeOriginLabel) {
+      routeOriginLabel.textContent = isGps
+        ? 'Depuis votre position GPS'
+        : `Depuis ${label} (glissez le point bleu)`;
+    }
+    renderMarkersAndList();
+    if (activeDest) {
+      drawRouteTo(activeDest);
+    } else {
+      notifyRouteState();
+    }
+  };
+
+  const requestGps = (centerMap = true) => {
+    if (!('geolocation' in navigator)) {
+      if (gpsStatusEl) gpsStatusEl.textContent = 'GPS non disponible sur ce navigateur';
+      return;
+    }
+    geolocateBtn?.classList.add('is-loading');
+    if (gpsStatusEl) gpsStatusEl.textContent = 'Localisation GPS…';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        geolocateBtn?.classList.remove('is-loading');
+        geolocateBtn?.classList.add('is-active');
+        setOrigin(pos.coords.latitude, pos.coords.longitude, 'Ma position GPS', true);
+        if (centerMap && !activeDest) {
+          map.flyTo([pos.coords.latitude, pos.coords.longitude], 14, { duration: 0.6 });
+        }
+      },
+      () => {
+        geolocateBtn?.classList.remove('is-loading');
+        if (gpsStatusEl) gpsStatusEl.textContent = `GPS refusé · Départ : ${originPos.label}`;
+      },
+      { enableHighAccuracy: true, timeout: 4500, maximumAge: 15000 }
     );
-  }
+  };
 
   const translateManeuver = (step) => {
     const type = step.maneuver?.type || '';
@@ -166,7 +182,7 @@
     const road = step.name ? ` sur ${step.name}` : '';
     const dist = formatDist(step.distance || 0);
     if (type === 'depart') return `Départ${road} (${dist})`;
-    if (type === 'arrive') return `Vous êtes arrivé à destination`;
+    if (type === 'arrive') return 'Arrivée à destination';
     if (type === 'roundabout' || type === 'rotary') return `Rond-point${road} (${dist})`;
     const dirMap = {
       left: 'Tournez à gauche',
@@ -178,140 +194,83 @@
       straight: 'Continuez tout droit',
       uturn: 'Faites demi-tour',
     };
-    const verb = dirMap[mod] || 'Continuez';
-    return `${verb}${road} (${dist})`;
+    return `${dirMap[mod] || 'Continuez'}${road} (${dist})`;
   };
 
-  const drawRouteTo = async (pt, openCompass = false) => {
+  // Draws route immediately without blocking on geolocation prompt!
+  const drawRouteTo = async (pt) => {
     activeDest = pt;
-    const origin = userPos || (await requestGps(false)) || { lat: 36.8065, lng: 10.1815 };
+    ensureOriginMarker();
+    placesDrawer.hidden = true;
+    toggleListBtn?.setAttribute('aria-expanded', 'false');
 
-    const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${pt.lat},${pt.lng}&travelmode=${routeProfile === 'foot' ? 'walking' : 'driving'}`;
+    const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${originPos.lat},${originPos.lng}&destination=${pt.lat},${pt.lng}&travelmode=${routeProfile === 'foot' ? 'walking' : 'driving'}`;
     if (routeExtLink) routeExtLink.href = gmapsUrl;
-    if (btnOpenGmaps) btnOpenGmaps.href = gmapsUrl;
+    if (routeDetailLink) {
+      if (pt.url) {
+        routeDetailLink.href = pt.url;
+        routeDetailLink.textContent = pt.url_label || 'Voir la fiche';
+        routeDetailLink.hidden = false;
+      } else {
+        routeDetailLink.hidden = true;
+      }
+    }
+    if (routeOriginLabel) {
+      routeOriginLabel.textContent = originPos.isGps
+        ? 'Depuis votre position GPS'
+        : `Depuis ${originPos.label} (glissez le point bleu)`;
+    }
 
     routeCard.hidden = false;
     routeDestName.textContent = pt.titre;
-    routeStepsList.innerHTML = '<li>Calcul de l’itinéraire OSRM…</li>';
+    routeEtaEl.textContent = '…';
+    routeDistEl.textContent = 'Calcul…';
+    routeStepsList.innerHTML = '<li>Calcul de l’itinéraire…</li>';
+    notifyRouteState();
 
-    const url = `https://router.project-osrm.org/route/v1/${routeProfile}/${origin.lng},${origin.lat};${pt.lng},${pt.lat}?overview=full&geometries=geojson&steps=true`;
+    if (routeAbortCtrl) routeAbortCtrl.abort();
+    routeAbortCtrl = new AbortController();
+
+    const osrmProfile = routeProfile === 'foot' ? 'foot' : 'driving';
+    const url = `https://router.project-osrm.org/route/v1/${osrmProfile}/${originPos.lng},${originPos.lat};${pt.lng},${pt.lat}?overview=full&geometries=geojson&steps=true`;
+
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: routeAbortCtrl.signal });
       const data = await res.json();
       if (!data.routes || !data.routes.length) throw new Error('no-route');
       const route = data.routes[0];
       if (routeLayer) map.removeLayer(routeLayer);
       routeLayer = L.geoJSON(route.geometry, {
-        style: { color: '#4f46e5', weight: 5, opacity: 0.9 },
+        style: { color: '#be123c', weight: 5, opacity: 0.9 },
       }).addTo(map);
-      map.fitBounds(routeLayer.getBounds(), { padding: [46, 46] });
+      map.fitBounds(routeLayer.getBounds(), { paddingTopLeft: [420, 90], paddingBottomRight: [40, 220], maxZoom: 15 });
 
       routeDistEl.textContent = formatDist(route.distance);
-      routeEtaEl.textContent = formatEta(route.duration);
+      // Public OSRM demo server uses car speeds even on /foot/; compute realistic 4.8 km/h walking duration for foot mode
+      const durationSec = routeProfile === 'foot' ? Math.max(60, Math.round(route.distance / 1.33)) : route.duration;
+      routeEtaEl.textContent = formatEta(durationSec);
       const steps = route.legs?.[0]?.steps || [];
       routeStepsList.innerHTML = steps
-        .slice(0, 12)
+        .slice(0, 14)
         .map((st) => `<li>${escapeHtml(translateManeuver(st))}</li>`)
         .join('');
-    } catch {
-      const dist = haversineMeters(origin.lat, origin.lng, pt.lat, pt.lng);
-      const speed = routeProfile === 'foot' ? 1.35 : 11.0;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      const dist = haversineMeters(originPos.lat, originPos.lng, pt.lat, pt.lng);
+      const speed = routeProfile === 'foot' ? 1.35 : 10.5;
       if (routeLayer) map.removeLayer(routeLayer);
       routeLayer = L.polyline(
         [
-          [origin.lat, origin.lng],
+          [originPos.lat, originPos.lng],
           [pt.lat, pt.lng],
         ],
-        { color: '#e11d48', weight: 4, dashArray: '8 8' }
+        { color: '#be123c', weight: 4, dashArray: '8 8' }
       ).addTo(map);
-      map.fitBounds(routeLayer.getBounds(), { padding: [46, 46] });
+      map.fitBounds(routeLayer.getBounds(), { paddingTopLeft: [420, 90], paddingBottomRight: [40, 220], maxZoom: 15 });
       routeDistEl.textContent = formatDist(dist);
-      routeEtaEl.textContent = formatEta(dist / speed);
-      const bearing = computeBearing(origin.lat, origin.lng, pt.lat, pt.lng);
-      routeStepsList.innerHTML = `<li>Direction directe : cap ${Math.round(bearing)}° (${cardinalLabel(bearing)}) — utilisez la boussole ci-dessus ou Google Maps.</li>`;
+      routeEtaEl.textContent = `~${formatEta(dist / speed)}`;
+      routeStepsList.innerHTML = '<li>Trajet direct affiché sur la carte (serveur routier hors-ligne).</li>';
     }
-
-    if (openCompass) openCompassHud();
-  };
-
-  const updateCompassVisual = () => {
-    if (!activeDest) return;
-    const origin = userPos || { lat: 36.8065, lng: 10.1815 };
-    const dist = haversineMeters(origin.lat, origin.lng, activeDest.lat, activeDest.lng);
-    const bearing = computeBearing(origin.lat, origin.lng, activeDest.lat, activeDest.lng);
-    const currentHeading = gyroReceived ? smoothHeading : manualHeading;
-    const rel = (bearing - currentHeading + 360) % 360;
-
-    compassDistEl.textContent = formatDist(dist);
-    compassBearingDetail.textContent = `Cap destination : ${Math.round(bearing)}° (${cardinalLabel(bearing)})`;
-    if (compassRotor) compassRotor.style.transform = `rotate(${Math.round(rel)}deg)`;
-
-    const userArrow = document.getElementById('map-user-arrow');
-    if (userArrow) userArrow.style.transform = `rotate(${Math.round(currentHeading)}deg)`;
-
-    if (dist < 25) {
-      compassDirText.textContent = 'Vous êtes arrivé !';
-    } else if (rel <= 25 || rel >= 335) {
-      compassDirText.textContent = 'Tout droit devant vous';
-    } else if (rel > 25 && rel < 155) {
-      compassDirText.textContent = `Tournez à droite (${Math.round(rel)}°)`;
-    } else if (rel >= 155 && rel <= 205) {
-      compassDirText.textContent = 'Demi-tour — derrière vous';
-    } else {
-      compassDirText.textContent = `Tournez à gauche (${Math.round(360 - rel)}°)`;
-    }
-  };
-
-  const handleOrientation = (ev) => {
-    let heading = null;
-    if (typeof ev.webkitCompassHeading === 'number' && !Number.isNaN(ev.webkitCompassHeading)) {
-      heading = ev.webkitCompassHeading;
-    } else if (typeof ev.alpha === 'number' && !Number.isNaN(ev.alpha)) {
-      heading = (360 - ev.alpha) % 360;
-    }
-    if (heading === null) return;
-
-    gyroReceived = true;
-    manualFallbackEl.hidden = true;
-    compassSensorBadge.textContent = 'GYROSCOPE & BOUSSOLE ACTIFS';
-    // Low-pass smoothing across 0/360 wrap
-    let diff = ((heading - smoothHeading + 540) % 360) - 180;
-    smoothHeading = (smoothHeading + diff * 0.25 + 360) % 360;
-    updateCompassVisual();
-  };
-
-  const startGyroscope = async () => {
-    gyroReceived = false;
-    clearTimeout(gyroCheckTimer);
-    try {
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        const perm = await DeviceOrientationEvent.requestPermission();
-        if (perm !== 'granted') throw new Error('denied');
-      }
-      window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-      window.addEventListener('deviceorientation', handleOrientation, true);
-      gyroActive = true;
-      compassSensorBadge.textContent = 'CALIBRATION DU GYROSCOPE…';
-      gyroCheckTimer = setTimeout(() => {
-        if (!gyroReceived) {
-          compassSensorBadge.textContent = 'MODE BOUSSOLE MANUELLE (SANS GYROSCOPE)';
-          manualFallbackEl.hidden = false;
-          updateCompassVisual();
-        }
-      }, 1500);
-    } catch {
-      compassSensorBadge.textContent = 'MODE BOUSSOLE MANUELLE (SANS GYROSCOPE)';
-      manualFallbackEl.hidden = false;
-      updateCompassVisual();
-    }
-  };
-
-  const openCompassHud = () => {
-    if (!activeDest) return;
-    compassDestTitle.textContent = activeDest.titre;
-    compassHud.hidden = false;
-    updateCompassVisual();
-    startGyroscope();
   };
 
   const renderMarkersAndList = () => {
@@ -328,24 +287,23 @@
       return true;
     });
 
-    if (userPos) {
-      filtered.sort(
-        (a, b) =>
-          haversineMeters(userPos.lat, userPos.lng, a.lat, a.lng) -
-          haversineMeters(userPos.lat, userPos.lng, b.lat, b.lng)
-      );
-    }
+    filtered.sort(
+      (a, b) =>
+        haversineMeters(originPos.lat, originPos.lng, a.lat, a.lng) -
+        haversineMeters(originPos.lat, originPos.lng, b.lat, b.lng)
+    );
 
     if (countEl) countEl.textContent = String(filtered.length);
     const bounds = [];
 
     listEl.innerHTML = '';
     if (!filtered.length) {
-      listEl.innerHTML = '<div class="empty-state"><p>Aucun point ne correspond à votre filtre.</p></div>';
+      listEl.innerHTML = '<p class="map-empty-note">Aucun établissement correspondant. Appuyez sur Entrée pour chercher cette adresse en Tunisie.</p>';
       return;
     }
 
     filtered.forEach((pt) => {
+      const distStr = formatDist(haversineMeters(originPos.lat, originPos.lng, pt.lat, pt.lng));
       const m = L.marker([pt.lat, pt.lng], { icon: createPinIcon(pt) }).addTo(markerLayer);
       m.bindPopup(`
         <div class="bl-map-popup">
@@ -355,55 +313,121 @@
           <small>${escapeHtml(pt.meta)}</small>
           <div class="bl-popup-actions">
             <button type="button" class="button button-primary button-small" data-popup-route="${escapeHtml(pt.key)}">Itinéraire</button>
-            <button type="button" class="button button-outline button-small" data-popup-compass="${escapeHtml(pt.key)}">Boussole</button>
-            <a class="button button-quiet button-small" href="${escapeHtml(pt.url)}">${escapeHtml(pt.url_label)}</a>
+            <a class="button button-outline button-small" href="${escapeHtml(pt.url)}">${escapeHtml(pt.url_label)}</a>
           </div>
         </div>
       `);
       m.on('popupopen', () => {
         const root = m.getPopup()?.getElement();
-        root?.querySelector('[data-popup-route]')?.addEventListener('click', () => drawRouteTo(pt, false));
-        root?.querySelector('[data-popup-compass]')?.addEventListener('click', () => drawRouteTo(pt, true));
+        root?.querySelector('[data-popup-route]')?.addEventListener('click', () => {
+          m.closePopup();
+          drawRouteTo(pt);
+        });
       });
       markersByKey.set(pt.key, m);
       bounds.push([pt.lat, pt.lng]);
 
-      const distBadge = userPos
-        ? `<span class="nav-dist-pill">${formatDist(haversineMeters(userPos.lat, userPos.lng, pt.lat, pt.lng))}</span>`
-        : '';
-
-      const item = document.createElement('article');
-      item.className = `nav-place-item${pt.urgent ? ' is-urgent' : ''}`;
-      item.innerHTML = `
-        <div class="nav-place-top">
-          <span class="nav-type-tag tag-${escapeHtml(pt.type)}">${escapeHtml(pt.badge)}</span>
-          ${distBadge}
-        </div>
-        <h4>${escapeHtml(pt.titre)}</h4>
-        <p class="muted">${escapeHtml(pt.ville)} · ${escapeHtml(pt.adresse)}</p>
-        <div class="nav-place-actions">
-          <button type="button" class="button button-primary button-small" data-go-route>Itinéraire</button>
-          <button type="button" class="button button-outline button-small" data-go-compass>Boussole</button>
-          <a class="button button-quiet button-small" href="${escapeHtml(pt.url)}">Détails</a>
-        </div>
+      const row = document.createElement('div');
+      row.className = `map-result-item${pt.urgent ? ' is-urgent' : ''}`;
+      row.innerHTML = `
+        <button type="button" class="map-result-main" data-focus-pt>
+          <span class="map-result-top">
+            <small class="nav-type-tag tag-${escapeHtml(pt.type)}">${escapeHtml(pt.badge)}</small>
+            <small class="map-result-dist">${escapeHtml(distStr)}</small>
+          </span>
+          <strong>${escapeHtml(pt.titre)}</strong>
+          <span>${escapeHtml(pt.ville)} — ${escapeHtml(pt.adresse)}</span>
+        </button>
+        <button type="button" class="map-route-quick-btn" data-route-pt title="Calculer l’itinéraire">Itinéraire</button>
       `;
-      item.querySelector('[data-go-route]')?.addEventListener('click', () => {
-        map.setView([pt.lat, pt.lng], 14);
+      row.querySelector('[data-focus-pt]')?.addEventListener('click', () => {
+        placesDrawer.hidden = true;
+        toggleListBtn?.setAttribute('aria-expanded', 'false');
+        map.flyTo([pt.lat, pt.lng], 15, { duration: 0.45 });
         m.openPopup();
-        drawRouteTo(pt, false);
       });
-      item.querySelector('[data-go-compass]')?.addEventListener('click', () => drawRouteTo(pt, true));
-      listEl.appendChild(item);
+      row.querySelector('[data-route-pt]')?.addEventListener('click', () => drawRouteTo(pt));
+      listEl.appendChild(row);
     });
 
-    if (bounds.length && !activeDest) {
-      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+    if (bounds.length && !activeDest && !q) {
+      map.fitBounds(bounds, { padding: [60, 60], maxZoom: 13 });
     }
   };
 
-  const renderList = renderMarkersAndList;
+  // Picking custom starting point on the map (works cleanly on desktop without GPS)
+  pickOriginBtn?.addEventListener('click', () => {
+    pickingOriginOnMap = !pickingOriginOnMap;
+    pickOriginBtn.classList.toggle('is-picking', pickingOriginOnMap);
+    pickOriginBtn.textContent = pickingOriginOnMap
+      ? 'Cliquez un point de départ sur la carte…'
+      : 'Choisir départ sur la carte';
+    mapEl.style.cursor = pickingOriginOnMap ? 'crosshair' : '';
+  });
 
-  // Toolbar bindings
+  map.on('click', (ev) => {
+    if (pickingOriginOnMap) {
+      pickingOriginOnMap = false;
+      if (pickOriginBtn) {
+        pickOriginBtn.classList.remove('is-picking');
+        pickOriginBtn.textContent = 'Choisir départ sur la carte';
+      }
+      mapEl.style.cursor = '';
+      setOrigin(ev.latlng.lat, ev.latlng.lng, 'Point choisi sur la carte', false);
+      return;
+    }
+    if (!placesDrawer.hidden) {
+      placesDrawer.hidden = true;
+      toggleListBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Search bar interactions & Nominatim geocoding fallback on Enter
+  searchInput?.addEventListener('focus', () => {
+    placesDrawer.hidden = false;
+    toggleListBtn?.setAttribute('aria-expanded', 'true');
+  });
+
+  searchInput?.addEventListener('input', () => {
+    placesDrawer.hidden = false;
+    toggleListBtn?.setAttribute('aria-expanded', 'true');
+    renderMarkersAndList();
+  });
+
+  searchForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = (searchInput?.value || '').trim();
+    if (!q) return;
+    const firstBtn = listEl.querySelector('[data-focus-pt]');
+    if (firstBtn) {
+      firstBtn.click();
+      return;
+    }
+    try {
+      const r = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tn&q=${encodeURIComponent(q)}&accept-language=fr`
+      );
+      const d = await r.json();
+      if (Array.isArray(d) && d[0]) {
+        const lat = parseFloat(d[0].lat);
+        const lng = parseFloat(d[0].lon);
+        placesDrawer.hidden = true;
+        map.flyTo([lat, lng], 14, { duration: 0.5 });
+      }
+    } catch {}
+  });
+
+  toggleListBtn?.addEventListener('click', () => {
+    const nextOpen = placesDrawer.hidden;
+    placesDrawer.hidden = !nextOpen;
+    toggleListBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+  });
+
+  closeListBtn?.addEventListener('click', () => {
+    placesDrawer.hidden = true;
+    toggleListBtn?.setAttribute('aria-expanded', 'false');
+  });
+
   document.querySelectorAll('[data-map-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-map-filter]').forEach((b) => b.classList.remove('active'));
@@ -415,50 +439,31 @@
 
   document.querySelectorAll('[data-route-profile]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      routeProfile = btn.dataset.routeProfile || 'foot';
-      document.querySelectorAll('[data-route-profile]').forEach((b) => {
-        b.classList.toggle('button-primary', b === btn);
-        b.classList.toggle('button-quiet', b !== btn);
-      });
-      if (activeDest) drawRouteTo(activeDest, false);
+      routeProfile = btn.dataset.routeProfile || 'driving';
+      document.querySelectorAll('[data-route-profile]').forEach((b) => b.classList.toggle('active', b === btn));
+      if (activeDest) drawRouteTo(activeDest);
     });
   });
 
-  searchInput?.addEventListener('input', renderMarkersAndList);
-  document.getElementById('btn-geolocate')?.addEventListener('click', () => requestGps(true));
-  document.getElementById('btn-open-compass')?.addEventListener('click', openCompassHud);
-  btnEnableGyro?.addEventListener('click', startGyroscope);
-  document.getElementById('btn-close-compass')?.addEventListener('click', () => {
-    compassHud.hidden = true;
-    if (gyroActive) {
-      window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
-      window.removeEventListener('deviceorientation', handleOrientation, true);
-      gyroActive = false;
-    }
-  });
+  geolocateBtn?.addEventListener('click', () => requestGps(true));
+
   document.getElementById('btn-clear-route')?.addEventListener('click', () => {
+    if (routeAbortCtrl) routeAbortCtrl.abort();
     if (routeLayer) map.removeLayer(routeLayer);
     routeLayer = null;
     activeDest = null;
     routeCard.hidden = true;
-    compassHud.hidden = true;
-  });
-  manualSlider?.addEventListener('input', () => {
-    manualHeading = Number(manualSlider.value) || 0;
-    if (manualHeadingVal) manualHeadingVal.textContent = `${manualHeading}° (${cardinalLabel(manualHeading)})`;
-    updateCompassVisual();
+    notifyRouteState();
   });
 
+  ensureOriginMarker();
   renderMarkersAndList();
+  setTimeout(() => map.invalidateSize(), 80);
 
-  // Focus direct depuis un bouton "Itinéraire" d'une collecte ou d'une alerte SOS
   if (focusKey) {
     const target = allPoints.find((p) => p.key === focusKey);
     if (target) {
-      const m = markersByKey.get(focusKey);
-      map.setView([target.lat, target.lng], 14);
-      m?.openPopup();
-      drawRouteTo(target, false);
+      drawRouteTo(target);
     }
   }
 })();

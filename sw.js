@@ -1,5 +1,5 @@
-const CACHE_STATIC = 'bloodlink-static-v4';
-const CACHE_PAGES = 'bloodlink-pages-v4';
+const CACHE_STATIC = 'bloodlink-static-v6';
+const CACHE_PAGES = 'bloodlink-pages-v6';
 
 const PRECACHE_URLS = [
   './offline.html',
@@ -7,7 +7,7 @@ const PRECACHE_URLS = [
   './View/assets/img/bloodlink-mark.svg',
   './View/assets/css/bloodlink.css?v=2',
   './View/assets/css/app.css?v=2',
-  './View/assets/css/theme.css?v=15',
+  './View/assets/css/theme.css?v=17',
   './View/assets/js/vendor/qrcode.js',
   './View/assets/js/pdf-doc.js?v=1',
   './View/assets/js/validation.js?v=4',
@@ -22,7 +22,7 @@ const PRECACHE_URLS = [
   './View/assets/js/ocr-scanner.js?v=1',
   './View/assets/js/pin-picker.js?v=2',
   './View/assets/js/share-flyer.js?v=2',
-  './View/assets/js/theme-a11y.js?v=2',
+  './View/assets/js/theme-a11y.js?v=3',
   './View/assets/js/ux-extras.js?v=3',
   './View/assets/js/bloodlink-widgets.js?v=2'
 ];

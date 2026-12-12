@@ -98,7 +98,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <a class="button button-outline button-small" href="index.php?page=carte&focus=collecte-<?= (int)$detail['id'] ?>">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-          <span>Itinéraire & Boussole</span>
+          <span>Itinéraire sur la carte</span>
         </a>
         <a class="button button-quiet button-small" href="index.php?page=export-ics&id=<?= (int)$detail['id'] ?>">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
