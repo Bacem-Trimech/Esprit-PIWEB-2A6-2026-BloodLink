@@ -9,7 +9,7 @@ require_once __DIR__.'/Service/Messagerie.php';
 foreach (['Utilisateur','CollecteSang','CreneauCollecte','ParticipationCollecte','DonSang','ExamenPreDon','ResultatLaboratoire','AlerteSos','ParametreResponsable','EtablissementSante','ServiceMedical','Praticien','RendezVous','Medicament','GardePharmacie','Disponibilite','AnalyseMedicale','DemandeAnalyse','CompteRenduAnalyse'] as $modelClass) {
     require_once __DIR__.'/Model/'.$modelClass.'.php';
 }
-foreach (['AuthController','UtilisateurController','CollecteController','InvitationController','CompteController','SosController','TableauBordController','ParametreController','MedicalController','AnnuaireController','RendezVousController','PharmacieController','LaboratoireController','PasskeyController','CarteController','AiController','SecuriteCentreController','DocumentsController'] as $class) {
+foreach (['AuthController','UtilisateurController','CollecteController','InvitationController','CompteController','SosController','TableauBordController','ParametreController','MedicalController','AnnuaireController','RendezVousController','PharmacieController','LaboratoireController','PasskeyController','FaceIdController','CarteController','AiController','SecuriteCentreController','DocumentsController'] as $class) {
     require_once __DIR__.'/Controller/'.$class.'.php';
 }
 demarrerSession();
@@ -17,7 +17,7 @@ $auth=new AuthController(); $users=new UtilisateurController(); $collectes=new C
 $invitations=new InvitationController(); $comptes=new CompteController();
 $sos=new SosController(); $tableau=new TableauBordController(); $parametres=new ParametreController(); $medical=new MedicalController();
 $annuaire=new AnnuaireController(); $rdvCtrl=new RendezVousController(); $pharmacieCtrl=null; $laboCtrl=new LaboratoireController();
-$passkeyCtrl=new PasskeyController(); $carteCtrl=new CarteController();
+$passkeyCtrl=new PasskeyController(); $faceIdCtrl=new FaceIdController(); $carteCtrl=new CarteController();
 $aiCtrl=new AiController(); $secCtrl=new SecuriteCentreController(); $docsCtrl=new DocumentsController();
 $page=(string)($_GET['page']??'accueil');
 $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT)?:0;
@@ -30,6 +30,16 @@ try {
         unset($_SESSION['user_id']);
         $current = null;
     }
+    if ($page === 'api-search') {
+        header('Content-Type: application/json; charset=utf-8');
+        $qSearch = (string)($_GET['q'] ?? $_POST['q'] ?? '');
+        try {
+            echo json_encode($aiCtrl->rechercheRapide($qSearch), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (Throwable) {
+            echo json_encode(['ok' => false, 'results' => []], JSON_UNESCAPED_UNICODE);
+        }
+        exit;
+    }
     if ($_SERVER['REQUEST_METHOD']==='POST') {
         try {
             switch($page) {
@@ -40,6 +50,9 @@ try {
                     break;
                 case 'connexion':
                     $message=$auth->connexion($_POST);
+                    if ($message==='2FA_REQUIRED') {
+                        rediriger('connexion-2fa');
+                    }
                     if ($message==='') {
                         $current=utilisateur();
                         if (!$current['profil_complet']) { $_SESSION['bienvenue']=true; rediriger('profil'); }
@@ -47,6 +60,38 @@ try {
                     }
                     http_response_code(422);
                     break;
+                case 'connexion-2fa':
+                    if (!empty($_POST['cancel_2fa'])) {
+                        unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_email'], $_SESSION['pending_2fa_time']);
+                        rediriger('connexion');
+                    }
+                    $message=$auth->verifierConnexion2fa($_POST);
+                    if ($message==='') {
+                        $current=utilisateur();
+                        if (!$current['profil_complet']) { $_SESSION['bienvenue']=true; rediriger('profil'); }
+                        rediriger(Utilisateur::homePageForRole((string)$current['role']));
+                    }
+                    http_response_code(422);
+                    break;
+                case 'faceid-enregistrer':
+                case 'faceid-login':
+                    header('Content-Type: application/json; charset=utf-8');
+                    $rawBody = json_decode((string)file_get_contents('php://input'), true);
+                    $payload = is_array($rawBody) ? $rawBody : $_POST;
+                    try {
+                        $res = $page === 'faceid-enregistrer'
+                            ? $faceIdCtrl->enregistrer($payload)
+                            : $faceIdCtrl->connecter($payload);
+                        echo json_encode($res, JSON_UNESCAPED_UNICODE);
+                    } catch (Throwable $fidErr) {
+                        http_response_code(400);
+                        echo json_encode(['ok' => false, 'error' => $fidErr->getMessage()], JSON_UNESCAPED_UNICODE);
+                    }
+                    exit;
+                case 'faceid-supprimer':
+                    $page='profil';
+                    $faceIdCtrl->supprimer();
+                    rediriger('profil');
                 case 'passkey-register-start':
                 case 'passkey-register-finish':
                 case 'passkey-login-start':
@@ -435,7 +480,10 @@ try {
         case 'collecte':
             $detail=$collectes->detail($id);
             if (!$detail) { http_response_code(404); $page='introuvable'; }
-            else $slots=$collectes->creneaux($id);
+            else {
+                $slots=$collectes->creneaux($id);
+                $moduleData['waitlist'] = $current ? $docsCtrl->creneauxEnAttentePourUtilisateur((int)$current['id'], $id) : [];
+            }
             $tableau->compterVue(); break;
         case 'mes-participations':
             $current=exigerConnexion();
@@ -446,6 +494,7 @@ try {
             if ($page==='mon-qr') $profile['qr_identifiant']=$comptes->assurerQr();
             if ($page==='profil') {
                 $moduleData['passkeys']=$passkeyCtrl->listerPourUtilisateur((int)$current['id']);
+                $moduleData['faceid']=$faceIdCtrl->etatPourUtilisateur((int)$current['id']);
                 $moduleData['twofa']=$secCtrl->etat2fa((int)$current['id'], (string)$current['email']);
                 $moduleData['sessions']=$secCtrl->listerSessions((int)$current['id']);
             }
@@ -582,6 +631,9 @@ try {
             $resetToken=(string)($_GET['jeton'] ?? $_POST['jeton'] ?? '');
             $resetTokenValid=$auth->verifierJetonReinitialisation($resetToken);
             break;
+        case 'connexion-2fa':
+            if (empty($_SESSION['pending_2fa_user_id'])) rediriger('connexion');
+            break;
         case 'connexion': case 'inscription': case 'activer': case 'introuvable': break;
         default: http_response_code(404); $page='introuvable';
     }
@@ -593,7 +645,7 @@ try {
         if (http_response_code()<400) http_response_code(400);
         $message=$error->getMessage();
     }
-    if (!in_array($page,['connexion','inscription','activer','mot-de-passe-oublie','reinitialiser-mot-de-passe','profil','utilisateur-formulaire','collecte-formulaire','collecte-gestion','sos-nouveau','parametres','inviter-responsable','rendez-vous','laboratoires','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true)) $page='erreur';
+    if (!in_array($page,['connexion','connexion-2fa','inscription','activer','mot-de-passe-oublie','reinitialiser-mot-de-passe','profil','utilisateur-formulaire','collecte-formulaire','collecte-gestion','sos-nouveau','parametres','inviter-responsable','rendez-vous','laboratoires','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true)) $page='erreur';
 }
 $staffProfil=($page==='profil' && $current && in_array($current['role'],Utilisateur::ROLES_STAFF,true));
 $adminPage=$staffProfil || in_array($page,['tableau-bord','gestion-sos','parametres','inviter-responsable','utilisateurs','utilisateur-formulaire','gestion-collectes','collecte-formulaire','collecte-gestion','scan-donneur','admin-annuaire','admin-rendez-vous','admin-pharmacies','admin-laboratoires'],true);

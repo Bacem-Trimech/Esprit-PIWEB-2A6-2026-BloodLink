@@ -7,8 +7,7 @@ $topEquipes = $g['top_equipes'] ?? [];
 <div class="page-wrap">
   <div class="page-intro">
     <div>
-      <span class="eyebrow">IMPACT SOLIDAIRE & DÉFIS CAMPUS</span>
-      <h1>Classement des donneurs & Équipes</h1>
+      <h1>Classement des donneurs & équipes</h1>
       <p>Chaque don de sang peut sauver jusqu’à <strong>3 vies</strong>. Rejoignez votre classe, club ou entreprise et partagez votre impact.</p>
     </div>
     <div class="banner-stat-cluster">
@@ -26,14 +25,13 @@ $topEquipes = $g['top_equipes'] ?? [];
   <?php if ($current): ?>
   <section class="panel impact-hero-card">
     <div class="impact-hero-left">
-      <span class="eyebrow">MON IMPACT PERSONNEL</span>
       <h2><?= e($current['nom']) ?> · <?= (int)$mon['vies_sauvees'] ?> vie(s) sauvée(s)</h2>
       <p class="muted"><?= (int)$mon['nb_dons'] ?> don(s) validé(s) · <?= number_format((int)$mon['total_ml'], 0, ',', ' ') ?> ml offerts</p>
       <div class="badge-showcase">
         <?php if (!empty($mon['badges'])): foreach ($mon['badges'] as $b): ?>
-          <span class="impact-badge"><strong><?= e($b['icon']) ?> <?= e($b['titre']) ?></strong> <small><?= e($b['desc']) ?></small></span>
+          <span class="impact-badge"><strong><?= e($b['titre']) ?></strong> <small><?= e($b['desc']) ?></small></span>
         <?php endforeach; else: ?>
-          <span class="muted">Réalisez votre premier don pour débloquer vos badges solidaires !</span>
+          <span class="muted">Réalisez votre premier don pour débloquer vos badges solidaires.</span>
         <?php endif; ?>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -42,9 +40,9 @@ $topEquipes = $g['top_equipes'] ?? [];
                 data-flyer-name="<?= e($current['nom']) ?>"
                 data-flyer-lives="<?= (int)$mon['vies_sauvees'] ?>"
                 data-flyer-dons="<?= (int)$mon['nb_dons'] ?>">
-          ✨ Générer & partager mon affiche (PNG)
+          Générer & partager mon affiche (PNG)
         </button>
-        <a class="button button-outline button-small" href="index.php?page=pdf-carte-donneur" target="_blank">📄 Carte Donneur PDF</a>
+        <a class="button button-outline button-small" href="index.php?page=pdf-carte-donneur" target="_blank">Carte Donneur PDF</a>
       </div>
     </div>
     <form method="post" action="index.php?page=equipe-sauver" class="compact-form impact-team-form">
@@ -60,7 +58,7 @@ $topEquipes = $g['top_equipes'] ?? [];
 
   <div class="leaderboard-grid">
     <section class="panel">
-      <h2>🏆 Top Équipes & Communautés</h2>
+      <h2>Équipes & communautés</h2>
       <?php if ($topEquipes): ?>
       <div class="table-wrap">
         <table class="data-table">
@@ -82,7 +80,7 @@ $topEquipes = $g['top_equipes'] ?? [];
     </section>
 
     <section class="panel">
-      <h2>🩸 Héros du Don</h2>
+      <h2>Donneurs engagés</h2>
       <?php if ($topDonneurs): ?>
       <div class="table-wrap">
         <table class="data-table">
@@ -91,7 +89,7 @@ $topEquipes = $g['top_equipes'] ?? [];
             <?php foreach ($topDonneurs as $i => $dn): ?>
             <tr>
               <td><strong>#<?= $i + 1 ?></strong></td>
-              <td><strong><?= e($dn['nom']) ?></strong><small class="muted"><?= e($dn['ville'] ?: 'Tunisie') ?></small></td>
+              <td><strong><?= e($dn['nom']) ?></strong><small class="muted" style="display:block"><?= e($dn['ville'] ?: 'Tunisie') ?></small></td>
               <td><?= e($dn['equipe'] ?: 'Indépendant') ?></td>
               <td><span class="pill"><?= (int)$dn['nb_dons'] ?> don(s)</span></td>
               <td><?= number_format((int)$dn['total_ml'], 0, ',', ' ') ?> ml</td>

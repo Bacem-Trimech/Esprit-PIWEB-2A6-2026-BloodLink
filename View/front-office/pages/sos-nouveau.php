@@ -9,7 +9,6 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
 
 <div class="form-panel sos-form-panel">
   <div class="sos-form-header">
-    <span class="eyebrow">APPEL D’URGENCE · DIFFUSION IMMÉDIATE (2 HEURES)</span>
     <h1>Publier une alerte SOS sang</h1>
     <p>Aucun compte n’est requis. Votre appel et le numéro de contact seront visibles publiquement pendant <strong>2 heures</strong>, avec affichage automatique des groupes sanguins compatibles.</p>
   </div>
@@ -39,7 +38,10 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       </div>
       <div class="field full" data-pin-picker data-ville-target="#ville" data-addr-target="#lieu">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button type="button" class="button button-outline button-small" data-pp-toggle>📍 Placer le lieu sur la carte (auto-remplir)</button>
+          <button type="button" class="button button-outline button-small" data-pp-toggle>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Placer le lieu sur la carte (auto-remplir)</span>
+          </button>
           <small class="muted" data-pp-status>Cliquez sur la carte pour remplir automatiquement le lieu et la ville.</small>
         </div>
         <div data-pp-map class="pin-picker-map" hidden></div>
@@ -75,7 +77,7 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
     </div>
     <div class="form-actions">
       <a class="button button-quiet" href="index.php?page=sos">Annuler</a>
-      <button class="button button-primary">♥ Publier l’alerte pendant deux heures</button>
+      <button class="button button-primary">Publier l’alerte pendant deux heures</button>
     </div>
   </form>
 </div>

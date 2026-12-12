@@ -113,14 +113,15 @@ final class PasskeyController
         }
 
         $userHandle = 'bl_user_' . (int)$user['id'];
+        // false = authenticatorAttachment: "platform" -> capteur intégré uniquement (Touch ID / Empreinte / Windows Hello), sans popup clé USB / QR
         $args = $wa->getCreateArgs(
             $userHandle,
             (string)$user['email'],
             (string)$user['nom'],
             60,
             'preferred',
-            'preferred',
-            null,
+            true,
+            false,
             $exclude
         );
 
@@ -212,7 +213,8 @@ final class PasskeyController
         }
 
         $wa = $this->webAuthn();
-        $args = $wa->getGetArgs($allowed, 60, true, true, true, true, true, 'preferred');
+        // allowInternal = true uniquement : déclenche le capteur biométrique de l'appareil sans proposer clé USB externe
+        $args = $wa->getGetArgs($allowed, 60, false, false, false, false, true, true);
         $_SESSION['webauthn_login_challenge'] = $wa->getChallenge()->getBinaryString();
         return ['ok' => true, 'publicKey' => $args->publicKey];
     }
@@ -267,6 +269,12 @@ final class PasskeyController
 
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$row['utilisateur_id'];
+        $_SESSION['role'] = (string)$row['role'];
+        $_SESSION['last_activity'] = time();
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        if (class_exists('SecuriteCentreController')) {
+            SecuriteCentreController::enregistrerSession((int)$row['utilisateur_id']);
+        }
 
         $dest = Utilisateur::homePageForRole((string)$row['role'], (bool)$row['profil_complet']);
         return ['ok' => true, 'redirect' => 'index.php?page=' . $dest];

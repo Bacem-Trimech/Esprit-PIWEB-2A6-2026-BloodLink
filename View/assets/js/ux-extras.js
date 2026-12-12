@@ -7,7 +7,7 @@
     c.height = window.innerHeight;
     document.body.appendChild(c);
     const ctx = c.getContext('2d');
-    const colors = ['#e11d48', '#4f46e5', '#10b981', '#f59e0b', '#0ea5e9'];
+    const colors = ['#e11d48', '#0284c7', '#10b981', '#f59e0b', '#0d9488'];
     const parts = Array.from({ length: 70 }, () => ({
       x: c.width * (0.2 + Math.random() * 0.6),
       y: c.height * 0.25,
@@ -38,14 +38,92 @@
     requestAnimationFrame(step);
   };
 
-  // 2. Global Ctrl+K Command Palette
+  const escapeHtml = (s) =>
+    String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // 2. Unified Live Search on Home Page (#home-live-search -> api-search)
+  window.bloodlinkInitHomeSearch = () => {
+    const input = document.getElementById('home-live-search');
+    const dropdown = document.getElementById('home-search-results');
+    const form = document.getElementById('home-search-form');
+    if (!input || !dropdown || input.dataset.hsBound) return;
+    input.dataset.hsBound = '1';
+
+    let timer = null;
+    let lastResults = [];
+
+    const renderDropdown = (items, query) => {
+      lastResults = items;
+      if (!query || query.length < 2) {
+        dropdown.hidden = true;
+        dropdown.innerHTML = '';
+        return;
+      }
+      if (!items.length) {
+        dropdown.innerHTML = `<div class="home-search-empty">Aucun résultat direct pour « ${escapeHtml(query)} ». <button type="button" class="text-link" data-ask-ai-q="${escapeHtml(query)}">Demander à l’assistant →</button></div>`;
+        dropdown.hidden = false;
+        dropdown.querySelector('[data-ask-ai-q]')?.addEventListener('click', () => {
+          dropdown.hidden = true;
+          window.bloodlinkOpenAi?.(query);
+        });
+        return;
+      }
+      dropdown.innerHTML = items
+        .map(
+          (it) => `
+          <a class="home-search-hit" href="${escapeHtml(it.url)}" role="option">
+            <div>
+              <strong>${escapeHtml(it.title)}</strong>
+              <span>${escapeHtml(it.sub || '')}</span>
+            </div>
+            <small class="home-search-cat">${escapeHtml(it.cat)}</small>
+          </a>`
+        )
+        .join('');
+      dropdown.hidden = false;
+    };
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim();
+      clearTimeout(timer);
+      if (q.length < 2) {
+        dropdown.hidden = true;
+        return;
+      }
+      timer = setTimeout(async () => {
+        try {
+          const res = await fetch(`index.php?page=api-search&q=${encodeURIComponent(q)}`, {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          });
+          const data = await res.json();
+          renderDropdown(Array.isArray(data.results) ? data.results : [], q);
+        } catch {
+          dropdown.hidden = true;
+        }
+      }, 150);
+    });
+
+    form?.addEventListener('submit', (e) => {
+      if (lastResults.length > 0 && !dropdown.hidden) {
+        e.preventDefault();
+        window.location.href = lastResults[0].url;
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') dropdown.hidden = true;
+    });
+  };
+
+  // 3. Global Ctrl+K Command Palette
   const COMMANDS = [
-    { label: 'Accueil · Portail Santé Unifié', cat: 'Navigation', url: 'index.php?page=accueil' },
+    { label: 'Accueil · Portail Santé', cat: 'Navigation', url: 'index.php?page=accueil' },
     { label: 'Collectes de sang ouvertes', cat: 'BloodLink', url: 'index.php?page=collectes' },
     { label: 'Alertes SOS sang en cours', cat: 'Urgence', url: 'index.php?page=sos' },
     { label: 'Publier une alerte SOS', cat: 'Urgence', url: 'index.php?page=sos-nouveau' },
     { label: 'Carte GPS & Boussole Live', cat: 'Navigation', url: 'index.php?page=carte' },
-    { label: 'Quiz RapidPass Éligibilité (30s)', cat: 'BloodLink', url: 'index.php?page=eligibilite' },
+    { label: 'Test d’éligibilité RapidPass (30s)', cat: 'BloodLink', url: 'index.php?page=eligibilite' },
     { label: 'Classement & Équipes Solidaires', cat: 'Impact', url: 'index.php?page=classement' },
     { label: 'Annuaire Médical (Hôpitaux & Cliniques)', cat: 'Modules', url: 'index.php?page=annuaire' },
     { label: 'Praticiens & Rendez-vous', cat: 'Modules', url: 'index.php?page=rendez-vous' },
@@ -53,15 +131,15 @@
     { label: 'Laboratoires & Analyses Médicales', cat: 'Modules', url: 'index.php?page=laboratoires' },
     { label: 'Ma Carte QR Donneur (Hors-ligne)', cat: 'Compte', url: 'index.php?page=mon-qr' },
     { label: 'Mes Examens & Parcours du Sang', cat: 'Compte', url: 'index.php?page=mes-examens' },
-    { label: 'Mon Profil · Biométrie & 2FA', cat: 'Compte', url: 'index.php?page=profil' },
+    { label: 'Mon Profil · Face ID & 2FA', cat: 'Compte', url: 'index.php?page=profil' },
     { label: 'Basculer Mode Sombre / Clair', cat: 'Action', action: () => window.bloodlinkToggleTheme?.() },
     { label: 'Ouvrir l’Assistant IA (Texte & Voix)', cat: 'Action', action: () => window.bloodlinkOpenAi?.() },
-    { label: 'Lancer la Visite Guidée', cat: 'Action', action: () => window.bloodlinkStartTour?.() },
   ];
 
-  const initCmdK = () => {
-    if (document.getElementById('bl-cmdk-modal')) return;
-    const modal = document.createElement('div');
+  const ensureCmdKModal = () => {
+    let modal = document.getElementById('bl-cmdk-modal');
+    if (modal) return modal;
+    modal = document.createElement('div');
     modal.id = 'bl-cmdk-modal';
     modal.className = 'modal-backdrop';
     modal.hidden = true;
@@ -78,8 +156,8 @@
 
     const inp = modal.querySelector('#bl-cmdk-input');
     const list = modal.querySelector('#bl-cmdk-list');
-
     const close = () => { modal.hidden = true; };
+
     const render = (q = '') => {
       const needle = q.trim().toLowerCase();
       const hits = COMMANDS.filter((c) => !needle || `${c.label} ${c.cat}`.toLowerCase().includes(needle));
@@ -87,7 +165,7 @@
         ? hits
             .map(
               (c, i) =>
-                `<button type="button" class="bl-cmdk-item" data-cmd-idx="${i}"><span>${c.label}</span><small>${c.cat}</small></button>`
+                `<button type="button" class="bl-cmdk-item" data-cmd-idx="${i}"><span>${escapeHtml(c.label)}</span><small>${escapeHtml(c.cat)}</small></button>`
             )
             .join('')
         : '<p class="muted" style="padding:14px">Aucun résultat.</p>';
@@ -101,7 +179,7 @@
       });
     };
 
-    const open = () => {
+    modal.__openCmdK = () => {
       modal.hidden = false;
       inp.value = '';
       render('');
@@ -110,75 +188,37 @@
 
     inp.addEventListener('input', () => render(inp.value));
     modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    return modal;
+  };
+
+  // 4. Instant Hover Prefetching & Global Listeners (bound once)
+  const prefetched = new Set();
+  const bindGlobalOnce = () => {
+    if (window.__blUxDocBound) return;
+    window.__blUxDocBound = true;
+
     document.addEventListener('keydown', (e) => {
+      const modal = ensureCmdKModal();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (modal.hidden) open();
-        else close();
+        if (modal.hidden) modal.__openCmdK();
+        else modal.hidden = true;
       } else if (e.key === 'Escape' && !modal.hidden) {
-        close();
+        modal.hidden = true;
       }
     });
+
     document.addEventListener('click', (e) => {
-      if (e.target instanceof Element && e.target.closest('[data-open-cmdk]')) open();
-    });
-  };
-
-  // 3. Interactive Spotlight Guided Tour
-  window.bloodlinkStartTour = () => {
-    const steps = [
-      { sel: '.home-hero-hub, .site-header', title: 'Bienvenue sur BloodLink', desc: 'Un portail santé unifié qui rassemble Don de sang, Urgences SOS, Annuaire, Rendez-vous, Pharmacies et Laboratoires.' },
-      { sel: '.home-modules-grid, .main-nav', title: '5 Modules + Carte GPS', desc: 'Accédez en un clic aux collectes, pharmacies de garde, praticiens, laboratoires et à la carte GPS avec boussole téléphone.' },
-      { sel: '#bl-ai-launcher', title: 'Assistant IA (Texte & Voix)', desc: 'Posez une question à voix haute ou par écrit : l’assistant interroge la base MySQL en direct et vous dirige vers la bonne page.' },
-      { sel: '#bl-a11y-btn', title: 'Thème, Langue (FR/AR/EN) & Accessibilité', desc: 'Basculez en mode Sombre, Arabe (RTL), Contraste élevé, Police Dyslexie ou lecture vocale.' },
-    ];
-    let idx = 0;
-    let overlay = document.getElementById('bl-tour-overlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'bl-tour-overlay';
-      overlay.className = 'modal-backdrop';
-      overlay.innerHTML = `
-        <div class="modal-card modal-card-sm" role="dialog" aria-modal="true">
-          <span class="eyebrow" id="bl-tour-badge">VISITE GUIDÉE</span>
-          <h3 id="bl-tour-title" style="margin:6px 0 8px"></h3>
-          <p class="muted" id="bl-tour-desc" style="margin:0 0 18px"></p>
-          <div class="modal-footer">
-            <button type="button" class="button button-quiet button-small" id="bl-tour-skip">Fermer</button>
-            <button type="button" class="button button-primary button-small" id="bl-tour-next">Suivant →</button>
-          </div>
-        </div>`;
-      document.body.appendChild(overlay);
-    }
-    const show = () => {
-      const s = steps[idx];
-      document.querySelectorAll('.bl-tour-highlight').forEach((el) => el.classList.remove('bl-tour-highlight'));
-      const target = document.querySelector(s.sel);
-      if (target) {
-        target.classList.add('bl-tour-highlight');
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!(e.target instanceof Element)) return;
+      if (e.target.closest('[data-open-cmdk]')) {
+        ensureCmdKModal().__openCmdK();
       }
-      overlay.querySelector('#bl-tour-badge').textContent = `VISITE GUIDÉE · ÉTAPE ${idx + 1} / ${steps.length}`;
-      overlay.querySelector('#bl-tour-title').textContent = s.title;
-      overlay.querySelector('#bl-tour-desc').textContent = s.desc;
-      overlay.querySelector('#bl-tour-next').textContent = idx === steps.length - 1 ? 'Terminer ✓' : 'Suivant →';
-      overlay.hidden = false;
-    };
-    const end = () => {
-      document.querySelectorAll('.bl-tour-highlight').forEach((el) => el.classList.remove('bl-tour-highlight'));
-      overlay.hidden = true;
-    };
-    overlay.querySelector('#bl-tour-skip').onclick = end;
-    overlay.querySelector('#bl-tour-next').onclick = () => {
-      if (idx < steps.length - 1) { idx++; show(); }
-      else end();
-    };
-    show();
-  };
+      const dd = document.getElementById('home-search-results');
+      if (dd && !dd.hidden && !e.target.closest('[data-home-search]')) {
+        dd.hidden = true;
+      }
+    });
 
-  // 4. Instant Hover Prefetching (SPA-like perceived speed)
-  const prefetched = new Set();
-  const initPrefetch = () => {
     document.addEventListener('mouseover', (e) => {
       const a = e.target instanceof Element ? e.target.closest('a[href^="index.php?page="]') : null;
       if (!a) return;
@@ -192,14 +232,15 @@
     });
   };
 
-  document.addEventListener('click', (e) => {
-    if (e.target instanceof Element && e.target.closest('[data-start-tour]')) window.bloodlinkStartTour();
-  });
+  window.bloodlinkInitUxExtras = () => {
+    ensureCmdKModal();
+    bindGlobalOnce();
+    window.bloodlinkInitHomeSearch();
+  };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { initCmdK(); initPrefetch(); });
+    document.addEventListener('DOMContentLoaded', window.bloodlinkInitUxExtras);
   } else {
-    initCmdK();
-    initPrefetch();
+    window.bloodlinkInitUxExtras();
   }
 })();

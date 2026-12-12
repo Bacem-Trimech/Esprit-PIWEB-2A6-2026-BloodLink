@@ -311,10 +311,10 @@
         <p class="muted">Analyse prédictive combinant l’historique des dons, la pression des alertes SOS et les donneurs arrivant en fin de délai (12 semaines).</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="button button-outline button-small" href="index.php?page=export-csv">📊 Exporter CSV (Excel)</a>
+        <a class="button button-outline button-small" href="index.php?page=export-csv">Exporter CSV (Excel)</a>
         <form method="post" action="index.php?page=demo-seed" data-confirm="Rafraîchir les dates de la collecte démo pour aujourd’hui + 10 jours ?">
           <input type="hidden" name="csrf" value="<?= e(jetonCsrf()) ?>">
-          <button class="button button-quiet button-small">⚡ Rafraîchir démo</button>
+          <button class="button button-quiet button-small">Rafraîchir démo</button>
         </form>
       </div>
     </div>

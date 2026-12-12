@@ -381,3 +381,11 @@ CREATE TABLE IF NOT EXISTS liste_attente_creneaux (
   UNIQUE KEY uq_waitlist (creneau_id, utilisateur_id),
   INDEX idx_wl_creneau (creneau_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS utilisateurs_face_id (
+  utilisateur_id BIGINT UNSIGNED PRIMARY KEY,
+  descriptor_json TEXT NOT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  dernier_usage_le DATETIME DEFAULT NULL,
+  CONSTRAINT fk_faceid_user FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

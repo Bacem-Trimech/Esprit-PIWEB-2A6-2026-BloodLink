@@ -22,8 +22,11 @@ final class Utilisateur
         'RESPONSABLE_LABO',
     ];
 
-    public static function homePageForRole(string $role): string
+    public static function homePageForRole(string $role, bool $profilComplet = true): string
     {
+        if (!$profilComplet && $role === 'DONNEUR') {
+            return 'profil';
+        }
         return match ($role) {
             'ADMIN' => 'tableau-bord',
             'RESPONSABLE' => 'gestion-collectes',

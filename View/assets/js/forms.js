@@ -198,10 +198,16 @@
       window.bloodlinkInitValidation?.();
       window.bloodlinkInitExperience?.();
       window.bloodlinkInitPasskeys?.();
+      window.bloodlinkInitFaceId?.();
       window.bloodlinkInitOcr?.();
       window.bloodlinkInitPinPickers?.();
       window.bloodlinkInitShareFlyers?.();
       window.bloodlinkInitWidgets?.();
+      window.bloodlinkInitAi?.();
+      window.bloodlinkInitA11y?.();
+      window.bloodlinkInitUxExtras?.();
+      window.bloodlinkInitRealtime?.();
+      window.bloodlinkInitHomeSearch?.();
       revealPasswords();
       enhancePhoneInputs();
       bindAvatarPreviews();

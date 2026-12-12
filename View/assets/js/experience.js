@@ -8,12 +8,13 @@ window.bloodlinkInitExperience=()=>{
   const donor=document.getElementById('donor-qr');
   if(donor) drawQr(donor,donor.dataset.code);
   document.querySelectorAll('.invitation-qr').forEach(el=>drawQr(el,new URL(el.dataset.link,location.href).href));
+  document.querySelectorAll('[data-raw-qr]').forEach(el=>drawQr(el,el.dataset.rawQr));
 
   function tick(){
     document.querySelectorAll('.sos-countdown').forEach(el=>{
       const remaining=Math.max(0,Math.floor((new Date(el.dataset.expires).getTime()-Date.now())/1000));
       if(!remaining){el.closest('.sos-alert-card,.campaign-card')?.remove();return;}
-      el.textContent='⏱ '+String(Math.floor(remaining/3600)).padStart(2,'0')+':'+String(Math.floor(remaining%3600/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+      el.textContent=String(Math.floor(remaining/3600)).padStart(2,'0')+':'+String(Math.floor(remaining%3600/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
     });
     document.querySelectorAll('.cooldown-timer[data-cooldown-until]').forEach(el=>{
       const target=new Date(el.dataset.cooldownUntil).getTime();

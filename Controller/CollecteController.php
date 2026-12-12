@@ -592,13 +592,53 @@ final class CollecteController
         }
     }
 
+    private function notifierListeAttente(?int $creneauId): void
+    {
+        if (!$creneauId || $creneauId <= 0) return;
+        try {
+            if (class_exists('DocumentsController')) {
+                DocumentsController::ensureExtraSchema();
+            }
+            $db = connexion();
+            $q = $db->prepare(
+                "SELECT w.id, cr.collecte_id, cr.debut, c.titre, c.ville
+                 FROM liste_attente_creneaux w
+                 JOIN creneaux cr ON cr.id = w.creneau_id
+                 JOIN collectes c ON c.id = cr.collecte_id
+                 WHERE w.creneau_id = ? AND w.statut = 'EN_ATTENTE'
+                 ORDER BY w.id ASC
+                 LIMIT 1"
+            );
+            $q->execute([$creneauId]);
+            $wl = $q->fetch();
+            if ($wl) {
+                $db->prepare("UPDATE liste_attente_creneaux SET statut = 'NOTIFIE' WHERE id = ?")->execute([(int)$wl['id']]);
+                if (class_exists('TempsReel')) {
+                    $heure = date('d/m/Y H:i', strtotime((string)$wl['debut']));
+                    TempsReel::publier(
+                        'collecte',
+                        'Place libérée · ' . $wl['ville'],
+                        'Un créneau (' . $heure . ') vient de se libérer pour « ' . $wl['titre'] . ' ».',
+                        'index.php?page=collecte&id=' . (int)$wl['collecte_id']
+                    );
+                }
+            }
+        } catch (Throwable) {
+        }
+    }
+
     public function annuler(int $id): void
     {
         $user = exigerConnexion();
         verifierCsrf();
-        $q = connexion()->prepare("UPDATE participations p JOIN collectes c ON c.id=p.collecte_id SET p.statut='ANNULEE' WHERE p.id=? AND p.donneur_id=? AND p.statut='CONFIRMEE' AND c.debut>NOW()");
+        $db = connexion();
+        $qCr = $db->prepare('SELECT creneau_id FROM participations WHERE id = ? AND donneur_id = ?');
+        $qCr->execute([$id, $user['id']]);
+        $creneauId = (int)$qCr->fetchColumn();
+        $q = $db->prepare("UPDATE participations p JOIN collectes c ON c.id=p.collecte_id SET p.statut='ANNULEE' WHERE p.id=? AND p.donneur_id=? AND p.statut='CONFIRMEE' AND c.debut>NOW()");
         $q->execute([$id, $user['id']]);
         if (!$q->rowCount()) throw new RuntimeException('Cette réservation ne peut pas être annulée.');
+        $this->notifierListeAttente($creneauId ?: null);
     }
 
     public function participationsCollecte(int $collecteId, array $user): array
@@ -742,9 +782,14 @@ final class CollecteController
         $user = exigerRole(['RESPONSABLE', 'ADMIN']);
         verifierCsrf();
         $this->autoriserParticipation($id, $user);
-        $q = connexion()->prepare("UPDATE participations p LEFT JOIN dons_sang d ON d.participation_id=p.id SET p.statut=IF(p.statut='ARRIVEE','ABSENTE','ANNULEE') WHERE p.id=? AND p.statut IN ('CONFIRMEE','ARRIVEE') AND d.id IS NULL");
+        $db = connexion();
+        $qCr = $db->prepare('SELECT creneau_id FROM participations WHERE id = ?');
+        $qCr->execute([$id]);
+        $creneauId = (int)$qCr->fetchColumn();
+        $q = $db->prepare("UPDATE participations p LEFT JOIN dons_sang d ON d.participation_id=p.id SET p.statut=IF(p.statut='ARRIVEE','ABSENTE','ANNULEE') WHERE p.id=? AND p.statut IN ('CONFIRMEE','ARRIVEE') AND d.id IS NULL");
         $q->execute([$id]);
         if (!$q->rowCount()) throw new RuntimeException('Cette participation a déjà été retirée ou son don est confirmé.');
+        $this->notifierListeAttente($creneauId ?: null);
     }
 
     public function confirmerDon(int $id, int $volumeMl, ?string $dateHeure = null): void

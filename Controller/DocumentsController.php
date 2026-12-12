@@ -43,6 +43,24 @@ final class DocumentsController
         return [];
     }
 
+    public function creneauxEnAttentePourUtilisateur(int $userId, int $collecteId): array
+    {
+        self::ensureExtraSchema();
+        if ($userId <= 0 || $collecteId <= 0) return [];
+        $q = connexion()->prepare(
+            'SELECT w.creneau_id, w.statut
+             FROM liste_attente_creneaux w
+             JOIN creneaux cr ON cr.id = w.creneau_id
+             WHERE w.utilisateur_id = ? AND cr.collecte_id = ?'
+        );
+        $q->execute([$userId, $collecteId]);
+        $map = [];
+        foreach ($q->fetchAll() as $row) {
+            $map[(int)$row['creneau_id']] = (string)$row['statut'];
+        }
+        return $map;
+    }
+
     public function sauverEquipe(array $post): void
     {
         self::ensureExtraSchema();
@@ -100,11 +118,11 @@ final class DocumentsController
             if ($r) {
                 $nb = (int)$r['nb_dons'];
                 $badges = [];
-                if ($nb >= 1) $badges[] = ['icon' => '🩸', 'titre' => 'Premier Don', 'desc' => 'A déjà sauvé jusqu’à 3 vies'];
-                if ($nb >= 3) $badges[] = ['icon' => '🏅', 'titre' => 'Donneur Fidèle', 'desc' => '3 dons ou plus réalisés'];
-                if ($nb >= 5) $badges[] = ['icon' => '🏆', 'titre' => 'Héros BloodLink', 'desc' => '5 dons ou plus (15+ vies)'];
-                if (($r['groupe_sanguin'] ?? '') === 'O-') $badges[] = ['icon' => '⭐', 'titre' => 'Donneur Universel O-', 'desc' => 'Compatible avec tous les receveurs'];
-                if (!empty($_SESSION['rapidpass_valide_le'])) $badges[] = ['icon' => '⚡', 'titre' => 'RapidPass Prêt', 'desc' => 'Pré-contrôle d’éligibilité validé'];
+                if ($nb >= 1) $badges[] = ['icon' => 'drop', 'titre' => 'Premier Don', 'desc' => 'A déjà sauvé jusqu’à 3 vies'];
+                if ($nb >= 3) $badges[] = ['icon' => 'medal', 'titre' => 'Donneur Fidèle', 'desc' => '3 dons ou plus réalisés'];
+                if ($nb >= 5) $badges[] = ['icon' => 'trophy', 'titre' => 'Héros BloodLink', 'desc' => '5 dons ou plus (15+ vies)'];
+                if (($r['groupe_sanguin'] ?? '') === 'O-') $badges[] = ['icon' => 'star', 'titre' => 'Donneur Universel O-', 'desc' => 'Compatible avec tous les receveurs'];
+                if (!empty($_SESSION['rapidpass_valide_le'])) $badges[] = ['icon' => 'bolt', 'titre' => 'RapidPass Prêt', 'desc' => 'Pré-contrôle d’éligibilité validé'];
                 $monBilan = [
                     'nb_dons' => $nb,
                     'total_ml' => (int)$r['total_ml'],
@@ -238,29 +256,28 @@ final class DocumentsController
               </div>';
         }
 
+        $backUrl = $type === 'carte' ? 'index.php?page=mon-qr' : 'index.php?page=mes-participations';
         echo '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><title>' . e($titre) . '</title>
         <style>
-          body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f1f5f9;margin:0;padding:28px;color:#0f172a}
+          body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f8fafc;margin:0;padding:28px;color:#0f172a}
           .toolbar{max-width:740px;margin:0 auto 16px;display:flex;justify-content:space-between;gap:10px}
           .btn{padding:10px 18px;border-radius:10px;border:0;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}
-          .btn-p{background:#e11d48;color:#fff}.btn-q{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
-          .doc-card{max-width:740px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #cbd5e1;box-shadow:0 16px 40px rgba(15,23,42,.1);padding:0 0 28px}
-          .doc-band{background:linear-gradient(135deg,#e11d48,#4f46e5);color:#fff;padding:18px 26px;display:flex;justify-content:space-between;align-items:center}
+          .btn-p{background:#be123c;color:#fff}.btn-q{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+          .doc-card{max-width:740px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;box-shadow:0 12px 32px rgba(15,23,42,.08);padding:0 0 28px}
+          .doc-band{background:#be123c;color:#fff;padding:18px 26px;display:flex;justify-content:space-between;align-items:center}
           .doc-card h2,.doc-card p,.doc-card ul{padding:0 26px}
           .doc-grid{display:grid;grid-template-columns:1fr 180px;gap:20px;padding:22px 26px 0;align-items:center}
           .doc-grid h2,.doc-grid p{padding:0}
           .doc-qr svg{width:160px;height:160px}
-          .doc-sign{margin-top:26px;color:#64748b;font-size:13px;border-top:1px dashed #cbd5e1;padding-top:14px}
+          .doc-sign{margin-top:26px;color:#475569;font-size:13px;border-top:1px dashed #cbd5e1;padding-top:14px}
           @media print{.toolbar{display:none}body{background:#fff;padding:0}.doc-card{box-shadow:none;border:1px solid #94a3b8}}
         </style>
-        <script src="View/assets/js/vendor/qrcode.js"></script>
+        <script defer src="View/assets/js/vendor/qrcode.js"></script>
+        <script defer src="View/assets/js/pdf-doc.js?v=1"></script>
         </head><body>
-        <div class="toolbar"><a class="btn btn-q" href="javascript:history.back()">← Retour</a><button class="btn btn-p" onclick="window.print()">Imprimer / Enregistrer en PDF</button></div>'
+        <div class="toolbar"><a class="btn btn-q" id="btn-back-doc" href="' . e($backUrl) . '">← Retour</a><button type="button" class="btn btn-p" id="btn-print-doc">Imprimer / Enregistrer en PDF</button></div>'
         . $bodyHtml .
-        '<script>
-          const qel=document.getElementById("pdf-qr-box");
-          if(qel&&qel.dataset.code&&typeof qrcode==="function"){const q=qrcode(0,"M");q.addData(qel.dataset.code);q.make();qel.innerHTML=q.createSvgTag({cellSize:4,margin:2});}
-        </script></body></html>';
+        '</body></html>';
         exit;
     }
 

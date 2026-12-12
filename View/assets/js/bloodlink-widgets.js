@@ -67,13 +67,13 @@
       verifying.hidden = true;
       resultEl.hidden = false;
       resultEl.innerHTML = eligible
-        ? `<span class="badge-inline badge-ok">✓ RAPIDPASS VALIDÉ</span>
-           <h2>Vous semblez éligible pour donner votre sang !</h2>
+        ? `<span class="badge-inline badge-ok">RAPIDPASS VALIDÉ</span>
+           <h2>Vous semblez éligible pour donner votre sang</h2>
            <p class="muted">Votre pré-contrôle RapidPass est actif. L’examen pré-don sur place confirmera définitivement votre aptitude médicale.</p>
            <div class="rp-result-actions">
              <a class="button button-primary" href="index.php?page=collectes">Choisir une collecte →</a>
-             <a class="button button-outline" href="index.php?page=mon-qr">▣ Voir ma carte QR RapidPass</a>
-             <a class="button button-quiet" href="index.php?page=carte">🧭 Carte GPS</a>
+             <a class="button button-outline" href="index.php?page=mon-qr">Voir ma carte QR RapidPass</a>
+             <a class="button button-quiet" href="index.php?page=carte">Carte GPS</a>
            </div>`
         : `<span class="badge-inline badge-warn">REPORT TEMPORAIRE RECOMMANDÉ</span>
            <h2>Mieux vaut reporter votre don pour le moment</h2>
@@ -133,8 +133,8 @@
         const prevText = badge ? badge.textContent : '';
         const curNum = parseInt((prevText || '').replace(/\D/g, ''), 10) || 0;
         btn.disabled = true;
-        btn.textContent = '✓ En route !';
-        if (badge) badge.textContent = `🚗 ${curNum + 1} en route`;
+        btn.textContent = 'En route confirmé';
+        if (badge) badge.textContent = `${curNum + 1} en route`;
         try {
           const res = await fetch('index.php?page=sos-engager', {
             method: 'POST',
@@ -143,12 +143,12 @@
             body: JSON.stringify({ id: Number(id), csrf: btn.dataset.csrf })
           });
           const data = await res.json();
-          if (data.ok && badge) badge.textContent = `🚗 ${data.total} en route`;
+          if (data.ok && badge) badge.textContent = `${data.total} en route`;
           window.bloodlinkCelebrate?.();
         } catch {
           if (badge) badge.textContent = prevText;
           btn.disabled = false;
-          btn.textContent = '🚗 Je suis en route';
+          btn.textContent = 'Je suis en route';
         }
       });
     });

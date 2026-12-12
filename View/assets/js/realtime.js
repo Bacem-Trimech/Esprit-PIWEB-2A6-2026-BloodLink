@@ -84,9 +84,14 @@
   window.addEventListener('offline', disconnect);
   window.addEventListener('online', connect);
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', connect);
-  } else {
+  window.bloodlinkInitRealtime = () => {
+    ensureStack();
     connect();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.bloodlinkInitRealtime);
+  } else {
+    window.bloodlinkInitRealtime();
   }
 })();

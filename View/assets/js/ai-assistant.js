@@ -1,51 +1,50 @@
 (() => {
-  const initAssistant = () => {
+  const SVG_CHAT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const SVG_SPEAKER = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+  const SVG_MIC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>';
+  const SVG_CLOSE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+  window.bloodlinkInitAi = () => {
     if (document.getElementById('bl-ai-launcher')) return;
 
     const launcher = document.createElement('button');
     launcher.id = 'bl-ai-launcher';
     launcher.type = 'button';
     launcher.className = 'bl-ai-launcher';
-    launcher.setAttribute('aria-label', 'Ouvrir l’assistant IA BloodLink');
-    launcher.innerHTML = `
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3l1.9 4.9L19 10l-5.1 2.1L12 17l-1.9-4.9L5 10l5.1-2.1L12 3z"/>
-        <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/>
-      </svg>
-      <span>Assistant IA</span>
-    `;
+    launcher.setAttribute('aria-label', 'Ouvrir l’assistant BloodLink');
+    launcher.innerHTML = `${SVG_CHAT}<span>Aide & IA</span>`;
 
     const drawer = document.createElement('section');
     drawer.id = 'bl-ai-drawer';
     drawer.className = 'bl-ai-drawer';
     drawer.hidden = true;
-    drawer.setAttribute('aria-label', 'Assistant IA BloodLink');
+    drawer.setAttribute('aria-label', 'Assistant BloodLink');
     drawer.innerHTML = `
       <header class="bl-ai-head">
         <div>
-          <span class="eyebrow" style="margin:0">ASSISTANT IA · BASE DE DONNÉES EN DIRECT</span>
-          <strong>BloodLink Copilot</strong>
+          <strong>Assistant BloodLink</strong>
+          <small class="bl-ai-sub">Connecté aux données en direct (FR / EN)</small>
         </div>
         <div class="bl-ai-head-tools">
-          <button type="button" class="bl-ai-icon-btn" id="bl-ai-tts-toggle" title="Activer/désactiver la lecture vocale">🔊</button>
-          <button type="button" class="bl-ai-icon-btn" id="bl-ai-close" aria-label="Fermer">✕</button>
+          <button type="button" class="bl-ai-icon-btn" id="bl-ai-tts-toggle" title="Lecture vocale" aria-label="Activer ou désactiver la lecture vocale">${SVG_SPEAKER}</button>
+          <button type="button" class="bl-ai-icon-btn" id="bl-ai-close" aria-label="Fermer">${SVG_CLOSE}</button>
         </div>
       </header>
       <div class="bl-ai-quick-chips">
-        <button type="button" data-ai-q="Où puis-je donner mon sang ?">Collectes ouvertes</button>
-        <button type="button" data-ai-q="Puis-je donner mon sang aujourd'hui ?">Mon éligibilité</button>
+        <button type="button" data-ai-q="Quelles collectes sont ouvertes ?">Collectes ouvertes</button>
+        <button type="button" data-ai-q="Où voir le délai de 12 semaines après mon don ?">Délai 12 sem.</button>
         <button type="button" data-ai-q="Quelles sont les alertes SOS urgentes ?">Alertes SOS</button>
         <button type="button" data-ai-q="Quelles pharmacies de garde sont disponibles ?">Pharmacies</button>
-        <button type="button" data-ai-q="Comment activer Face ID ou empreinte ?">Guide Face ID</button>
+        <button type="button" data-ai-q="Comment activer Face ID ?">Face ID</button>
       </div>
       <div class="bl-ai-messages" id="bl-ai-messages">
         <div class="bl-ai-msg is-bot">
-          <p>Bonjour ! Je suis connecté en direct à la base BloodLink. Demandez-moi où donner, vérifiez votre éligibilité, ou laissez-moi vous guider vers la bonne page.</p>
+          <p>Posez votre question en français ou en anglais : collectes ouvertes, délai après un don, urgences SOS, pharmacies, rendez-vous ou laboratoires.</p>
         </div>
       </div>
       <form class="bl-ai-form" id="bl-ai-form">
-        <input type="text" id="bl-ai-input" placeholder="Posez une question ou parlez…" autocomplete="off">
-        <button type="button" class="bl-ai-icon-btn" id="bl-ai-mic" title="Dictée vocale">🎤</button>
+        <input type="text" id="bl-ai-input" placeholder="Ex. Quelles collectes sont ouvertes ?" autocomplete="off">
+        <button type="button" class="bl-ai-icon-btn" id="bl-ai-mic" title="Dictée vocale" aria-label="Dictée vocale">${SVG_MIC}</button>
         <button type="submit" class="button button-primary button-small">Envoyer</button>
       </form>
     `;
@@ -76,7 +75,7 @@
       try {
         window.speechSynthesis.cancel();
         const utt = new SpeechSynthesisUtterance(text);
-        utt.lang = document.documentElement.lang === 'ar' ? 'ar-TN' : (document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR');
+        utt.lang = /\b(your|blood|drives|elapsed|sign in)\b/i.test(text) ? 'en-US' : 'fr-FR';
         window.speechSynthesis.speak(utt);
       } catch {}
     };
@@ -85,7 +84,7 @@
       const q = question.trim();
       if (!q) return;
       appendMsg('user', `<p>${escapeHtml(q)}</p>`);
-      const thinking = appendMsg('bot', '<p class="muted">Recherche en direct dans BloodLink…</p>');
+      const thinking = appendMsg('bot', '<p class="muted">Recherche en cours…</p>');
       try {
         const res = await fetch('index.php?page=api-ai-chat', {
           method: 'POST',
@@ -107,7 +106,7 @@
         msgsEl.scrollTop = msgsEl.scrollHeight;
         speak(data.answer || '');
       } catch {
-        thinking.innerHTML = '<p>Mode hors-ligne : consultez vos pages déjà enregistrées (Carte QR, Participations, Collectes).</p>';
+        thinking.innerHTML = '<p>Hors-ligne : consultez vos pages déjà ouvertes (Carte QR, Participations, Collectes).</p>';
       }
     };
 
@@ -119,7 +118,7 @@
     ttsBtn?.addEventListener('click', () => {
       ttsEnabled = !ttsEnabled;
       ttsBtn.classList.toggle('active', ttsEnabled);
-      ttsBtn.title = ttsEnabled ? 'Lecture vocale activée' : 'Lecture vocale désactivée';
+      ttsBtn.setAttribute('aria-pressed', ttsEnabled ? 'true' : 'false');
     });
 
     drawer.querySelectorAll('[data-ai-q]').forEach((btn) => {
@@ -164,6 +163,6 @@
     };
   };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAssistant);
-  else initAssistant();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.bloodlinkInitAi);
+  else window.bloodlinkInitAi();
 })();

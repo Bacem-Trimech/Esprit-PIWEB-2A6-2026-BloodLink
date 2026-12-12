@@ -20,6 +20,7 @@ switch ($page) {
         require __DIR__ . '/pages/activer.php';
         break;
     case 'connexion':
+    case 'connexion-2fa':
     case 'inscription':
         require __DIR__ . '/pages/auth.php';
         break;

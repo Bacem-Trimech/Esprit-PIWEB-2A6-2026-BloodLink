@@ -13,7 +13,6 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
 
 <div class="page-intro banner-sos">
   <div>
-    <span class="eyebrow">URGENCE TRANSFUSIONNELLE (VALIDITÉ 2 HEURES)</span>
     <h1>Alertes SOS sang en cours</h1>
     <p>Appels urgents publiés par les proches ou services hospitaliers. Toute annonce expire automatiquement au bout de 2 heures.</p>
   </div>
@@ -26,11 +25,9 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
   </div>
 </div>
 
-<!-- Explorateur interactif de compatibilité sanguine ("Qui puis-je sauver ?") -->
 <section class="panel compat-explorer" id="compat-explorer">
   <div class="compat-explorer-head">
     <div>
-      <span class="eyebrow">EXPLORATEUR INTERACTIF ABO / RH</span>
       <h2>Qui mon groupe sanguin peut-il sauver ?</h2>
     </div>
     <span class="muted" id="compat-summary">Sélectionnez votre groupe sanguin pour voir les receveurs compatibles.</span>
@@ -56,21 +53,23 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
   <article class="sos-alert-card" data-sos-receveur="<?= e($a['groupe_receveur']) ?>">
     <header class="sos-card-top">
       <div class="sos-wanted-badge">
-        <span class="sos-drop-icon">♥</span>
+        <span class="sos-drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2.7s6 6.7 6 11a6 6 0 1 1-12 0c0-4.3 6-11 6-11Z"/></svg>
+        </span>
         <div>
           <small>GROUPE RECHERCHÉ EN URGENCE</small>
           <strong>RECEVEUR <?= e($a['groupe_receveur']) ?></strong>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <span class="badge-inline badge-ok" data-en-route-count="<?= (int)$a['id'] ?>">🚗 <?= $enRoute ?> en route</span>
-        <span class="sos-countdown-pill sos-countdown" data-expires="<?= e(date(DATE_ATOM, strtotime($a['expire_le']))) ?>">⏱ Calcul…</span>
+        <span class="badge-inline badge-ok" data-en-route-count="<?= (int)$a['id'] ?>"><?= $enRoute ?> en route</span>
+        <span class="sos-countdown-pill sos-countdown" data-expires="<?= e(date(DATE_ATOM, strtotime($a['expire_le']))) ?>">Calcul…</span>
       </div>
     </header>
 
     <div class="sos-card-body">
       <div class="sos-location">
-        <span class="sos-city-tag">📍 <?= e($a['ville']) ?></span>
+        <span class="sos-city-tag"><?= e($a['ville']) ?></span>
         <h2><?= e($a['lieu']) ?></h2>
         <?php if (!empty($a['etablissement_id'])): ?>
           <small class="sos-annuaire-ref">Établissement référencé dans l’Annuaire médical<?= !empty($a['etablissement_adresse']) ? ' · ' . e($a['etablissement_adresse']) : '' ?></small>
@@ -80,7 +79,7 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       <div class="sos-compat-box">
         <div class="sos-compat-row">
           <span class="sos-compat-label">Groupe exact demandé :</span>
-          <span class="blood-badge-main">♥ <?= e($a['groupe_receveur']) ?></span>
+          <span class="blood-badge-main"><?= e($a['groupe_receveur']) ?></span>
         </div>
         <div class="sos-compat-row">
           <span class="sos-compat-label">Autres groupes compatibles (globules rouges) :</span>
@@ -106,22 +105,22 @@ $isStaffProfile = ($current && in_array($current['role'] ?? '', Utilisateur::ROL
       <div class="sos-card-footer">
         <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%">
           <a class="button button-primary sos-call-btn" style="flex:1" href="tel:<?= e(preg_replace('/[^+0-9]/', '', $a['telephone'])) ?>">
-            📞 Appeler le <?= e($a['telephone']) ?>
+            Appeler le <?= e($a['telephone']) ?>
           </a>
           <button type="button" class="button button-outline button-small"
                   data-sos-pledge="<?= (int)$a['id'] ?>"
                   data-csrf="<?= e(jetonCsrf()) ?>"
                   data-map-url="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">
-            🚗 Je suis en route
+            Je suis en route
           </button>
-          <a class="button button-quiet button-small" href="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">🧭 Boussole</a>
+          <a class="button button-quiet button-small" href="index.php?page=carte&focus=sos-<?= (int)$a['id'] ?>">Boussole</a>
           <button type="button" class="button button-quiet button-small"
                   data-share-flyer="sos"
                   data-flyer-groupe="<?= e($a['groupe_receveur']) ?>"
                   data-flyer-lieu="<?= e($a['lieu']) ?>"
                   data-flyer-ville="<?= e($a['ville']) ?>"
                   data-flyer-tel="<?= e($a['telephone']) ?>">
-            📤 Affiche PNG
+            Affiche PNG
           </button>
         </div>
         <small class="sos-disclaimer">La compatibilité finale est systématiquement vérifiée par le centre de transfusion.</small>

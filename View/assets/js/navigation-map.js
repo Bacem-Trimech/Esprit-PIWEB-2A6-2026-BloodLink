@@ -355,7 +355,7 @@
           <small>${escapeHtml(pt.meta)}</small>
           <div class="bl-popup-actions">
             <button type="button" class="button button-primary button-small" data-popup-route="${escapeHtml(pt.key)}">Itinéraire</button>
-            <button type="button" class="button button-outline button-small" data-popup-compass="${escapeHtml(pt.key)}">🧭 Boussole</button>
+            <button type="button" class="button button-outline button-small" data-popup-compass="${escapeHtml(pt.key)}">Boussole</button>
             <a class="button button-quiet button-small" href="${escapeHtml(pt.url)}">${escapeHtml(pt.url_label)}</a>
           </div>
         </div>
@@ -383,7 +383,7 @@
         <p class="muted">${escapeHtml(pt.ville)} · ${escapeHtml(pt.adresse)}</p>
         <div class="nav-place-actions">
           <button type="button" class="button button-primary button-small" data-go-route>Itinéraire</button>
-          <button type="button" class="button button-outline button-small" data-go-compass>🧭 Boussole</button>
+          <button type="button" class="button button-outline button-small" data-go-compass>Boussole</button>
           <a class="button button-quiet button-small" href="${escapeHtml(pt.url)}">Détails</a>
         </div>
       `;

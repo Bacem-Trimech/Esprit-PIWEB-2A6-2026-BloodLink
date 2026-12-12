@@ -15,6 +15,17 @@
       document.head.appendChild(s);
     });
 
+  const revealSosCustomInputs = () => {
+    const sosEtab = document.querySelector('#sos-etab, [data-sos-etab-select]');
+    if (sosEtab && sosEtab.value !== 'autre') {
+      sosEtab.value = 'autre';
+      sosEtab.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    document.querySelectorAll('[data-sos-custom-wrap]').forEach((el) => {
+      el.hidden = false;
+    });
+  };
+
   window.bloodlinkInitPinPickers = () => {
     document.querySelectorAll('[data-pin-picker]').forEach((wrap) => {
       if (wrap.dataset.ppBound) return;
@@ -43,19 +54,28 @@
             const { lat, lng } = e.latlng;
             if (!pin) pin = L.marker([lat, lng]).addTo(map);
             else pin.setLatLng([lat, lng]);
+            revealSosCustomInputs();
+            const vInp = villeSel ? document.querySelector(villeSel) : null;
+            const aInp = addrSel ? document.querySelector(addrSel) : null;
             if (status) status.textContent = `Point choisi (${lat.toFixed(4)}, ${lng.toFixed(4)}) — recherche de l’adresse…`;
             try {
               const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=fr`);
               const d = await r.json();
               const a = d.address || {};
               const ville = a.city || a.town || a.village || a.state || 'Tunis';
-              const road = [a.amenity || a.hospital || a.road || a.suburb, a.postcode].filter(Boolean).join(', ') || d.display_name?.slice(0, 120) || '';
-              const vInp = villeSel ? document.querySelector(villeSel) : null;
-              const aInp = addrSel ? document.querySelector(addrSel) : null;
-              if (vInp) vInp.value = ville;
-              if (aInp && road) aInp.value = road;
-              if (status) status.textContent = `Adresse remplie : ${road || ville} (${ville})`;
+              const road = [a.amenity || a.hospital || a.road || a.suburb, a.postcode].filter(Boolean).join(', ') || d.display_name?.slice(0, 120) || `Position GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+              if (vInp) {
+                vInp.value = ville;
+                vInp.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+              if (aInp && road) {
+                aInp.value = road;
+                aInp.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+              if (status) status.textContent = `Adresse remplie : ${road} (${ville})`;
             } catch {
+              if (vInp && !vInp.value) vInp.value = 'Tunis';
+              if (aInp && !aInp.value) aInp.value = `Position GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
               if (status) status.textContent = `Coordonnées sélectionnées : ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
             }
           });
@@ -66,5 +86,6 @@
     });
   };
 
-  document.addEventListener('DOMContentLoaded', window.bloodlinkInitPinPickers);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.bloodlinkInitPinPickers);
+  else window.bloodlinkInitPinPickers();
 })();

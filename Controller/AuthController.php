@@ -57,12 +57,58 @@ final class AuthController
         if (!$user->estActif() || !password_verify($pass, $user->getMotDePasse())) {
             return 'Identifiants incorrects ou compte désactivé.';
         }
+        if (class_exists('SecuriteCentreController')) {
+            SecuriteCentreController::ensureTables();
+            $q2fa = connexion()->prepare('SELECT actif FROM utilisateurs_2fa WHERE utilisateur_id = ? AND actif = 1');
+            $q2fa->execute([(int)$user->getId()]);
+            if ($q2fa->fetchColumn()) {
+                $_SESSION['pending_2fa_user_id'] = (int)$user->getId();
+                $_SESSION['pending_2fa_email'] = $user->getEmail();
+                $_SESSION['pending_2fa_time'] = time();
+                return '2FA_REQUIRED';
+            }
+        }
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$user->getId();
         $_SESSION['username'] = $user->getNom();
         $_SESSION['role'] = $user->getRole();
         $_SESSION['last_activity'] = time();
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        if (class_exists('SecuriteCentreController')) {
+            SecuriteCentreController::enregistrerSession((int)$user->getId());
+        }
+        return '';
+    }
+
+    public function verifierConnexion2fa(array $post): string
+    {
+        verifierCsrf();
+        $uid = (int)($_SESSION['pending_2fa_user_id'] ?? 0);
+        $ts = (int)($_SESSION['pending_2fa_time'] ?? 0);
+        if ($uid <= 0 || (time() - $ts) > 600) {
+            unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_email'], $_SESSION['pending_2fa_time']);
+            return 'Session de vérification expirée. Veuillez vous reconnecter.';
+        }
+        $code = trim((string)($post['totp_code'] ?? ''));
+        $q = connexion()->prepare(
+            'SELECT u.id, u.nom, u.role, u.actif, t.secret_base32
+             FROM utilisateurs u
+             JOIN utilisateurs_2fa t ON t.utilisateur_id = u.id
+             WHERE u.id = ? AND u.actif = 1 AND t.actif = 1'
+        );
+        $q->execute([$uid]);
+        $row = $q->fetch();
+        if (!$row || !SecuriteCentreController::verifierTotp((string)$row['secret_base32'], $code)) {
+            return 'Code à 6 chiffres invalide. Vérifiez votre application Authenticator.';
+        }
+        unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_email'], $_SESSION['pending_2fa_time']);
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int)$row['id'];
+        $_SESSION['username'] = (string)$row['nom'];
+        $_SESSION['role'] = (string)$row['role'];
+        $_SESSION['last_activity'] = time();
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        SecuriteCentreController::enregistrerSession((int)$row['id']);
         return '';
     }
 
